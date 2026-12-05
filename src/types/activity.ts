@@ -32,6 +32,9 @@ export interface ExerciseViewProps {
   allowHints?: boolean
   /** Show correct/incorrect feedback inside the view (default true). Guardian uses false and shows its own. */
   showFeedback?: boolean
+  /** Exam: the view shows nothing of right or wrong (no marks, no solution, no focus, no why, no celebration). Only the Ciencias
+   *  views read it; the screen owns the flow. Default false. */
+  examMode?: boolean
   /** Compact layout for grids of several exercises. */
   compact?: boolean
   /** Column subtraction method (default 'borrow'). Ignored by the other exercise kinds. */

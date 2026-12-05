@@ -16,9 +16,9 @@ import { hasArt, labelZonesOf, ScienceArt } from './ScienceArt'
 import { focusOf, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
-export default function LabelView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+export default function LabelView({ exercise, onAnswered, showFeedback = true, allowHints = true, examMode = false }: ExerciseViewProps) {
   if (exercise.kind !== 'sci-label') return null
-  return <LabelRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+  return <LabelRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
 /** Where a gap is, said without saying the term. */
@@ -30,13 +30,14 @@ function positionHint(ex: SciLabelExercise, i: number): string {
   return `Casilla ${i + 1}`
 }
 
-function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
+function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciLabelExercise
   onAnswered: ExerciseViewProps['onAnswered']
   showFeedback: boolean
   allowHints: boolean
+  examMode: boolean
 }) {
-  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints, examMode })
   const t = useT()
   const [facts, setFacts] = useState<string[]>(() => ex.zones.map(() => ''))
   const [word, setWord] = useState<string | null>(null)
@@ -73,7 +74,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
   const submit = () => {
     if (!full) return
     const c = flow.submit({ type: 'facts', facts: facts.map((f) => f.trim()) })
-    if (c.correct) celebrate('small')
+    if (c.correct && !examMode) celebrate('small')
   }
 
   const hole = (i: number) => (

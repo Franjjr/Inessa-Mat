@@ -11,18 +11,19 @@ import { hasArt, ScienceArt, zoneLabelsOf } from './ScienceArt'
 import { focusOf, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
-export default function OrderView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+export default function OrderView({ exercise, onAnswered, showFeedback = true, allowHints = true, examMode = false }: ExerciseViewProps) {
   if (exercise.kind !== 'sci-order') return null
-  return <OrderRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+  return <OrderRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
-function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
+function OrderRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciOrderExercise
   onAnswered: ExerciseViewProps['onAnswered']
   showFeedback: boolean
   allowHints: boolean
+  examMode: boolean
 }) {
-  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints, examMode })
   const t = useT()
   const [chosen, setChosen] = useState<number[]>([])
   const frozen = flow.submitted
@@ -36,7 +37,7 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
   const submit = () => {
     if (!full) return
     const c = flow.submit({ type: 'numbers', values: chosen })
-    if (c.correct) celebrate('small')
+    if (c.correct && !examMode) celebrate('small')
   }
 
   return (

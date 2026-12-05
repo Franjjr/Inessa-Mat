@@ -24,6 +24,8 @@ export interface AnswerFlowOptions {
   showFeedback?: boolean
   /** Offer the hint button (default true). */
   allowHints?: boolean
+  /** Exam: `result` stays null, so no view shows right or wrong (the outcome is still graded and reported). */
+  examMode?: boolean
   /** Hints of a specific method (e.g. subtraction by parts). Default: the hints of the exercise. */
   hints?: Hint[]
   /** Method the child is using; it goes into the graded outcome and the attempt log. */
@@ -177,7 +179,7 @@ export function useAnswerFlow(exercise: Exercise, opts: AnswerFlowOptions): Answ
 
   const wrongTries = subs.current.filter((x) => !x.check.correct).length
   return {
-    result, graded: graded.current, submitted, hints, hintsShown, showNextHint, countClue, submit, finish, showFeedback, allowHints,
+    result: opts.examMode ? null : result, graded: graded.current, submitted, hints, hintsShown, showNextHint, countClue, submit, finish, showFeedback, allowHints,
     exercise, wrongTries, ...(opts.method ? { method: opts.method } : {}),
   }
 }

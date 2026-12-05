@@ -13,18 +13,19 @@ import s from './Ciencias.module.css'
 const NONE = -1
 const PAIR_CLASSES = ['pair0', 'pair1', 'pair2', 'pair3', 'pair4', 'pair5'] as const
 
-export default function MatchView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+export default function MatchView({ exercise, onAnswered, showFeedback = true, allowHints = true, examMode = false }: ExerciseViewProps) {
   if (exercise.kind !== 'sci-match') return null
-  return <MatchRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+  return <MatchRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
-function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
+function MatchRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciMatchExercise
   onAnswered: ExerciseViewProps['onAnswered']
   showFeedback: boolean
   allowHints: boolean
+  examMode: boolean
 }) {
-  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints, examMode })
   const t = useT()
   const [marked, setMarked] = useState<number[]>(() => ex.left.map(() => NONE))
   const [selected, setSelected] = useState<number | null>(null)
@@ -56,7 +57,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
   const submit = () => {
     if (!full) return
     const c = flow.submit({ type: 'numbers', values: marked })
-    if (c.correct) celebrate('small')
+    if (c.correct && !examMode) celebrate('small')
   }
 
   const pairClass = (i: number) => s[PAIR_CLASSES[i % PAIR_CLASSES.length]]

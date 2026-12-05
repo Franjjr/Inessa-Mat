@@ -10,18 +10,19 @@ import { statusOf } from '../ingles/sound'
 import { FocusArt, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
-export default function ChoiceView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+export default function ChoiceView({ exercise, onAnswered, showFeedback = true, allowHints = true, examMode = false }: ExerciseViewProps) {
   if (exercise.kind !== 'sci-choice') return null
-  return <ChoiceRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+  return <ChoiceRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
-function ChoiceRound({ ex, onAnswered, showFeedback, allowHints }: {
+function ChoiceRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciChoiceExercise
   onAnswered: ExerciseViewProps['onAnswered']
   showFeedback: boolean
   allowHints: boolean
+  examMode: boolean
 }) {
-  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints, examMode })
   const t = useT()
   const [picked, setPicked] = useState<number | null>(null)
   const frozen = flow.submitted
@@ -29,7 +30,7 @@ function ChoiceRound({ ex, onAnswered, showFeedback, allowHints }: {
   const submit = () => {
     if (picked === null) return
     const c = flow.submit({ type: 'choice', index: picked })
-    if (c.correct) celebrate('small')
+    if (c.correct && !examMode) celebrate('small')
   }
 
   return (

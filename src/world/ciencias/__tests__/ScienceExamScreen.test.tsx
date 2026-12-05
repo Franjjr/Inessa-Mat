@@ -4,14 +4,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/content'
 import { initialProgress } from '@/content'
-import { updateProgress } from '@/data'
+import { recordAttempt, updateProgress } from '@/data'
 import { examRewardKey } from '@/engine'
 import type { ProgressState } from '@/types'
 import { CHILD_ID, makeChild } from '@/world/rewards/testing'
 import ScienceExamScreen from '../ScienceExamScreen'
 
 // The real exercise view is replaced by a button that answers right or wrong (state.right) and records the props it got.
-const state = vi.hoisted(() => ({ right: true, progress: null as ProgressState | null, props: [] as { allowHints?: boolean; showFeedback?: boolean; skill: string }[] }))
+const state = vi.hoisted(() => ({ right: true, progress: null as ProgressState | null, props: [] as { allowHints?: boolean; showFeedback?: boolean; examMode?: boolean; skill: string }[] }))
 const host = vi.hoisted(() => ({ exam: undefined as string | undefined, subject: undefined as string | undefined }))
 
 vi.mock('@/world/host/GameHost', async (importOriginal) => {
@@ -31,8 +31,8 @@ vi.mock('@/activities', async (importOriginal) => {
   const React = await import('react')
   return {
     ...actual,
-    ExerciseView: ({ onAnswered, exercise, allowHints, showFeedback }: { onAnswered: (o: unknown) => void; exercise: { skill: string }; allowHints?: boolean; showFeedback?: boolean }) => {
-      state.props.push({ allowHints, showFeedback, skill: exercise.skill })
+    ExerciseView: ({ onAnswered, exercise, allowHints, showFeedback, examMode }: { onAnswered: (o: unknown) => void; exercise: { skill: string }; allowHints?: boolean; showFeedback?: boolean; examMode?: boolean }) => {
+      state.props.push({ allowHints, showFeedback, examMode, skill: exercise.skill })
       return React.createElement('button', {
         type: 'button',
         onClick: () => onAnswered({
@@ -93,7 +93,7 @@ describe('ScienceExamScreen', () => {
     start()
     expect(await screen.findByText(/Pregunta 1 de 10/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
-    expect(state.props[0]).toMatchObject({ allowHints: false, showFeedback: false })
+    expect(state.props[0]).toMatchObject({ allowHints: false, showFeedback: false, examMode: true })
     expect(host).toMatchObject({ exam: 'cie-agua', subject: 'science' })
     await user.click(screen.getByRole('button', { name: 'Responder' }))
     expect(screen.queryByText(/PORQUE-SECRETO/)).toBeNull()
@@ -130,6 +130,35 @@ describe('ScienceExamScreen', () => {
     expect(after.flags['cie:agua:examen']).toBe(true)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Volver' }))
     expect(await screen.findByText('TEMA')).toBeInTheDocument()
+  })
+
+  it('a double tap on «Terminar» registers no eleventh attempt and saves once', async () => {
+    const user = userEvent.setup()
+    start()
+    for (let i = 0; i < 9; i++) {
+      await user.click(await screen.findByRole('button', { name: 'Responder' }))
+      await user.click(await screen.findByRole('button', { name: 'Siguiente' }))
+    }
+    await user.click(await screen.findByRole('button', { name: 'Responder' }))
+    const end = await screen.findByRole('button', { name: 'Terminar' })
+    await user.dblClick(end)
+    await screen.findByText('10')
+    expect(updateProgress).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(recordAttempt)).toHaveBeenCalledTimes(10)
+  })
+
+  it('if the stars cannot be saved the end does not claim them', async () => {
+    vi.mocked(updateProgress).mockRejectedValueOnce(new Error('offline'))
+    await runToEnd()
+    expect(await screen.findByText(/No hemos podido guardar las estrellas/)).toBeInTheDocument()
+    expect(screen.getByLabelText('0 estrellas')).toBeInTheDocument()
+  })
+
+  it('a topic available but with an empty exam shows the kind message', async () => {
+    const spy = vi.spyOn(await import('@/engine'), 'buildScienceExam').mockReturnValueOnce([])
+    start()
+    expect(await screen.findByText(/todavía no está listo/)).toBeInTheDocument()
+    spy.mockRestore()
   })
 
   it('the stars are once a day: a second exam the same day adds none', async () => {

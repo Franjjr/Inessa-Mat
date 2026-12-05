@@ -35,34 +35,17 @@ export default function ScienceExamScreen() {
   const topic = CIENCIAS_SYLLABUS.blocks.flatMap((b) => b.topics).find((t) => t.id === topicId)
   const available = !!topic && topic.status === 'disponible' && !!scienceTopicOf(topicId)
   const back = () => navigate(`/play/ciencias/${topicId}`)
-  if (!available) {
-    return (
-      <Screen background="var(--c-bg)" className={s.root}>
-        <header className={s.header}>
-          <BackButton variant="exit" onClick={() => navigate('/play')} />
-          <h1 className={s.headerTitle}>Examen de prueba</h1>
-          <span />
-        </header>
-        <div className={s.stage}>
-          <div className={`${s.card} ${s.calm}`}>
-            <p className={s.title}>Este examen todavía no está listo.</p>
-            <p className={s.text}>Pronto podrás hacerlo. Mientras tanto, ¡sigue jugando!</p>
-            <Button size="lg" variant="success" onClick={() => navigate('/play')}>Volver</Button>
-          </div>
-        </div>
-      </Screen>
-    )
-  }
+  if (!available) return <NotReady onBack={() => navigate('/play')} />
   return (
     <GameHostProvider activity="examen-ciencias" subject="science" exam={topicId}>
-      <ExamRunner topicId={topicId} topicName={topic.name} onExit={back} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} />
+      <ExamRunner topicId={topicId} topicName={topic.name} onExit={back} onBack={() => navigate('/play')} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} />
     </GameHostProvider>
   )
 }
 
-interface Finished { mark: number; stars: number; already: boolean; toReview: SkillKey[] }
+interface Finished { mark: number; stars: number; already: boolean; saved: boolean; toReview: SkillKey[] }
 
-function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; topicName: string; onExit: () => void; onGames: () => void }) {
+function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: string; topicName: string; onExit: () => void; onGames: () => void; onBack: () => void }) {
   const host = useActivityHost()
   const { child, loading } = useActiveChild()
   const progress = useProgress(child?.id)
@@ -71,6 +54,8 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
   /** Answered the current question: the child moves on with «Siguiente» (no word on right or wrong). */
   const [answered, setAnswered] = useState(false)
   const [finished, setFinished] = useState<Finished | null>(null)
+  /** Closing the exam (saving the stars): the buttons do nothing meanwhile, so a double tap adds no attempt. */
+  const [closing, setClosing] = useState(false)
   const results = useRef<{ correct: boolean }[]>([])
   const { mode } = useInputMode()
   const shownAt = useRef(performance.now())
@@ -82,12 +67,13 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
   }, [child, exs, topicId])
 
   if (loading || !child || !progress || !exs) return <Spinner label="Preparando el examen…" />
+  if (exs.length === 0) return <NotReady onBack={onBack} />
 
   const total = exs.length
   const current = exs[index]
 
   const record = (check: ExerciseOutcome['check'], ms: number, inputMode: ExerciseOutcome['inputMode'], recognitionFixes?: number) => {
-    if (answered) return
+    if (answered || closing) return
     host.reportAttempt({ exercise: current, check, ms, inputMode, hintsUsed: 0, recognitionFixes })
     results.current.push({ correct: check.correct })
     setAnswered(true)
@@ -98,13 +84,15 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
   )
 
   const next = async () => {
-    setAnswered(false)
-    if (index + 1 < total) { setIndex(index + 1); return }
+    if (closing) return
+    if (index + 1 < total) { setAnswered(false); setIndex(index + 1); return }
+    setClosing(true)
     const mark = examMark(results.current)
     const key = examRewardKey(new Date(), topicId)
     const flag = `cie:${scienceTopicOf(topicId)}:examen`
     const stars = examStars(mark)
     const already = !!progress.flags?.[key]
+    let saved = true
     try {
       await updateProgress(child.id, (p) => ({
         ...p,
@@ -112,8 +100,11 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
         flags: { ...p.flags, [flag]: true, ...(stars > 0 ? { [key]: true } : {}) },
         updatedAt: new Date().toISOString(),
       }))
-    } catch { /* offline: the mark still shows; the stars are not lost for good */ }
-    setFinished({ mark, stars, already, toReview: examToReview(exs, results.current) })
+    } catch (e) {
+      saved = false
+      if (import.meta.env.DEV) console.warn('[science-exam] updateProgress', e)
+    }
+    setFinished({ mark, stars, already, saved, toReview: examToReview(exs, results.current) })
   }
 
   const header = (
@@ -125,12 +116,12 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
   )
 
   if (finished) {
-    const earned = finished.already ? 0 : finished.stars
+    const earned = finished.already || !finished.saved ? 0 : finished.stars
     return (
       <Screen background="var(--c-bg)" className={s.root}>
         {header}
-        <div className={s.stage}>
-          <div className={`${s.card} ${s.calm}`}>
+        <div className={`${s.stage} ${x.finalStage}`}>
+          <div className={`${s.card} ${s.calm} ${x.finalCard}`}>
             <div className={x.result}>
               <div className={x.summary}>
                 <p className={x.mark} aria-label={`Nota: ${markText(finished.mark)} sobre 10`}>
@@ -142,6 +133,7 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
                 <p className={s.text}>
                   {childText(child, examCheer(finished.mark))}
                   {finished.already && finished.stars > 0 && ' Ya tenías las estrellas de hoy.'}
+                  {!finished.saved && ' No hemos podido guardar las estrellas ahora; vuelve a intentarlo cuando haya conexión.'}
                 </p>
               </div>
               {finished.toReview.length > 0 && (
@@ -174,13 +166,33 @@ function ExamRunner({ topicId, topicName, onExit, onGames }: { topicId: string; 
         <div className={s.card}>
           <p className={s.blockChip}>{topicName} · {label}</p>
           <FitToScreen>
-            <ExerciseView key={index} exercise={current} allowHints={false} showFeedback={false} onAnswered={onAnswered} />
+            <ExerciseView key={index} exercise={current} allowHints={false} showFeedback={false} examMode onAnswered={onAnswered} />
           </FitToScreen>
         </div>
-        {!answered && <Button variant="secondary" onClick={dontKnow}>No lo sé</Button>}
+        {!answered && <Button disabled={closing} variant="secondary" onClick={dontKnow}>No lo sé</Button>}
         {answered && (
-          <Button size="lg" variant="success" onClick={() => void next()}>{index + 1 < total ? 'Siguiente' : 'Terminar'}</Button>
+          <Button size="lg" variant="success" disabled={closing} onClick={() => void next()}>{index + 1 < total ? 'Siguiente' : 'Terminar'}</Button>
         )}
+      </div>
+    </Screen>
+  )
+}
+
+/** The topic is unknown, pending or has no questions yet: a kind message and a way back, never an error. */
+function NotReady({ onBack }: { onBack: () => void }) {
+  return (
+    <Screen background="var(--c-bg)" className={s.root}>
+      <header className={s.header}>
+        <BackButton variant="exit" onClick={onBack} />
+        <h1 className={s.headerTitle}>Examen de prueba</h1>
+        <span />
+      </header>
+      <div className={s.stage}>
+        <div className={`${s.card} ${s.calm}`}>
+          <p className={s.title}>Este examen todavía no está listo.</p>
+          <p className={s.text}>Pronto podrás hacerlo. Mientras tanto, ¡sigue jugando!</p>
+          <Button size="lg" variant="success" onClick={onBack}>Volver</Button>
+        </div>
       </div>
     </Screen>
   )

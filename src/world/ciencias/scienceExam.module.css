@@ -56,3 +56,16 @@
 @media (max-width: 720px) {
   .result { grid-template-columns: 1fr; }
 }
+
+/* Low screens (a tablet in landscape): a tighter end card, aligned to the top, the list with its own scroll if it still overflows. */
+@media (max-height: 640px) {
+  .finalStage { justify-content: flex-start; gap: var(--sp-2); }
+  .finalCard { padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); }
+  .result { gap: var(--sp-3); }
+  .summary { gap: var(--sp-1); }
+  .mark { font-size: 44px; }
+  .markOf { font-size: 22px; }
+  .summary svg { width: 32px; height: 32px; }
+  .review { gap: var(--sp-1); max-height: 50vh; overflow-y: auto; }
+  .reviewItem { font-size: 15px; line-height: 1.25; }
+}

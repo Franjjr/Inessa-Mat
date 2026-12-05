@@ -11,18 +11,19 @@ import { statusOf } from '../ingles/sound'
 import { FocusArt, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
-export default function CompleteView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+export default function CompleteView({ exercise, onAnswered, showFeedback = true, allowHints = true, examMode = false }: ExerciseViewProps) {
   if (exercise.kind !== 'sci-complete') return null
-  return <CompleteRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+  return <CompleteRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
-function CompleteRound({ ex, onAnswered, showFeedback, allowHints }: {
+function CompleteRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciCompleteExercise
   onAnswered: ExerciseViewProps['onAnswered']
   showFeedback: boolean
   allowHints: boolean
+  examMode: boolean
 }) {
-  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints, examMode })
   const t = useT()
   const [picked, setPicked] = useState<number | null>(null)
   const [value, setValue] = useState('')
@@ -35,7 +36,7 @@ function CompleteRound({ ex, onAnswered, showFeedback, allowHints }: {
   const submit = () => {
     if (!ready) return
     const c = flow.submit(options ? { type: 'choice', index: picked } : { type: 'text', value })
-    if (c.correct) celebrate('small')
+    if (c.correct && !examMode) celebrate('small')
   }
 
   return (
