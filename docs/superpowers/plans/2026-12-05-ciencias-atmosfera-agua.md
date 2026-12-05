@@ -41,7 +41,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 
 ## Parte 1 · Base de la asignatura y ciclo del agua (usable sola)
 
-### Tarea 1: Ciencias como asignatura
+### Task 1: Ciencias como asignatura
 
 **Archivos:**
 - Modificar: `src/types/child.ts` (`SUBJECTS`: `science.available = true`)
@@ -64,7 +64,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 4:** pruebas en verde y `npx tsc -b` limpio.
 - [ ] **Paso 5:** Commit «Ciencias: la cuarta asignatura (destrezas cie:, sesión y recompensa propias)».
 
-### Tarea 2: Destrezas y temario de Ciencias
+### Task 2: Destrezas y temario de Ciencias
 
 **Archivos:**
 - Modificar: `src/engine/skills.ts` (`scienceSkill`, `parseSkill`, `SCIENCE_SKILLS`, tipo `ParsedSkill` con `{ type: 'ciencias'; topic: ScienceTopic; idea: string }`)
@@ -82,7 +82,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 4:** verde + `npx tsc -b`.
 - [ ] **Paso 5:** Commit.
 
-### Tarea 3: Los dibujos de tema
+### Task 3: Los dibujos de tema
 
 **Archivos:**
 - Crear: `src/art/science/WaterCycleArt.tsx`, `src/art/science/AtmosphereArt.tsx` (este como esqueleto que renderiza `null` hasta la Tarea 11), `src/art/science/zones.ts`, `src/art/science/science.module.css`
@@ -109,7 +109,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** — con `show={['sol','mar']}` solo esos `g[data-zone]` tienen `data-on="true"`; `focus="condensacion"` marca `data-focus`; `labels={{ evaporacion: 'Evaporación' }}` muestra ese texto y ninguna otra etiqueta; `slot` se renderiza en las 4 anclas de `WATER_LABEL_ZONES`; el SVG tiene `role="img"` y `<title>`.
 - [ ] **Paso 2:** FALLA. **Paso 3:** dibujar. **Paso 4:** verde; mirar la galería a 1180×820 y 1000×490: etiquetas sin pisarse (las capturas sin sonido). **Paso 5:** Commit.
 
-### Tarea 4: Ejercicios `sci-*` en el motor
+### Task 4: Ejercicios `sci-*` en el motor
 
 **Archivos:**
 - Modificar: `src/types/exercise.ts` (5 `ExerciseKind`, sus interfaces, `ScienceExercise`, 3 `ErrorType`)
@@ -142,7 +142,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** (con un banco de prueba registrado en el test): `rungFor(undefined)===1`, `rungFor(1)===2`, `rungFor(4)===3`; `buildScience(null,'cie:agua:evaporacion',rng,{rung:2})` devuelve una pregunta de escalón 2 de esa destreza, con `answer` coherente tras barajar (comprobar con `checkScience(ex, respuestaCorrecta).correct`); con `avoid` de todos menos uno, devuelve ese; `checkScience` de un `sci-complete` escrito: «Evaporacion» → correcto, «evaporasion» → `sci-spelling`, «condensación» → `sci-confusion` con `given:'condensación'`, `expected:'evaporación'`; `sci-order` mal → `sci-order`; ningún `hintsScience` contiene el texto de la respuesta (normalizado); `generate({ skills: ['cie:agua:orden'], count: 3 }, …)` devuelve 3 ejercicios `sci-*` distintos; `describeError('sci-confusion')` en español.
 - [ ] **Paso 2:** FALLA. **Paso 3:** implementar y registrar en `generate/check/hints/statement` (mismo patrón que `ENGLISH_KINDS`/`buildEnglish`); segundos en `daily.ts`: label 45, order 35, match 45, choice 15, complete 20. **Paso 4:** verde + `npx tsc -b`. **Paso 5:** Commit.
 
-### Tarea 5: Vistas de los ejercicios `sci-*`
+### Task 5: Vistas de los ejercicios `sci-*`
 
 **Archivos:**
 - Crear: `src/activities/views/ciencias/{LabelView,OrderView,MatchView,ChoiceView,CompleteView}.tsx`, `Ciencias.module.css`, `ScienceArt.tsx` (elige `WaterCycleArt` o `AtmosphereArt` por `topic`), `ciencias.gallery.tsx`
@@ -159,7 +159,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** (Testing Library, sin audio): cada vista envía la `Answer` del tipo indicado en la Tarea 4 al pulsar «Comprobar»; `LabelView` sin `bank` acepta texto y con `bank` no deja usar una palabra dos veces; tras un fallo aparece `why`; antes de contestar el DOM no contiene ningún texto de `answer` fuera de las opciones barajadas (en `sci-complete` escrito: no aparece la palabra); «No lo sé» presente.
 - [ ] **Paso 2:** FALLA. **Paso 3:** implementar. **Paso 4:** verde; galería a 1000×490 en táctil: «Comprobar» y «No lo sé» alcanzables sin desplazar a ciegas. **Paso 5:** Commit.
 
-### Tarea 6: El cuento con dibujo y paradas de predicción
+### Task 6: El cuento con dibujo y paradas de predicción
 
 **Archivos:**
 - Modificar: `src/types/content.ts` (`StoryScene.diagram?`, `StoryLine.predict?`)
@@ -178,7 +178,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** — escena con `diagram` no pinta `WorldBackground` y sí el dibujo con las zonas de `show`; en una línea `predict` el toque en el escenario **no** avanza hasta elegir; elegir muestra `reveal` y luego avanza; con `speech` no disponible el cuento se completa tocando (`onDone` llamado); no se llama a `host.report`.
 - [ ] **Paso 2:** FALLA. **Paso 3:** implementar. **Paso 4:** verde. **Paso 5:** Commit.
 
-### Tarea 7: Contenido del ciclo del agua
+### Task 7: Contenido del ciclo del agua
 
 **Archivos:**
 - Crear: `src/content/ciencias/agua.ts`, `src/content/ciencias/index.ts`, `src/content/ciencias/model.ts`
@@ -204,7 +204,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas de estructura que fallan** (válidas para cualquier tema de `SCIENCE_TOPICS`): cada destreza de `SCIENCE_SKILLS` del tema tiene ≥ 1 pregunta en cada escalón; total ≥ 40; ninguna opción repetida en una pregunta; `answer` dentro de rango; toda pregunta tiene `why` no vacío; todo `focus` es una zona del dibujo; los términos que aparecen en `answer` de label/complete son nombres de `terms`; `qid` únicos; los cuentos pasan la validación existente de cuentos (plantillas, hablantes) y cada escena tiene `diagram`; ningún texto contiene «sin publicidad» ni «las nubes son vapor».
 - [ ] **Paso 2:** FALLA. **Paso 3:** escribir el contenido. **Paso 4:** verde. **Paso 5:** Commit.
 
-### Tarea 8: Planificador de Juegos y Repaso
+### Task 8: Planificador de Juegos y Repaso
 
 **Archivos:**
 - Crear: `src/engine/ciencias/daily.ts`
@@ -228,7 +228,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** — Juegos de `cie-agua` con dominio vacío: todos los ítems son `cie:agua:*`, escalón 1, ≥ 10 ítems, sin `kind` repetido seguido, sin `qid` repetido; con `cie:agua:evaporacion` en caja 3, sus ítems son escalón 3; Repaso sin nada vencido → plan vacío; con dos destrezas vencidas de temas distintos, aparecen ambas; `planScienceSession` no devuelve destrezas de otras asignaturas. Prueba de `DailySession` (patrón de `DailySession.test.tsx`): con `subject="science"` y `scienceMode="juegos"` se usa el planificador de Ciencias y al terminar `updateProgress` recibe la bandera `cie:agua:juegos`.
 - [ ] **Paso 2:** FALLA. **Paso 3:** implementar. **Paso 4:** verde + `npx tsc -b`. **Paso 5:** Commit.
 
-### Tarea 9: Examen de prueba
+### Task 9: Examen de prueba
 
 **Archivos:**
 - Crear: `src/engine/ciencias/exam.ts`, `src/world/ciencias/ScienceExamScreen.tsx` (+ css)
@@ -242,7 +242,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 - [ ] **Paso 1: Pruebas que fallan** — `buildScienceExam('cie-agua', rng)` tiene 10, cubre las 6 destrezas, incluye `sci-label` con `bank === null` y un `sci-order`, sin `qid` repetido; `examMark` de 7 de 10 → `7`, de 3 de 4 … sobre 10 → `7.5`; pantalla: no aparece `why` ni «¡Bien!» durante el examen; al final, nota y «Para repasar» con lo fallado; la sesión se cierra con `summary.exam === 'cie-agua'`.
 - [ ] **Paso 2:** FALLA. **Paso 3:** implementar. **Paso 4:** verde. **Paso 5:** Commit.
 
-### Tarea 10: Pantallas de la niña y entrada desde la casa
+### Task 10: Pantallas de la niña y entrada desde la casa
 
 **Archivos:**
 - Crear: `src/world/ciencias/ScienceShelfScreen.tsx` (`/play/ciencias`), `ScienceTopicScreen.tsx` (`/play/ciencias/:topicId`), `ScienceStoryScreen.tsx` (`/play/ciencias/:topicId/cuento`), `ScienceExplainScreen.tsx` (`/play/ciencias/:topicId/cuentalo`), `logic.ts`, css
@@ -275,7 +275,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 
 ## Parte 2 · Capas de la atmósfera
 
-### Tarea 11: Dibujo y contenido de la atmósfera
+### Task 11: Dibujo y contenido de la atmósfera
 
 **Archivos:**
 - Modificar: `src/art/science/AtmosphereArt.tsx` (dibujo real)
@@ -294,7 +294,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 
 ## Parte 3 · Informe del adulto, servidor y voz
 
-### Tarea 12: Tarjeta de Ciencias en el informe
+### Task 12: Tarjeta de Ciencias en el informe
 
 **Archivos:**
 - Crear: `src/engine/ciencias/report.ts`
@@ -318,7 +318,7 @@ planificador nuevo; el Examen es un recorrido sin pistas ni corrección, como la
 
 - [ ] **Paso 1: Pruebas que fallan** — con dos intentos `sci-confusion` given «condensación» expected «evaporación» → una confusión `times: 2`; dos sesiones de examen de `cie-agua` (7/10 y 9/10) → `exams` ordenado con 9 primero si es la más reciente; `exam` de una sesión que no es de ciencias se ignora; tarjeta oculta sin `science` activada. **Paso 2:** FALLA. **Paso 3:** implementar. **Paso 4:** verde. **Paso 5:** Commit.
 
-### Tarea 13: Migración 0007, voz y cierre
+### Task 13: Migración 0007, voz y cierre
 
 **Archivos:**
 - Crear: `supabase/migrations/0007_ciencias.sql` (+ su prueba SQL junto a las existentes)
