@@ -24,6 +24,7 @@ import { ChildSettingsCard } from './ChildSettingsCard'
 import { SubtractionMethodsCard } from './SubtractionMethodsCard'
 import { OtherMethodsCard } from './OtherMethodsCard'
 import { CaligrafiaSection, EnglishSection, LearningSection, LenguaSection, useLearningData } from './LearningCards'
+import { ScienceSection } from './ScienceCard'
 import { RewardCard } from './RewardCard'
 import { SubjectsCard } from './SubjectsCard'
 import { SpeakingCard } from './SpeakingCard'
@@ -230,6 +231,13 @@ export default function ChildReportScreen() {
         childName={name}
         enabled={!!child && (child.settings.subjects ?? ['math']).includes('english') && subjectOffered('english', child.grade)}
         speakingOn={child?.settings.speaking?.on === true}
+        progress={progress}
+        data={learning.data}
+        loadError={learning.error}
+      />
+      <ScienceSection
+        childName={name}
+        enabled={!!child && (child.settings.subjects ?? ['math']).includes('science') && subjectOffered('science', child.grade)}
         progress={progress}
         data={learning.data}
         loadError={learning.error}

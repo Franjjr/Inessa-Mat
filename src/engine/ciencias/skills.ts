@@ -23,3 +23,8 @@ export const SCIENCE_SKILL_TEXT: Record<string, { short: string; long: string }>
 export function scienceTopicOf(topicId: string): ScienceTopic | null {
   return topicId === 'cie-agua' ? 'agua' : topicId === 'cie-atm' ? 'atm' : null
 }
+
+/** The four steps of a topic, in the order the child does them (the flags `cie:<tema>:<paso>` mark them done). */
+export type ScienceStep = 'cuento' | 'juegos' | 'contado' | 'examen'
+export const SCIENCE_STEPS: ScienceStep[] = ['cuento', 'juegos', 'contado', 'examen']
+export const stepFlag = (topic: ScienceTopic, step: ScienceStep): string => `cie:${topic}:${step}`
