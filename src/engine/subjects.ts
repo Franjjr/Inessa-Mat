@@ -4,13 +4,13 @@
 import type { MasteryMap, SessionRecord, SessionSubject, SkillKey, SubjectId } from '@/types'
 
 /** The subjects that have their own sessions and placement. */
-export type LessonSubject = Extract<SubjectId, 'math' | 'language' | 'english'>
+export type LessonSubject = Extract<SubjectId, 'math' | 'language' | 'english' | 'science'>
 
 /** The English session lasts this many minutes (the maths and Lengua ones use DAILY_MINUTES). */
 export const ENGLISH_SESSION_MINUTES = 10
 
 /** The skill-key prefix of each subject that is not maths. A key with no listed prefix is maths. */
-const SUBJECT_OF_PREFIX: [prefix: string, subject: LessonSubject][] = [['lng:', 'language'], ['eng:', 'english']]
+const SUBJECT_OF_PREFIX: [prefix: string, subject: LessonSubject][] = [['lng:', 'language'], ['eng:', 'english'], ['cie:', 'science']]
 /* Handwriting keys start with `calig:`. Maths keeps `cal:weekday` and `cal:month` (the calendar), so the prefix is not `cal:`. */
 const HANDWRITING_PREFIX = 'calig:'
 
@@ -56,17 +56,19 @@ const PLACEMENT_FLAGS = {
   math: { done: 'placement', requested: 'placementRequested' },
   language: { done: 'placementLengua', requested: 'placementLenguaRequested' },
   english: { done: 'placementIngles', requested: 'placementInglesRequested' },
+  /* Ciencias no tiene prueba inicial: solo completa el Record. */
+  science: { done: 'placementCiencias', requested: 'placementCienciasRequested' },
 } as const satisfies Record<LessonSubject, { done: string; requested: string }>
 
 export function placementFlags(subject: LessonSubject): (typeof PLACEMENT_FLAGS)[LessonSubject] {
   return PLACEMENT_FLAGS[subject]
 }
 
-/** The subject of a play session: the Lengua, English and Caligrafía sessions carry their mark in the summary, every
+/** The subject of a play session: the Lengua, English, Ciencias and Caligrafía sessions carry their mark in the summary, every
     other session is maths. */
 export function subjectOfSession(session: Pick<SessionRecord, 'summary'>): SessionSubject {
   const marked = session.summary?.subject
-  return marked === 'language' || marked === 'english' || marked === 'handwriting' ? marked : 'math'
+  return marked === 'language' || marked === 'english' || marked === 'science' || marked === 'handwriting' ? marked : 'math'
 }
 
 /** The grades a subject is offered to, for the subjects that are not for every course (every other one is offered to all). */

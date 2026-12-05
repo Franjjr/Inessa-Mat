@@ -173,6 +173,22 @@ describe('GameHostProvider', () => {
     expect((await listSessions(child.id))[0].summary?.subject).toBe('english')
   })
 
+  it('una sesión de Ciencias lleva su asignatura y el tema del examen en el resumen', async () => {
+    const child = await createChild({
+      nickname: 'Science Test', gender: 'f', companion: { species: 'cat', name: 'Kiwi', gender: 'f', colorway: 'default', equipped: [] },
+    })
+    await activate(child.id)
+    const { unmount } = render(
+      <GameHostProvider activity="sesion-ciencias" subject="science" exam="cie-agua">
+        <span />
+      </GameHostProvider>,
+    )
+    await waitFor(async () => expect((await listSessions(child.id)).length).toBe(1), { timeout: 3000 })
+    unmount()
+    await waitFor(async () => expect((await listSessions(child.id))[0].endedAt).toBeTruthy())
+    expect((await listSessions(child.id))[0].summary).toMatchObject({ subject: 'science', exam: 'cie-agua' })
+  })
+
   it('a mission run marks its attempts and its session with the mission id', async () => {
     const child = await createChild({
       nickname: 'Mission Test', gender: 'm', companion: { species: 'dog', name: 'Rex', gender: 'm', colorway: 'default', equipped: [] },

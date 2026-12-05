@@ -116,6 +116,8 @@ describe('sessionRewardKey', () => {
     expect(sessionRewardKey(now, 'math')).toBe('sesion:2026-10-22')
     expect(sessionRewardKey(now, 'language')).toBe('sesion-lengua:2026-10-22')
     expect(sessionRewardKey(now, 'english')).toBe('sesion-ingles:2026-10-22')
+    expect(sessionRewardKey(new Date('2026-12-05T10:00:00Z'), 'science')).toBe('sesion-ciencias:2026-12-05')
+    expect(sessionDoneKey(new Date('2026-12-05T10:00:00Z'), 'science')).toBe('sesion-hecha-ciencias:2026-12-05')
   })
 
   it('the done keys: maths and Lengua unchanged, English its own', () => {

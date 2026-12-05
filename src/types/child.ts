@@ -36,7 +36,7 @@ export const SUBJECTS: { id: SubjectId; name: string; available: boolean }[] = [
   { id: 'math', name: 'Matemáticas', available: true },
   { id: 'language', name: 'Lengua', available: true },
   { id: 'english', name: 'Inglés', available: true },
-  { id: 'science', name: 'Ciencias', available: false },
+  { id: 'science', name: 'Ciencias', available: true },
   { id: 'history', name: 'Historia', available: false },
 ]
 

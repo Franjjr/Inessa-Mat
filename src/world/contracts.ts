@@ -56,6 +56,8 @@ export interface GameHostProviderProps {
   subject?: SubjectId
   /** The teacher's mission this play comes from: its id goes into each attempt's context and the session summary. */
   assignmentId?: string
+  /** The topic id of the exam this play belongs to (e.g. `cie-agua`): it goes into the session summary. */
+  exam?: string
   children: React.ReactNode
 }
 

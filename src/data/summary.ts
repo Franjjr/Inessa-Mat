@@ -35,7 +35,7 @@ export function activitySubjectOfSkill(skill: SkillKey): ActivitySubject {
 /** The activity subject of a play session (its summary mark; no mark is maths), as the server's child_activity. */
 export function activitySubjectOfSession(session: Pick<SessionRecord, 'summary'>): ActivitySubject {
   const subject = subjectOfSession(session)
-  return subject === 'language' || subject === 'english' || subject === 'handwriting' ? subject : 'math'
+  return subject === 'language' || subject === 'english' || subject === 'science' || subject === 'handwriting' ? subject : 'math'
 }
 
 /** Only the subjects with some activity, minutes rounded to whole minutes. */

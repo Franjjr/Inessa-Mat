@@ -92,7 +92,7 @@ function reportError(where: string, e: unknown) {
   if (import.meta.env.DEV) console.warn(`[game-host] ${where}`, e)
 }
 
-export function GameHostProvider({ worldId, nodeId, activity, subject: subjectProp, assignmentId, children }: GameHostProviderProps) {
+export function GameHostProvider({ worldId, nodeId, activity, subject: subjectProp, assignmentId, exam, children }: GameHostProviderProps) {
   // The island's stops are English: without its mark, an island session would count as maths minutes.
   const subject = subjectProp ?? (worldId === ISLAND_ID ? 'english' : 'math')
   const { child } = useActiveChild()
@@ -166,10 +166,11 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
           nodesCompleted: [],
           ...(subject === 'math' ? {} : { subject }),
           ...(assignmentId ? { assignmentId } : {}),
+          ...(exam ? { exam } : {}),
         }).catch((e) => reportError('endSession', e))
       }
     }
-  }, [childId, subject, assignmentId])
+  }, [childId, subject, assignmentId, exam])
 
   const host = useMemo<ActivityHost>(() => {
     const ctx = contextOf(child)

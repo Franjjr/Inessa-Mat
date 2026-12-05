@@ -53,6 +53,8 @@ const PLACEMENT_SETUP: Record<LessonSubject, {
     known: 'Ya sabemos qué te sale bien en Inglés. Lo repasaremos de vez en cuando y practicarás más lo que todavía no sabes.',
     fresh: 'Ya sabemos lo que te toca aprender en Inglés. ¡Iremos paso a paso!',
   },
+  /* Ciencias no tiene prueba inicial: no hay ruta que lleve aquí; la entrada solo completa el Record. */
+  science: { activity: 'prueba-ciencias', title: 'Prueba de Ciencias', blocks: [], build: () => [], known: '', fresh: '' },
 }
 
 export default function PlacementScreen({ subject = 'math' }: { subject?: LessonSubject }) {

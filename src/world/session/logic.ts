@@ -15,6 +15,7 @@ export const SESSION_LIMIT_SECONDS = DAILY_MINUTES * 60
 /** The time-box of each subject's session: fifteen minutes for maths and Lengua, ten for English. */
 export const SUBJECT_LIMIT_SECONDS: Record<LessonSubject, number> = {
   math: DAILY_MINUTES * 60, language: DAILY_MINUTES * 60, english: ENGLISH_SESSION_MINUTES * 60,
+  science: 10 * 60,
 }
 /** Stars given once per day for finishing the session (not per correct answer). */
 export const SESSION_STARS = 3
@@ -70,8 +71,8 @@ export function postpone(q: RunQueue<RunItem>, pos: number): RunQueue<RunItem> {
 }
 
 /** The day keys of each subject. Maths keeps its original keys; Lengua and English have their own. */
-const REWARD_KEY: Record<LessonSubject, string> = { math: 'sesion', language: 'sesion-lengua', english: 'sesion-ingles' }
-const DONE_KEY: Record<LessonSubject, string> = { math: 'sesion-hecha', language: 'sesion-hecha-lengua', english: 'sesion-hecha-ingles' }
+const REWARD_KEY: Record<LessonSubject, string> = { math: 'sesion', language: 'sesion-lengua', english: 'sesion-ingles', science: 'sesion-ciencias' }
+const DONE_KEY: Record<LessonSubject, string> = { math: 'sesion-hecha', language: 'sesion-hecha-lengua', english: 'sesion-hecha-ingles', science: 'sesion-hecha-ciencias' }
 
 /** The day key for the once-per-day reward. */
 export function sessionRewardKey(now: Date, subject: LessonSubject = 'math'): string {

@@ -70,7 +70,7 @@ export interface SessionRecord {
   minutes: number
   /** `subject` marks a Lengua, English or Caligrafía session (missing = maths): it lives in the summary so it syncs
       without a new column. `assignmentId` marks a session played from a teacher's mission (missing = none). */
-  summary: { attempts: number; correct: number; starsEarned: number; nodesCompleted: string[]; subject?: SessionSubject; assignmentId?: string } | null
+  summary: { attempts: number; correct: number; starsEarned: number; nodesCompleted: string[]; subject?: SessionSubject; assignmentId?: string; exam?: string } | null
 }
 
 export interface NodeProgress {

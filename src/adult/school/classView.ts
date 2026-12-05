@@ -37,8 +37,8 @@ export function pupilReviewLine(grid: number[][], nickname: string): string {
 export const CLASS_CELL_NOTE = 'Una casilla aparece «En camino» aunque solo la trabaje un alumno. El número de cada casilla dice cuántos la dominan.'
 
 /** The subjects of the activity lines, in this order. */
-const SUBJECT_NAME: Record<ActivitySubject, string> = { math: 'Matemáticas', language: 'Lengua', english: 'Inglés', handwriting: 'Caligrafía' }
-const SUBJECT_ORDER: readonly ActivitySubject[] = ['math', 'language', 'english', 'handwriting']
+const SUBJECT_NAME: Record<ActivitySubject, string> = { math: 'Matemáticas', language: 'Lengua', english: 'Inglés', science: 'Ciencias', handwriting: 'Caligrafía' }
+const SUBJECT_ORDER: readonly ActivitySubject[] = ['math', 'language', 'english', 'science', 'handwriting']
 
 type WeekOf = Pick<ChildSummary, 'minutesLast7Days' | 'weekBySubject'>
 

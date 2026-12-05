@@ -11,8 +11,8 @@ export type TodayEntry =
   | { kind: 'clase'; topicId: string; title: string; to: string }
   | { kind: 'sesion'; title: string; to: string }
 
-const FALLBACK_TITLE: Partial<Record<SubjectId, string>> = { math: 'Matemáticas de hoy', language: 'Lengua de hoy', english: 'Inglés de hoy' }
-const SESSION_TO: Partial<Record<SubjectId, string>> = { math: '/play/sesion', language: '/play/lengua', english: '/play/ingles' }
+const FALLBACK_TITLE: Partial<Record<SubjectId, string>> = { math: 'Matemáticas de hoy', language: 'Lengua de hoy', english: 'Inglés de hoy', science: 'Ciencias de hoy' }
+const SESSION_TO: Partial<Record<SubjectId, string>> = { math: '/play/sesion', language: '/play/lengua', english: '/play/ingles', science: '/play/ciencias' }
 /** The view of a subject's syllabus that its planner teaches, with the sound on or off (the dictation and the listening items need it). */
 const TEACHABLE: Partial<Record<SubjectId, (course: Syllabus, sound: boolean) => Syllabus>> = { language: teachableCourse, english: teachableEnglishCourse }
 
@@ -21,8 +21,8 @@ export function sessionRouteOf(subject: SubjectId): string {
   return SESSION_TO[subject] ?? '/play/sesion'
 }
 
-/** The order the home opens the subjects in: maths, then Lengua, then English. */
-const HOME_ORDER: LessonSubject[] = ['math', 'language', 'english']
+/** The order the home opens the subjects in: maths, then Lengua, then English, then Ciencias. */
+const HOME_ORDER: LessonSubject[] = ['math', 'language', 'english', 'science']
 /** The subjects shown as a disabled chip to a child whose course does not get them: Lengua always, the others only when on. */
 const ADVERTISED_OUTSIDE_COURSE: SubjectId[] = ['language']
 

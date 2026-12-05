@@ -52,6 +52,10 @@ const SESSION_SETUP: Record<LessonSubject, {
     activity: 'sesion-ingles', title: 'Mi sesión de Inglés', minutes: ENGLISH_SESSION_MINUTES, classFirst: true, adventure: false,
     blocks: [['Calentamiento', '2 min · de cabeza'], ['Lo nuevo', '4 min · con la clase'], ['Mezcla', '3 min · lo que se te resiste'], ['Juego', '2 min · memoria, letras o números']],
   },
+  science: {
+    activity: 'sesion-ciencias', title: 'Mis juegos de Ciencias', minutes: 8, classFirst: false, adventure: false,
+    blocks: [['Juegos', '8 min · el tema de hoy'], ['Repaso', '2 min · lo que se te resiste']],
+  },
 }
 
 /** The screen: the host gives the run its attempts and reward hooks; the planner decides the content. */
@@ -126,7 +130,10 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
   useEffect(() => {
     if (plan || !child || !mastery || !attempts || !progress) return
     const now = new Date()
-    const made = subject === 'english'
+    // Ciencias: the planner arrives with its own task; until then an empty plan.
+    const made = subject === 'science'
+      ? { topic: null, example: null, blocks: [], practiceSeconds: 0, newFactCount: 0 } satisfies DailyPlan
+      : subject === 'english'
       ? planEnglishSession({ child, mastery, attempts, syllabus: syllabusFor('english', child.grade), now, progress, sound: child.settings.sound && speech.available() })
       : subject === 'language'
         ? planLenguaSession({ child, mastery, syllabus: syllabusFor('language', child.grade), now, progress, voice: speech.available() })

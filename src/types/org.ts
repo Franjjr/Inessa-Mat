@@ -74,7 +74,7 @@ export interface Assignment {
 }
 
 /** What a child's activity is counted under: the subjects with their own sessions, and Caligrafía con lápiz. */
-export type ActivitySubject = 'math' | 'language' | 'english' | 'handwriting'
+export type ActivitySubject = 'math' | 'language' | 'english' | 'science' | 'handwriting'
 
 /** One subject over a period: minutes of play (sessions) and graded answers (attempts). */
 export interface SubjectActivity {

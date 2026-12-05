@@ -37,7 +37,7 @@ const TEST_EVERY_DAYS = 28
 const TEST_STALE_DAYS = 21
 
 /** Element ids are unique on the page: Lengua's cards carry a `lengua-` prefix, English's an `ingles-` one, maths keeps the original ids. */
-const ID_PREFIX: Record<LessonSubject, string> = { math: '', language: 'lengua-', english: 'ingles-' }
+const ID_PREFIX: Record<LessonSubject, string> = { math: '', language: 'lengua-', english: 'ingles-', science: 'ciencias-' }
 const idOf = (subject: LessonSubject, name: string) => `${ID_PREFIX[subject]}${name}`
 
 export interface LearningData {
@@ -92,6 +92,7 @@ const OFFER_TOAST: Record<LessonSubject, (childName: string) => string> = {
   math: (name) => `Se le ofrecerá la prueba a ${name} en su próxima visita.`,
   language: (name) => `Se le ofrecerá la prueba de Lengua a ${name} en su próxima visita.`,
   english: (name) => `Se le ofrecerá la prueba de Inglés a ${name} en su próxima visita.`,
+  science: (name) => `Ciencias no tiene prueba inicial (${name} empieza por el cuento del tema).`,
 }
 
 /** Asks for the subject's prueba inicial again on the child's next visit. */
@@ -326,16 +327,18 @@ const TEMARIO_TITLE: Record<LessonSubject, (course: number) => string> = {
   math: (course) => `Temario de ${course}.º`,
   language: (course) => `Temario de Lengua de ${course}.º`,
   english: (course) => `Temario de Inglés de ${course}.º`,
+  science: (course) => `Temario de Ciencias de ${course}.º`,
 }
 
 /** Which adventure world a stage is in: maths only (2.º plays its own season on the same maps; Lengua and English have none). */
-const ADVENTURE: Record<LessonSubject, boolean> = { math: true, language: false, english: false }
+const ADVENTURE: Record<LessonSubject, boolean> = { math: true, language: false, english: false, science: false }
 
 /** The sentence after the stage: maths goes in a spiral, Lengua and English go from the easy to the hard. */
 const STAGE_NOTE: Record<LessonSubject, (course: number) => ReactNode> = {
   math: (course) => <> Seguimos un orden propio, en espiral: cada etapa mezcla números y operaciones con dinero, reloj, medidas{course >= 3 ? ', fracciones' : ''} o figuras.</>,
   language: () => ' Las etapas van de lo fácil a lo difícil, y cada tema vuelve a repasarse en la sesión de cada día.',
   english: () => ' Las etapas van de lo fácil a lo difícil, y cada tema vuelve a repasarse en la sesión de cada día.',
+  science: () => ' Cada tema se aprende con un cuento y se practica con juegos.',
 }
 
 const STATE_TEXT: Record<TopicState, string> = {
@@ -409,7 +412,7 @@ export function TemarioCard({ report, needs, childName, subject = 'math' }: {
 
 // ------------------------------------------------------------------------------------------------ mistakes
 
-const MISTAKES_TITLE: Record<LessonSubject, string> = { math: 'En qué falla', language: 'En qué falla en Lengua', english: 'En qué falla en Inglés' }
+const MISTAKES_TITLE: Record<LessonSubject, string> = { math: 'En qué falla', language: 'En qué falla en Lengua', english: 'En qué falla en Inglés', science: 'En qué falla en Ciencias' }
 
 function trendText(count: number, previous: number): string | null {
   if (previous === 0) return null
@@ -490,11 +493,12 @@ export function MistakesCard({ report, childName, subject = 'math' }: { report: 
 
 // ------------------------------------------------------------------------------------------------ tests
 
-const TESTS_TITLE: Record<LessonSubject, string> = { math: 'Pruebas', language: 'Prueba inicial de Lengua', english: 'Prueba inicial de Inglés' }
+const TESTS_TITLE: Record<LessonSubject, string> = { math: 'Pruebas', language: 'Prueba inicial de Lengua', english: 'Prueba inicial de Inglés', science: 'Prueba inicial de Ciencias' }
 const TESTS_INTRO: Record<LessonSubject, (count: number) => string> = {
   math: (count) => `${count} preguntas de todo el curso, sin pistas ni aviso de acierto o fallo. Marca el punto de partida.`,
   language: (count) => `${count} preguntas de gramática, ortografía y vocabulario, sin pistas ni aviso de acierto o fallo. No hay lectura ni dictado. Marca el punto de partida.`,
   english: (count) => `${count} preguntas de palabras, frases y números en inglés, sin pistas ni aviso de acierto o fallo. No hay audio. Marca el punto de partida.`,
+  science: () => 'Ciencias no tiene prueba inicial.',
 }
 
 export function TestsCard({ runs, count, subject = 'math', recall, childName, error, offer }: {
