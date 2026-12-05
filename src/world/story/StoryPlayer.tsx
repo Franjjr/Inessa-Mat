@@ -135,15 +135,14 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
   }
 
   const predict = line?.predict
-  /** What the reveal says: «¡Eso es!» or «¡Casi! Mira:» and then the explanation. */
-  const revealText = predict && picked !== null
-    ? `${picked === predict.answer ? '¡Eso es! ' : '¡Casi! Mira: '}${renderTemplate(predict.reveal, ctx)}`
-    : null
+  /** What the reveal says: «¡Eso es!» or «¡Mira!» (a guess is not a near miss) and then the explanation. */
+  const revealOf = (i: number) => `${i === predict?.answer ? '¡Eso es! ' : '¡Mira! '}${predict ? renderTemplate(predict.reveal, ctx) : ''}`
+  const revealText = predict && picked !== null ? revealOf(picked) : null
 
   const choose = (i: number) => {
     if (!predict || picked !== null) return
     setPicked(i)
-    if (autoRead) speakLine(false, `${i === predict.answer ? '¡Eso es! ' : '¡Casi! Mira: '}${renderTemplate(predict.reveal, ctx)}`)
+    if (autoRead) speakLine(false, revealOf(i))
   }
 
   const advance = () => {

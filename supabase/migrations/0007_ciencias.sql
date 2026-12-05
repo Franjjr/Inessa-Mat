@@ -106,11 +106,11 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- 2. child_activity: attempts and minutes of every subject (NEW)
+-- 2. child_activity: attempts and minutes of every subject
 -- ---------------------------------------------------------------------------------------------------------------------
 
--- One row per child and subject ('math', 'language', 'english', 'handwriting', 'science') with some activity since p_since (a child with no activity has no row). The subject of
--- an attempt comes from its skill prefix (as src/engine/subjects.ts), the subject of a session from its summary mark
+-- One row per child and subject ('math', 'language', 'english', 'handwriting', 'science') with some activity since
+-- p_since (a child with no activity has no row). The subject of an attempt comes from its skill prefix (as src/engine/subjects.ts), the subject of a session from its summary mark
 -- (no mark, or one this version does not know, is maths).
 create or replace function public.child_activity(p_child_ids uuid[], p_since timestamptz)
 returns table (
@@ -159,7 +159,7 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- 3. assignment_progress: what each pupil has done of a teacher's mission (NEW)
+-- 3. assignment_progress: what each pupil has done of a teacher's mission
 -- ---------------------------------------------------------------------------------------------------------------------
 
 -- One row per pupil of the mission's class that the caller may see (zero attempts included). Unknown or hidden mission:

@@ -147,4 +147,11 @@ describe('the bank teaches what the exam asks', () => {
     }
     expect(seen.size).toBeGreaterThan(10)
   })
+
+  it('the state of ice takes «sólido» and «sólida» (the story says «sólida»)', () => {
+    const q = Object.values(agua.bank).flat().find((x) => x.qid === 'id-11')
+    if (!q || q.kind !== 'sci-complete') throw new Error('id-11')
+    const ex = { ...q, id: 'id-11', difficulty: 2 } as ScienceExercise
+    for (const value of ['sólido', 'sólida']) expect(checkScience(ex, { type: 'text', value }).correct, value).toBe(true)
+  })
 })

@@ -22,14 +22,20 @@ Migrations run in order, each on top of the previous one. Each is idempotent:
    `science`. Same signatures, grants and `SECURITY INVOKER`; no table, policy or data change. Apply it before the
    app version with Ciencias.
 
-Migrations 0004 to 0007 only replace the body of `child_stats` (same signature, grants and search path); 0006 adds two
-functions; none of them changes a table, column or policy.
+Migrations 0004 and 0005 only replace the body of `child_stats` (same signature, grants and search path); 0006 changes it
+and adds two functions; 0007 replaces the body of those three functions (`child_stats`, `child_activity`,
+`assignment_progress`). None of them changes a table, column or policy.
 
 **Order with the app: first 0006, then the app.** Apply 0006 *before* publishing the app version that uses it. The app
 does not break without it (an older app never calls the new functions, and the new app falls back to the maths numbers
 and says «matemáticas» in its sentences), but the new app now logs Caligrafía visits as sessions marked `handwriting`,
 and the `child_stats` of 0005 (and the `subjectOfSession` of older apps on other devices) counts those minutes as
 maths minutes. With 0006 applied first, that never happens on the server.
+
+**Then 0007, before the app version with Ciencias.** Without it the app does not break, but the server counts Ciencias
+(`cie:…` attempts, sessions marked `science`) as maths: in the maths numbers of `child_stats`, in the `math` row of
+`child_activity` and in a general mission of `assignment_progress`. With 0007 applied first, Ciencias has its own
+`science` row and stays out of maths.
 
 ## Apply it to a project
 

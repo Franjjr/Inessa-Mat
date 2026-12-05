@@ -103,11 +103,11 @@ describe('StoryPlayer · cuento de Ciencias', () => {
     expect(await screen.findByText('Fin.')).toBeInTheDocument()
   })
 
-  it('a wrong option says «¡Casi! Mira: » before the reveal', async () => {
+  it('a wrong option says «¡Mira! » before the reveal (never «¡Casi!»)', async () => {
     render(<StoryPlayer story={story} onDone={() => undefined} />)
     fireEvent.click(stage())
     fireEvent.click(await screen.findByRole('button', { name: 'Se congela' }))
-    expect(await screen.findByText('¡Casi! Mira: Sube como vapor.')).toBeInTheDocument()
+    expect(await screen.findByText('¡Mira! Sube como vapor.')).toBeInTheDocument()
   })
 
   it('without speech the story completes by tapping, and nothing is reported', async () => {

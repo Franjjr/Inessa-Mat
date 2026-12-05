@@ -277,7 +277,7 @@ const bank: ScienceBank = {
     id.complete('id-10', 'El agua sube, cae y vuelve a empezar sin parar: por eso decimos que es un ___.', 'ciclo', null,
       'Una vuelta que se repite una y otra vez se llama ciclo.', { hint: 'Acuérdate de lo que dijo Gotita al llegar al mar: «¿Otra vez? ¡Otra vez!».' }),
     id.complete('id-11', 'El agua del mar es líquida, y la nieve y el hielo son agua en estado ___.', 'sólido', null,
-      'El agua cambia de estado: líquida en el mar, gas en el vapor y sólida en el hielo y la nieve.', { hint: 'Piensa en cómo es un cubito de hielo: ¿se puede coger con la mano?' }),
+      'El agua cambia de estado: líquida en el mar, gas en el vapor y sólida en el hielo y la nieve.', { hint: 'Piensa en cómo es un cubito de hielo: ¿se puede coger con la mano?', alts: ['sólida'] }),
   ],
 }
 
