@@ -17,8 +17,13 @@ Migrations run in order, each on top of the previous one. Each is idempotent:
      on the mission's skills between its start and its due date (or played from the mission). The class screen shows
      «hecha por X de Y». Nothing new is stored: it reads the attempts already synced.
 
-Migrations 0004 to 0006 only replace the body of `child_stats` (same signature, grants and search path); 0006 adds two
-functions and changes no table, column or policy.
+7. `migrations/0007_ciencias.sql`: Ciencias (`cie:…`, session mark `science`) as a fifth subject. `child_stats` and the
+   general mission of `assignment_progress` leave it out of the maths numbers; `child_activity` returns it as
+   `science`. Same signatures, grants and `SECURITY INVOKER`; no table, policy or data change. Apply it before the
+   app version with Ciencias.
+
+Migrations 0004 to 0007 only replace the body of `child_stats` (same signature, grants and search path); 0006 adds two
+functions; none of them changes a table, column or policy.
 
 **Order with the app: first 0006, then the app.** Apply 0006 *before* publishing the app version that uses it. The app
 does not break without it (an older app never calls the new functions, and the new app falls back to the maths numbers
@@ -109,7 +114,8 @@ leaves the school; membership management (last owner, admins vs owners); GDPR er
 `tests/11_erasure_and_rewards.sql` covers 0002 (tombstones, reward claims). `tests/12_actividad_y_misiones.sql` covers
 0006: «No lo sé» out of the top errors, Caligrafía out of the maths minutes, the activity of every subject, mission
 progress (period, skills, retries, the mission id, a general mission), RLS for strangers and the family, and the
-SECURITY INVOKER / search path / grants of the three functions.
+SECURITY INVOKER / search path / grants of the three functions. `tests/13_ciencias.sql` covers 0007: Ciencias out of
+the maths numbers, its own row in `child_activity`, and the general mission.
 
 Each scenario impersonates a user like PostgREST does (`request.jwt.claims` + `set role authenticated`), see
 `tests/01_test_helpers.sql`. To add a check, append a `begin; select tests.login('…'); … commit;` block.

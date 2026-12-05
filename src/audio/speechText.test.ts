@@ -120,3 +120,14 @@ describe('chunkForSpeech', () => {
     expect(commas.join(' ')).toBe(`${'uno, '.repeat(60)}fin.`)
   })
 })
+
+describe('toSpeakable: palabras de Ciencias', () => {
+  // Comprobación de la voz del tema de la atmósfera y el agua: ninguna de estas palabras necesita arreglo (se leen tal cual).
+  it.each([
+    'troposfera', 'estratosfera', 'mesosfera', 'termosfera', 'exosfera', 'evaporación', 'condensación', 'precipitación',
+    'Gotita', 'Lumi', 'ozono', 'Estación Espacial',
+  ])('«%s» llega a la voz sin cambios', (word) => {
+    expect(toSpeakable(word)).toBe(word)
+    expect(toSpeakable(`Hola, ${word}: aquí estamos.`)).toBe(`Hola, ${word}: aquí estamos.`)
+  })
+})

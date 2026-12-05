@@ -117,6 +117,26 @@ gives the child-facing "¿Cómo se consigue?" text.
 `wrong`/`hint`/`encourage` it picks a clue for that error. Phrases naming `{pet}` in the third person suit Lumi;
 use `pickPhraseFor('companion', …)` when the companion speaks.
 
+## Ciencias (`src/content/ciencias`)
+
+Cada tema es un `ScienceTopicDef` (`model.ts`); `agua.ts` y `atmosfera.ts` son el molde. Para añadir uno:
+
+1. **Términos en un solo sitio**: la lista `terms` (id, nombre en minúscula, zona del dibujo, idea). Rótulos, respuestas
+   y destrezas (`cie:<tema>:<idea>`) salen de ella; no repitas los nombres en otro lugar. Si el dibujo es nuevo, su arte
+   va en `src/art/science` y el tema se añade a `ScienceTopic` (`src/types/exercise.ts`).
+2. **Cuento** (`story`, id `<id del tema>-cuento`) y **explicación** (`explain`, «Cuéntaselo a {pet}») con el DSL de
+   `../stories/dsl`; `mnemonic` es la frase que ancla el orden.
+3. **Banco**: preguntas por destreza con `qid` **estables** (son parte del id `<destreza>#<qid>`: no se renombran ni se
+   reutilizan, o el historial de los niños apunta a otra pregunta), variadas por escalón y con su `why`. Usa los
+   constructores de `builders.ts`. `bank.structure.test.ts` comprueba la estructura de todos los bancos.
+4. **`retell`**: lo que se le pide al niño en «Cuéntalo»; sin él se usa una línea hecha con el título.
+5. **Registro**: añade el tema a `SCIENCE_TOPICS` en `index.ts` (orden de enseñanza); al importarse registra su banco en
+   el motor.
+6. **Temario**: en `src/content/syllabus/ciencias.ts` el tema pasa a `status: 'disponible'` (con sus destrezas y los
+   cuatro escalones); hasta entonces no sale en la estantería, ni en el plan del día ni en el informe.
+7. Prueba del tema (`__tests__/<tema>.test.ts`) y, si hay texto nuevo para la voz, comprueba que `toSpeakable` lo deja
+   bien (`src/audio/speechText.test.ts`).
+
 ## Dev gallery
 
 `/dev/gallery?only=src/content` — the 8 maps, guardians/spells, sample stories and lessons as scripts, companions,
