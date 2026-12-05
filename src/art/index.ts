@@ -4,3 +4,5 @@
    Prop contracts: src/types/art.ts and the stub signatures. */
 export { Character, CompanionArt, LumiHorn } from './characters'
 export { Predicament, WorldBackground, Crystal, StarIcon, ChestArt, Sparkles, NodeIcon } from './worlds'
+export { WaterCycleArt, AtmosphereArt, WATER_LABEL_ZONES, ATM_LABEL_ZONES } from './science'
+export type { WaterZone, AtmZone, ScienceArtProps } from './science'
