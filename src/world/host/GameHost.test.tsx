@@ -173,20 +173,51 @@ describe('GameHostProvider', () => {
     expect((await listSessions(child.id))[0].summary?.subject).toBe('english')
   })
 
-  it('una sesión de Ciencias lleva su asignatura y el tema del examen en el resumen', async () => {
+  it('una sesión de Ciencias lleva su asignatura, y saveExam guarda el tema del examen al momento (sin desmontar)', async () => {
     const child = await createChild({
       nickname: 'Science Test', gender: 'f', companion: { species: 'cat', name: 'Kiwi', gender: 'f', colorway: 'default', equipped: [] },
     })
     await activate(child.id)
+    let host: ActivityHost | null = null
     const { unmount } = render(
-      <GameHostProvider activity="sesion-ciencias" subject="science" exam="cie-agua">
+      <GameHostProvider activity="examen-ciencias" subject="science">
+        <Capture onHost={(h) => { host = h }} />
+      </GameHostProvider>,
+    )
+    await waitFor(async () => expect((await listSessions(child.id)).length).toBe(1), { timeout: 3000 })
+    await waitFor(() => expect(host).not.toBeNull())
+    const sci: Exercise = { id: 'q', kind: 'sci-choice', skill: 'cie:agua:ideas', difficulty: 2, topic: 'agua', rung: 2, why: 'w', question: '¿?', options: ['a', 'b'], answer: 0 }
+    act(() => {
+      host!.reportAttempt({ exercise: sci, check: { correct: true, given: 'a', expected: 'a' }, ms: 900, inputMode: 'tap', hintsUsed: 0 })
+      host!.reportAttempt({ exercise: sci, check: { correct: false, given: 'b', expected: 'a' }, ms: 900, inputMode: 'tap', hintsUsed: 0 })
+    })
+    await act(async () => { await host!.saveExam!('cie-agua') })
+    // Written before the screen goes: closing the app on the mark keeps it.
+    const saved = (await listSessions(child.id))[0]
+    expect(saved.endedAt).toBeFalsy()
+    expect(saved.summary).toMatchObject({ subject: 'science', exam: 'cie-agua', attempts: 2, correct: 1 })
+    unmount()
+    // Ending the session does not take the exam away.
+    await waitFor(async () => expect((await listSessions(child.id))[0].endedAt).toBeTruthy())
+    expect((await listSessions(child.id))[0].summary).toMatchObject({ subject: 'science', exam: 'cie-agua', attempts: 2, correct: 1 })
+  })
+
+  it('una sesión de Ciencias sin saveExam no lleva examen en el resumen', async () => {
+    const child = await createChild({
+      nickname: 'Science Play', gender: 'f', companion: { species: 'cat', name: 'Kiwi', gender: 'f', colorway: 'default', equipped: [] },
+    })
+    await activate(child.id)
+    const { unmount } = render(
+      <GameHostProvider activity="examen-ciencias" subject="science">
         <span />
       </GameHostProvider>,
     )
     await waitFor(async () => expect((await listSessions(child.id)).length).toBe(1), { timeout: 3000 })
     unmount()
     await waitFor(async () => expect((await listSessions(child.id))[0].endedAt).toBeTruthy())
-    expect((await listSessions(child.id))[0].summary).toMatchObject({ subject: 'science', exam: 'cie-agua' })
+    const summary = (await listSessions(child.id))[0].summary
+    expect(summary).toMatchObject({ subject: 'science' })
+    expect(summary).not.toHaveProperty('exam')
   })
 
   it('a mission run marks its attempts and its session with the mission id', async () => {

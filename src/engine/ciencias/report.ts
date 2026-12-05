@@ -1,6 +1,7 @@
 /* Ciencias en el informe del adulto (puro: sin React ni I/O). Por cada tema disponible del temario: los pasos hechos
    (banderas con el tema corto, `cie:agua:cuento`), cada idea con su nivel, las confusiones más repetidas del último mes,
-   las notas del examen de prueba (sesiones con `summary.exam`, que lleva el id del tema, `cie-agua`) y una sugerencia
+   las notas del examen de prueba (sesiones con `summary.exam`, que lleva el id del tema, `cie-agua`, y que solo se escribe al
+   terminar el examen entero) y una sugerencia
    para casa. Los minutos son los de la última semana. */
 import type { AttemptRecord, ISODate, MasteryMap, ProgressState, SessionRecord, SkillKey } from '@/types'
 import { availableTopics, CIENCIAS_SYLLABUS, skillLevel, type SkillLevel } from '@/content/syllabus'
@@ -9,7 +10,7 @@ import { SCIENCE_SKILLS } from '../skills'
 import { termsOf } from './exercises'
 import { normalizeScienceText } from './text'
 import { minutesOfSubject } from '../subjects'
-import { EXAM_LENGTH, examMark } from './exam'
+import { examMark } from './exam'
 import { SCIENCE_SKILL_TEXT, SCIENCE_STEPS, scienceTopicOf, stepFlag, type ScienceStep } from './skills'
 import type { ScienceTopic } from '../skills'
 
@@ -64,7 +65,7 @@ export function scienceReport(input: {
     }
 
     const exams = sessions
-      .filter((s) => s.summary?.subject === 'science' && s.summary.exam === syllabusTopic.id && s.summary.attempts >= EXAM_LENGTH)
+      .filter((s) => s.summary?.subject === 'science' && s.summary.exam === syllabusTopic.id)
       .sort((x, y) => (x.startedAt < y.startedAt ? 1 : x.startedAt > y.startedAt ? -1 : 0))
       .map((s) => ({ at: s.startedAt, mark: examMark(Array.from({ length: s.summary!.attempts }, (_, i) => ({ correct: i < s.summary!.correct }))) }))
 

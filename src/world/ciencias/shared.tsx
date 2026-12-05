@@ -7,15 +7,13 @@ import type { ScienceTopic } from '@/types'
 import s from '../session/session.module.css'
 import { scienceShelf, stepFlag, stepsState, type ScienceStep } from './logic'
 
-/** Marks a step of a topic as done. Returns false (and says so, kindly) when it could not be saved. */
-export async function markStep(childId: string, topic: ScienceTopic, step: ScienceStep): Promise<boolean> {
+/** Marks a step of a topic as done. When it cannot be saved it says so, kindly, and the child goes on. */
+export async function markStep(childId: string, topic: ScienceTopic, step: ScienceStep): Promise<void> {
   try {
     await updateProgress(childId, (p) => ({ ...p, flags: { ...p.flags, [stepFlag(topic, step)]: true }, updatedAt: new Date().toISOString() }))
-    return true
   } catch (e) {
     if (import.meta.env.DEV) console.warn('[ciencias] updateProgress', e)
     toast('No hemos podido guardar este paso. Vuelve a intentarlo cuando haya conexión.')
-    return false
   }
 }
 

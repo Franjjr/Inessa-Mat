@@ -42,7 +42,7 @@ describe('ScienceCard', () => {
   it('does not say «pendiente» and «no ha hecho» together: exam done with no mark saved', () => {
     const r = scienceReport({ progress: { flags: { 'cie:agua:examen': true } } as unknown as ProgressState, mastery: {}, attempts: [], sessions: [], now: NOW })
     render(<ScienceCard report={r} childName="Lía" />)
-    expect(screen.getByText('Ha hecho el examen de prueba, pero su nota no está guardada en este dispositivo.')).toBeInTheDocument()
+    expect(screen.getByText('Ha hecho el examen de prueba; su nota no se pudo guardar.')).toBeInTheDocument()
     expect(screen.queryByText(/Todavía no ha hecho el examen/)).not.toBeInTheDocument()
   })
 

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/content'
 import { initialProgress } from '@/content'
-import { recordAttempt, updateProgress } from '@/data'
+import { listSessions, recordAttempt, updateProgress } from '@/data'
 import { examRewardKey } from '@/engine'
 import type { ProgressState } from '@/types'
 import { CHILD_ID, makeChild } from '@/world/rewards/testing'
@@ -12,14 +12,13 @@ import ScienceExamScreen from '../ScienceExamScreen'
 
 // The real exercise view is replaced by a button that answers right or wrong (state.right) and records the props it got.
 const state = vi.hoisted(() => ({ right: true, progress: null as ProgressState | null, props: [] as { allowHints?: boolean; showFeedback?: boolean; examMode?: boolean; skill: string }[] }))
-const host = vi.hoisted(() => ({ exam: undefined as string | undefined, subject: undefined as string | undefined }))
+const host = vi.hoisted(() => ({ subject: undefined as string | undefined }))
 
 vi.mock('@/world/host/GameHost', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/world/host/GameHost')>()
   return {
     ...actual,
     GameHostProvider: (p: React.ComponentProps<typeof actual.GameHostProvider>) => {
-      host.exam = p.exam
       host.subject = p.subject
       return <actual.GameHostProvider {...p} />
     },
@@ -94,7 +93,7 @@ describe('ScienceExamScreen', () => {
     expect(await screen.findByText(/Pregunta 1 de 10/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
     expect(state.props[0]).toMatchObject({ allowHints: false, showFeedback: false, examMode: true })
-    expect(host).toMatchObject({ exam: 'cie-agua', subject: 'science' })
+    expect(host).toMatchObject({ subject: 'science' })
     await user.click(screen.getByRole('button', { name: 'Responder' }))
     expect(screen.queryByText(/PORQUE-SECRETO/)).toBeNull()
     expect(screen.queryByText(/¡Bien!/)).toBeNull()
@@ -109,6 +108,7 @@ describe('ScienceExamScreen', () => {
     expect(after.stars).toBe(state.progress!.stars + 3)
     expect(after.flags['cie:agua:examen']).toBe(true)
     expect(after.flags[examRewardKey(new Date(), 'cie-agua')]).toBe(true)
+    expect(screen.getByLabelText('3 estrellas').querySelectorAll('svg[data-filled="true"]')).toHaveLength(3)
   })
 
   it('some wrong: the mark counts them, «Para repasar» lists the failed skills and «Repasarlo» goes to the games', async () => {
@@ -132,6 +132,37 @@ describe('ScienceExamScreen', () => {
     expect(await screen.findByText('TEMA')).toBeInTheDocument()
   })
 
+  it('«Terminar» saves the mark in the session at once, while the final screen is still open', async () => {
+    const since = new Date().toISOString()
+    await runToEnd((i) => i >= 3)
+    await screen.findByText(/^7/, { selector: 'p' })
+    await waitFor(async () => {
+      const exams = (await listSessions(CHILD_ID, { since })).filter((x) => x.summary?.exam === 'cie-agua')
+      expect(exams).toHaveLength(1)
+      expect(exams[0].summary).toMatchObject({ subject: 'science', attempts: 10, correct: 7 })
+    })
+  })
+
+  it('answering the tenth question and leaving without «Terminar» leaves no mark', async () => {
+    const since = new Date().toISOString()
+    const user = userEvent.setup()
+    const { unmount } = start()
+    for (let i = 0; i < 10; i++) {
+      await user.click(await screen.findByRole('button', { name: 'Responder' }))
+      if (i < 9) await user.click(await screen.findByRole('button', { name: 'Siguiente' }))
+    }
+    expect(await screen.findByRole('button', { name: 'Terminar' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /salir|volver|atrás/i }))
+    expect(await screen.findByText('TEMA')).toBeInTheDocument()
+    unmount()
+    await waitFor(async () => expect((await listSessions(CHILD_ID, { since }))[0]?.endedAt).toBeTruthy())
+    const mine = await listSessions(CHILD_ID, { since })
+    expect(mine).toHaveLength(1)
+    expect(mine[0].summary).toMatchObject({ subject: 'science', attempts: 10 })
+    expect(mine[0].summary).not.toHaveProperty('exam')
+    expect(updateProgress).not.toHaveBeenCalled()
+  })
+
   it('a double tap on «Terminar» registers no eleventh attempt and saves once', async () => {
     const user = userEvent.setup()
     start()
@@ -151,7 +182,7 @@ describe('ScienceExamScreen', () => {
     vi.mocked(updateProgress).mockRejectedValueOnce(new Error('offline'))
     await runToEnd()
     expect(await screen.findByText(/No hemos podido guardar las estrellas/)).toBeInTheDocument()
-    expect(screen.getByLabelText('0 estrellas')).toBeInTheDocument()
+    expect(screen.getByLabelText('0 estrellas').querySelectorAll('svg[data-filled="true"]')).toHaveLength(0)
   })
 
   it('a topic available but with an empty exam shows the kind message', async () => {
@@ -166,6 +197,9 @@ describe('ScienceExamScreen', () => {
     await runToEnd()
     await screen.findByText('10')
     expect(vi.mocked(updateProgress).mock.calls[0][1](state.progress!).stars).toBe(state.progress.stars)
+    // The stars drawn are the ones earned now: none, even with a 10.
+    const stars = screen.getByLabelText('0 estrellas')
+    expect(stars.querySelectorAll('svg[data-filled="true"]')).toHaveLength(0)
   })
 
   it('leaving halfway gives no stars, no mark and no flag', async () => {

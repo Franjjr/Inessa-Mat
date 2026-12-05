@@ -80,15 +80,20 @@ describe('scienceReport', () => {
     expect(water(r).exams).toEqual([{ at: '2026-12-04T10:00:00.000Z', mark: 9 }, { at: '2026-12-01T10:00:00.000Z', mark: 7 }])
   })
 
-  it('ignores an exam of another subject, an exam left half way and a session with no exam', () => {
+  it('ignores an exam of another subject and a session with no exam (an exam left half way has none)', () => {
     const r = run({
       sessions: [
         session('m', '2026-12-04T10:00:00.000Z', 9, { subject: undefined }),
-        session('half', '2026-12-04T11:00:00.000Z', 3, { attempts: 4 }),
+        session('half', '2026-12-04T11:00:00.000Z', 3, { attempts: 4, exam: undefined }),
         session('play', '2026-12-04T12:00:00.000Z', 8, { exam: undefined }),
       ],
     })
     expect(water(r).exams).toEqual([])
+  })
+
+  it('counts every session that carries the exam: it is only written when the exam is finished', () => {
+    const r = run({ sessions: [session('short', '2026-12-04T10:00:00.000Z', 6, { attempts: 8 })] })
+    expect(water(r).exams).toEqual([{ at: '2026-12-04T10:00:00.000Z', mark: 7.5 }])
   })
 
   it('gives each idea of the topic its level, learning ones first', () => {

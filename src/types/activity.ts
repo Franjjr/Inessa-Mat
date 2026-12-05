@@ -98,6 +98,9 @@ export interface ActivityHost {
   }
   /** Saves one child setting (used by the lessons where the child picks her favourite method). Optional in tests. */
   setPreference?: (key: 'subMethod' | 'divMethod' | 'tableMethod', value: SubMethod | DivMethod | TableMethod) => void
+  /** Marks this play session as the finished exam of a Ciencias topic (e.g. `cie-agua`) and saves its summary right away:
+   *  the mark is the session's answers. Only the exam screen calls it, once, when the child presses «Terminar». */
+  saveExam?: (topicId: string) => Promise<void>
 }
 
 export type { Exercise, CheckResult }

@@ -1,7 +1,9 @@
 /* Examen de prueba de Ciencias (route /play/ciencias/:topicId/examen): diez preguntas del tema, sin pistas, sin corrección
    y sin reloj; «No lo sé» cuenta como fallo. Al terminar el examen entero (no si se sale a mitad) muestra la nota sobre 10,
    las estrellas (una vez al día por tema), lo que toca repasar y la lleva a los Juegos; y pone la bandera `cie:<tema>:examen`.
-   Salir a mitad no da estrellas ni nota. */
+   La nota se guarda al pulsar «Terminar» (host.saveExam marca la sesión con el tema), no al salir de la pantalla: salir a
+   mitad, o tras la última pregunta sin pulsar «Terminar», no da estrellas ni nota. La ruta solo llega aquí con un tema
+   disponible (ScienceStepGuard). */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ExerciseView, useActivityHost } from '@/activities'
@@ -9,7 +11,7 @@ import { FitToScreen } from '@/activities/shared/FitToScreen'
 import { StarIcon } from '@/art'
 import { CIENCIAS_SYLLABUS } from '@/content/syllabus'
 import { updateProgress, useActiveChild, useProgress } from '@/data'
-import { buildScienceExam, createRng, describeSkill, examMark, examRewardKey, examStars, examToReview, scienceTopicOf } from '@/engine'
+import { buildScienceExam, createRng, describeSkill, examMark, examRewardKey, examStars, examToReview, markText, scienceTopicOf, stepFlag } from '@/engine'
 import { useInputMode } from '@/ink'
 import { BackButton, Button, Screen, Spinner } from '@/ui'
 import type { ExerciseOutcome, ScienceExercise, SkillKey } from '@/types'
@@ -17,9 +19,6 @@ import { GameHostProvider } from '@/world/host/GameHost'
 import { childText } from '@/world/rewards/childText'
 import s from '../session/session.module.css'
 import x from './scienceExam.module.css'
-
-/** The mark as the child reads it: «7» when whole, «7,5» otherwise. */
-export const markText = (mark: number): string => (Number.isInteger(mark) ? String(mark) : String(mark).replace('.', ','))
 
 /** One line of encouragement by mark; never a reproach. */
 export function examCheer(mark: number): string {
@@ -32,13 +31,11 @@ export function examCheer(mark: number): string {
 export default function ScienceExamScreen() {
   const { topicId = '' } = useParams()
   const navigate = useNavigate()
-  const topic = CIENCIAS_SYLLABUS.blocks.flatMap((b) => b.topics).find((t) => t.id === topicId)
-  const available = !!topic && topic.status === 'disponible' && !!scienceTopicOf(topicId)
+  const topicName = CIENCIAS_SYLLABUS.blocks.flatMap((b) => b.topics).find((t) => t.id === topicId)?.name ?? ''
   const back = () => navigate(`/play/ciencias/${topicId}`)
-  if (!available) return <NotReady onBack={() => navigate('/play')} />
   return (
-    <GameHostProvider activity="examen-ciencias" subject="science" exam={topicId}>
-      <ExamRunner topicId={topicId} topicName={topic.name} onExit={back} onBack={() => navigate('/play')} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} />
+    <GameHostProvider activity="examen-ciencias" subject="science">
+      <ExamRunner topicId={topicId} topicName={topicName} onExit={back} onBack={() => navigate('/play')} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} />
     </GameHostProvider>
   )
 }
@@ -89,7 +86,14 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
     setClosing(true)
     const mark = examMark(results.current)
     const key = examRewardKey(new Date(), topicId)
-    const flag = `cie:${scienceTopicOf(topicId)}:examen`
+    const short = scienceTopicOf(topicId)
+    const flag = short ? stepFlag(short, 'examen') : null
+    // The mark goes into the play session now: the child may close the app on the final screen.
+    try {
+      await host.saveExam?.(topicId)
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn('[science-exam] saveExam', e)
+    }
     const stars = examStars(mark)
     const already = !!progress.flags?.[key]
     let saved = true
@@ -97,7 +101,7 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
       await updateProgress(child.id, (p) => ({
         ...p,
         stars: p.flags?.[key] ? p.stars : p.stars + stars,
-        flags: { ...p.flags, [flag]: true, ...(stars > 0 ? { [key]: true } : {}) },
+        flags: { ...p.flags, ...(flag ? { [flag]: true } : {}), ...(stars > 0 ? { [key]: true } : {}) },
         updatedAt: new Date().toISOString(),
       }))
     } catch (e) {
@@ -128,7 +132,7 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
                   {markText(finished.mark)}<span className={x.markOf}> / 10</span>
                 </p>
                 <div className={s.stars} aria-label={`${earned} ${earned === 1 ? 'estrella' : 'estrellas'}`}>
-                  {[0, 1, 2].map((i) => <StarIcon key={i} size={44} filled={i < finished.stars} />)}
+                  {[0, 1, 2].map((i) => <StarIcon key={i} size={44} filled={i < earned} />)}
                 </div>
                 <p className={s.text}>
                   {childText(child, examCheer(finished.mark))}
@@ -178,7 +182,7 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
   )
 }
 
-/** The topic is unknown, pending or has no questions yet: a kind message and a way back, never an error. */
+/** The topic has no questions yet: a kind message and a way back, never an error. */
 function NotReady({ onBack }: { onBack: () => void }) {
   return (
     <Screen background="var(--c-bg)" className={s.root}>

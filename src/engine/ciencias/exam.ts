@@ -29,6 +29,9 @@ export function examMark(results: readonly { correct: boolean }[]): number {
   return Math.round((results.filter((r) => r.correct).length / results.length) * 100) / 10
 }
 
+/** The mark as people read it: «7» when whole, «7,5» otherwise (the child's final screen and the adult report). */
+export const markText = (mark: number): string => (Number.isInteger(mark) ? String(mark) : String(mark).replace('.', ','))
+
 /** The failed skills of the exam, once each, in the order of the skill list. */
 export function examToReview(exs: readonly { skill: SkillKey }[], results: readonly { correct: boolean }[]): SkillKey[] {
   const failed = new Set(exs.filter((_, i) => !results[i]?.correct).map((e) => e.skill))

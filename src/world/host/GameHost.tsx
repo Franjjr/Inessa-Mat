@@ -1,6 +1,7 @@
 /* GameHostProvider: the real ActivityHost for everything below a game node (activities, lessons, guardian, review).
    - reportAttempt → engine.updateMastery → data.saveMastery + data.recordAttempt (stored locally, synced later)
-   - a play session for the active child (start, touch every minute, end on unmount)
+   - a play session for the active child (start, touch every minute, end on unmount); saveExam() marks it as the finished
+     exam of a Ciencias topic and writes its summary at once
    - react() → companion/Lumi reaction events (CompanionBuddy) + sound and haptics
    - t() renders child-facing templates with the child's names and grammatical genders
    Activities never import this file; they use useActivityHost() from @/activities. */
@@ -13,7 +14,7 @@ import { getMastery, recordAttempt, saveMastery, startSession, touchSession, end
 import { haptics, sfx } from '@/audio'
 import type {
   ActivityHost, AttemptRecord, ChildProfile, ErrorType, MasteryMap, ReactionKind, Rng, SessionRecord,
-  SfxName,
+  SfxName, SubjectId,
 } from '@/types'
 import { DEFAULT_CHILD_SETTINGS } from '@/types'
 import type { GameHostProviderProps } from '../contracts'
@@ -92,7 +93,22 @@ function reportError(where: string, e: unknown) {
   if (import.meta.env.DEV) console.warn(`[game-host] ${where}`, e)
 }
 
-export function GameHostProvider({ worldId, nodeId, activity, subject: subjectProp, assignmentId, exam, children }: GameHostProviderProps) {
+/** The summary of a play session as the host keeps it: the answers graded so far, its subject, mission and exam. */
+function summaryOf(
+  session: { attempts: number; correct: number; exam: string | null }, subject: SubjectId, assignmentId: string | undefined,
+): NonNullable<SessionRecord['summary']> {
+  return {
+    attempts: session.attempts,
+    correct: session.correct,
+    starsEarned: 0,
+    nodesCompleted: [],
+    ...(subject === 'math' ? {} : { subject }),
+    ...(assignmentId ? { assignmentId } : {}),
+    ...(session.exam ? { exam: session.exam } : {}),
+  }
+}
+
+export function GameHostProvider({ worldId, nodeId, activity, subject: subjectProp, assignmentId, children }: GameHostProviderProps) {
   // The island's stops are English: without its mark, an island session would count as maths minutes.
   const subject = subjectProp ?? (worldId === ISLAND_ID ? 'english' : 'math')
   const { child } = useActiveChild()
@@ -103,8 +119,9 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
   childRef.current = child
 
   const masteryRef = useRef<MasteryMap>({})
-  const sessionRef = useRef<{ id: string | null; startedAt: number; attempts: number; correct: number }>({
-    id: null, startedAt: Date.now(), attempts: 0, correct: 0,
+  /** `exam`: the topic of a Ciencias exam finished in this session (saveExam); its mark is the session's answers. */
+  const sessionRef = useRef<{ id: string | null; startedAt: number; attempts: number; correct: number; exam: string | null }>({
+    id: null, startedAt: Date.now(), attempts: 0, correct: 0, exam: null,
   })
   const listenersRef = useRef(new Set<Listener>())
   const eventIdRef = useRef(0)
@@ -133,6 +150,7 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
     session.startedAt = Date.now()
     session.attempts = 0
     session.correct = 0
+    session.exam = null
     session.id = null
     let open = true
     let timer: ReturnType<typeof setInterval> | undefined
@@ -159,18 +177,11 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
       session.id = null
       if (id) {
         // endSession adds the active time since the last touch (no wall-clock minutes).
-        void endSession(id, {
-          attempts: session.attempts,
-          correct: session.correct,
-          starsEarned: 0,
-          nodesCompleted: [],
-          ...(subject === 'math' ? {} : { subject }),
-          ...(assignmentId ? { assignmentId } : {}),
-          ...(exam ? { exam } : {}),
-        }).catch((e) => reportError('endSession', e))
+        // A finished exam keeps its topic in the summary (saveExam already wrote it; this must not take it away).
+        void endSession(id, summaryOf(session, subject, assignmentId)).catch((e) => reportError('endSession', e))
       }
     }
-  }, [childId, subject, assignmentId, exam])
+  }, [childId, subject, assignmentId])
 
   const host = useMemo<ActivityHost>(() => {
     const ctx = contextOf(child)
@@ -254,9 +265,17 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
       updateChild(c.id, { settings: { ...c.settings, tableMethod: normaliseTableMethod(value) } }).catch((e) => reportError('setPreference', e))
     }
 
+    // Written when the exam ends (not when the screen goes): a child who closes the app on her mark keeps it.
+    const saveExam: NonNullable<ActivityHost['saveExam']> = async (topicId) => {
+      const session = sessionRef.current
+      session.exam = topicId
+      if (session.id) await touchSession(session.id, { summary: summaryOf(session, subject, assignmentId) })
+    }
+
     return {
       reportAttempt,
       react,
+      saveExam,
       rng,
       get mastery() { return masteryRef.current },
       t,
@@ -264,7 +283,7 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
       setPreference,
     }
     // The child's name and genders feed t(); the ids decide persistence and seeds.
-  }, [childId, worldId, nodeId, activity, assignmentId, child?.nickname, child?.gender, child?.companion?.name,
+  }, [childId, worldId, nodeId, activity, subject, assignmentId, child?.nickname, child?.gender, child?.companion?.name,
     child?.companion?.gender, child?.companion?.species, child?.settings?.timedActivities,
     child?.settings?.bigCells, child?.settings?.voice, child?.settings?.handedness, child?.settings?.subMethod, child?.settings?.divMethod, child?.settings?.tableMethod])
 

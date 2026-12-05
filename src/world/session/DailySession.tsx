@@ -15,7 +15,7 @@ import { GameHostProvider } from '@/world/host/GameHost'
 import { ExerciseStep } from '@/world/review/ExerciseStep'
 import { classForTopic, getNode, getWorld, nextNode, renderTemplate, templateContext } from '@/content'
 import { syllabusFor, syllabusForGrade, topicTitle, type SyllabusTopic } from '@/content/syllabus'
-import { markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, planScienceSession, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES, scienceTopicOf, storyFlag, type DailyBlockId, type DailyPlan, type LessonSubject, type ScienceRunMode } from '@/engine'
+import { markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, planScienceSession, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES, scienceTopicOf, stepFlag, storyFlag, type DailyBlockId, type DailyPlan, type LessonSubject, type ScienceRunMode } from '@/engine'
 import { listAttempts, updateProgress, useActiveChild, useMastery, useProgress } from '@/data'
 import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
 import type { AttemptRecord, ChildProfile, Hint, ProgressState, ReadingDef } from '@/types'
@@ -229,7 +229,7 @@ function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExi
   const topicClass = topic && subject !== 'science' ? classForTopic(topic.id, child.grade, subject) : undefined
   // Ciencias games: finishing the run puts the flag `cie:<topic>:juegos` (the topic of the route, in its short form).
   const shortTopic = subject === 'science' && scienceMode === 'juegos' && topicId ? scienceTopicOf(topicId) : null
-  const gamesFlag = shortTopic ? `cie:${shortTopic}:juegos` : null
+  const gamesFlag = shortTopic ? stepFlag(shortTopic, 'juegos') : null
   // Lengua: the class of the topic comes before «Lo nuevo» when the child has not done it yet.
   const pendingClass = setup.classFirst ? plan.classTopicId ?? null : null
   const summary: RunSummary = summarizeRun(queue ?? { slots: [], retried: [] }, results, !endedByTime)

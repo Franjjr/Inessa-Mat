@@ -3,7 +3,7 @@
    ScienceCard is pure (fixed data in the gallery); ScienceSection reads the data. Shown when Ciencias is on for the child or
    it has Ciencias attempts; a failing read shows inside the section and never takes the whole report down. */
 import { useMemo } from 'react'
-import { attemptsOf, scienceAdvice, scienceReport, SCIENCE_STEPS, type ScienceStep, type ScienceTopicReport } from '@/engine'
+import { attemptsOf, markText, scienceAdvice, scienceReport, SCIENCE_STEPS, type ScienceStep, type ScienceTopicReport } from '@/engine'
 import type { SkillLevel } from '@/content/syllabus'
 import type { ProgressState } from '@/types'
 import { formatDate, formatMinutes, plural } from '../shared/format'
@@ -14,10 +14,8 @@ import adult from '../shared/adult.module.css'
 type Report = ReturnType<typeof scienceReport>
 
 const STEP_TEXT: Record<ScienceStep, string> = { cuento: 'El cuento', juegos: 'Los juegos', contado: 'Cuéntalo con sus palabras', examen: 'El examen de prueba' }
-/** The words the temario card uses (Dominado / Trabajando / Sin empezar). */
-const LEVEL_TEXT: Record<SkillLevel, string> = { unseen: 'Sin empezar', learning: 'Trabajando', known: 'Dominado', memorised: 'Dominado' }
-
-const markText = (mark: number) => String(mark).replace('.', ',')
+/** The words the temario card uses (Dominado / Trabajando) for the ideas already seen (the unseen ones are only counted). */
+const LEVEL_TEXT: Record<Exclude<SkillLevel, 'unseen'>, string> = { learning: 'Trabajando', known: 'Dominado', memorised: 'Dominado' }
 
 /** A topic nobody has touched: no step, no exam, no idea seen, no mix-up. */
 const untouched = (t: ScienceTopicReport) =>
@@ -36,7 +34,7 @@ function TopicBlock({ topic, childName }: { topic: ScienceTopicReport; childName
   }
   const last = topic.exams[0]
   const best = topic.exams.reduce<ScienceTopicReport['exams'][number] | null>((b, e) => (!b || e.mark > b.mark ? e : b), null)
-  const seen = topic.ideas.filter((i) => i.level !== 'unseen')
+  const seen = topic.ideas.flatMap((i) => (i.level === 'unseen' ? [] : [{ ...i, level: i.level }]))
   const unseen = topic.ideas.length - seen.length
   return (
     <div className={`${s.subsection} ${s.scienceTopic}`}>
@@ -57,7 +55,7 @@ function TopicBlock({ topic, childName }: { topic: ScienceTopicReport; childName
       ) : (
         <p className={adult.muted}>
           {topic.steps.examen
-            ? 'Ha hecho el examen de prueba, pero su nota no está guardada en este dispositivo.'
+            ? 'Ha hecho el examen de prueba; su nota no se pudo guardar.'
             : 'Todavía no ha hecho el examen de prueba.'}
         </p>
       )}
