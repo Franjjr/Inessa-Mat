@@ -93,6 +93,9 @@ export type { ScienceTopic } from './skills'
 /** Ciencias: the sci-* exercises and the bank the content registers (src/engine/ciencias). */
 export { SCIENCE_KINDS, buildScience, checkScience, hintsScience, rungFor, statementScience } from './ciencias/exercises'
 export { registerScienceBank, scienceBank } from './ciencias/bank'
+export { planScienceSession, scienceDueSkills, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES } from './ciencias/daily'
+export { scienceTopicOf } from './ciencias/skills'
+export type { SciencePlanInput, ScienceRunMode } from './ciencias/daily'
 export type { ScienceBank, ScienceQuestion } from './ciencias/bank'
 /** Subtraction methods: the registry (labels, per operation) and the written steps each method expects. */
 export {

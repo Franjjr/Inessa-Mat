@@ -1,6 +1,6 @@
 /* Daily session runner logic (pure): the run order of the plan, the re-asks of failed items, the time-box and the
    reward key. The screen (DailySession.tsx) only renders what this file decides. */
-import { DAILY_MINUTES, ENGLISH_SESSION_MINUTES, EXAMPLE_SECONDS, estimateSeconds, type DailyBlockId, type DailyItem, type DailyPlan, type LessonSubject } from '@/engine'
+import { DAILY_MINUTES, ENGLISH_SESSION_MINUTES, SCIENCE_GAMES_MINUTES, EXAMPLE_SECONDS, estimateSeconds, type DailyBlockId, type DailyItem, type DailyPlan, type LessonSubject } from '@/engine'
 import { startQueue, requeueWrong, type RunQueue } from '@/activities/shared/requeue'
 
 /** One planned item of the run, with an id unique inside the run (the same exercise id can come twice). */
@@ -15,13 +15,13 @@ export const SESSION_LIMIT_SECONDS = DAILY_MINUTES * 60
 /** The time-box of each subject's session: fifteen minutes for maths and Lengua, ten for English. */
 export const SUBJECT_LIMIT_SECONDS: Record<LessonSubject, number> = {
   math: DAILY_MINUTES * 60, language: DAILY_MINUTES * 60, english: ENGLISH_SESSION_MINUTES * 60,
-  science: 10 * 60,
+  science: SCIENCE_GAMES_MINUTES * 60,
 }
 /** Stars given once per day for finishing the session (not per correct answer). */
 export const SESSION_STARS = 3
 
 /** The intro's block titles and the plan block each one is. */
-const BLOCK_OF_TITLE: Record<string, DailyBlockId> = { Calentamiento: 'warmup', 'Lo nuevo': 'new', Mezcla: 'mix', Problema: 'problem', Lectura: 'story' }
+const BLOCK_OF_TITLE: Record<string, DailyBlockId> = { Calentamiento: 'warmup', 'Lo nuevo': 'new', Mezcla: 'mix', Problema: 'problem', Lectura: 'story', Juegos: 'new', Repaso: 'warmup' }
 
 /** The time text of an intro block («5 min · con un ejemplo») with the minutes this plan really takes, by the planner's own
     estimate per item. A block the plan leaves empty keeps its text. */

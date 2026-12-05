@@ -15,7 +15,7 @@ import { GameHostProvider } from '@/world/host/GameHost'
 import { ExerciseStep } from '@/world/review/ExerciseStep'
 import { classForTopic, getNode, getWorld, nextNode, renderTemplate, templateContext } from '@/content'
 import { syllabusFor, syllabusForGrade, topicTitle, type SyllabusTopic } from '@/content/syllabus'
-import { markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, storyFlag, type DailyPlan, type LessonSubject } from '@/engine'
+import { markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, planScienceSession, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES, scienceTopicOf, storyFlag, type DailyBlockId, type DailyPlan, type LessonSubject, type ScienceRunMode } from '@/engine'
 import { listAttempts, updateProgress, useActiveChild, useMastery, useProgress } from '@/data'
 import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
 import type { AttemptRecord, ChildProfile, Hint, ProgressState, ReadingDef } from '@/types'
@@ -31,6 +31,10 @@ import s from './session.module.css'
 export interface DailySessionProps {
   /** maths (default), Lengua or English: the planner, the blocks and the reward key follow it. */
   subject?: LessonSubject
+  /** Ciencias: the games of a topic (`topicId`) or the review of what is due (default: the games). */
+  scienceMode?: ScienceRunMode
+  /** Ciencias games: the syllabus topic (`cie-agua`). An unknown or pending one shows the empty phase. */
+  topicId?: string
   onDone: () => void
   onExit: () => void
 }
@@ -53,16 +57,26 @@ const SESSION_SETUP: Record<LessonSubject, {
     blocks: [['Calentamiento', '2 min · de cabeza'], ['Lo nuevo', '4 min · con la clase'], ['Mezcla', '3 min · lo que se te resiste'], ['Juego', '2 min · memoria, letras o números']],
   },
   science: {
-    activity: 'sesion-ciencias', title: 'Mis juegos de Ciencias', minutes: 8, classFirst: false, adventure: false,
-    blocks: [['Juegos', '8 min · el tema de hoy'], ['Repaso', '2 min · lo que se te resiste']],
+    activity: 'sesion-ciencias', title: 'Mis juegos de Ciencias', minutes: SCIENCE_GAMES_MINUTES, classFirst: false, adventure: false,
+    blocks: [['Juegos', `${SCIENCE_GAMES_MINUTES} min · el tema de hoy`], ['Mezcla', '1 min · lo que se te resiste']],
   },
 }
 
+/** The setup of a run: Ciencias has two (the games of a topic and the review of what is due), the others one. */
+function setupFor(subject: LessonSubject, scienceMode: ScienceRunMode): (typeof SESSION_SETUP)[LessonSubject] {
+  const setup = SESSION_SETUP[subject]
+  if (subject !== 'science' || scienceMode === 'juegos') return setup
+  return { ...setup, title: 'Repaso de Ciencias', minutes: SCIENCE_REVIEW_MINUTES, blocks: [['Repaso', `${SCIENCE_REVIEW_MINUTES} min · lo que se te resiste`]] }
+}
+
+/** The label of each block in Ciencias (the plan uses «new» for the games and «warmup» for the review). */
+const SCIENCE_BLOCK_LABEL: Partial<Record<DailyBlockId, string>> = { new: 'Juegos', warmup: 'Repaso', mix: 'Mezcla' }
+
 /** The screen: the host gives the run its attempts and reward hooks; the planner decides the content. */
-export default function DailySession({ subject = 'math', ...props }: DailySessionProps) {
+export default function DailySession({ subject = 'math', scienceMode = 'juegos', ...props }: DailySessionProps) {
   return (
     <GameHostProvider activity={SESSION_SETUP[subject].activity} subject={subject}>
-      <SessionRunner subject={subject} {...props} />
+      <SessionRunner subject={subject} scienceMode={scienceMode} {...props} />
     </GameHostProvider>
   )
 }
@@ -93,7 +107,7 @@ function useActiveSeconds(running: boolean): number {
 
 type Phase = 'intro' | 'play' | 'closing' | 'empty'
 
-function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subject: LessonSubject }) {
+function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExit }: DailySessionProps & { subject: LessonSubject }) {
   const host = useActivityHost()
   const navigate = useNavigate()
   const { child, loading } = useActiveChild()
@@ -130,9 +144,8 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
   useEffect(() => {
     if (plan || !child || !mastery || !attempts || !progress) return
     const now = new Date()
-    // Ciencias: the planner arrives with its own task; until then an empty plan.
     const made = subject === 'science'
-      ? { topic: null, example: null, blocks: [], practiceSeconds: 0, newFactCount: 0 } satisfies DailyPlan
+      ? planScienceSession({ child, mastery, attempts, now, mode: scienceMode, topicId })
       : subject === 'english'
       ? planEnglishSession({ child, mastery, attempts, syllabus: syllabusFor('english', child.grade), now, progress, sound: child.settings.sound && speech.available() })
       : subject === 'language'
@@ -146,9 +159,11 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
     if (made.blocks.every((b) => b.items.length === 0)) setPhase('empty')
   }, [child, mastery, attempts, progress, plan, subject])
 
+  // The time-box of the run: Ciencias has a shorter one for the review.
+  const limitSeconds = subject === 'science' && scienceMode === 'repaso' ? SCIENCE_REVIEW_MINUTES * 60 : SUBJECT_LIMIT_SECONDS[subject]
   useEffect(() => {
-    if (phase === 'play' && isTimeUp(seconds, SUBJECT_LIMIT_SECONDS[subject])) setFinishing(true)
-  }, [phase, seconds])
+    if (phase === 'play' && isTimeUp(seconds, limitSeconds)) setFinishing(true)
+  }, [phase, seconds, limitSeconds])
 
   const slots = queue?.slots ?? []
   const slot = slots[pos]
@@ -165,7 +180,7 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
   if (loading || !child || !progress || !mastery || !attempts || !plan) {
     return <Spinner label="Preparando tu sesión…" />
   }
-  const setup = SESSION_SETUP[subject]
+  const setup = setupFor(subject, scienceMode)
   const sessionTitle = setup.title
 
   function start() {
@@ -211,7 +226,10 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
 
   const topic = plan.topic
   const topicName = topic ? topicTitle(topic) : ''
-  const topicClass = topic ? classForTopic(topic.id, child.grade, subject) : undefined
+  const topicClass = topic && subject !== 'science' ? classForTopic(topic.id, child.grade, subject) : undefined
+  // Ciencias games: finishing the run puts the flag `cie:<topic>:juegos` (the topic of the route, in its short form).
+  const shortTopic = subject === 'science' && scienceMode === 'juegos' && topicId ? scienceTopicOf(topicId) : null
+  const gamesFlag = shortTopic ? `cie:${shortTopic}:juegos` : null
   // Lengua: the class of the topic comes before «Lo nuevo» when the child has not done it yet.
   const pendingClass = setup.classFirst ? plan.classTopicId ?? null : null
   const summary: RunSummary = summarizeRun(queue ?? { slots: [], retried: [] }, results, !endedByTime)
@@ -225,7 +243,7 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
     <header className={s.header}>
       <BackButton variant="exit" onClick={() => setPaused(true)} />
       <h1 className={s.headerTitle}>{title}</h1>
-      {phase === 'play' ? <span className={s.clock} aria-live="off">{clockText(seconds, SESSION_SETUP[subject].minutes)}</span> : <span />}
+      {phase === 'play' ? <span className={s.clock} aria-live="off">{clockText(seconds, setup.minutes)}</span> : <span />}
     </header>
   )
 
@@ -236,7 +254,9 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
         <div className={s.stage}>
           <div className={s.calm}>
             <h2 className={s.title}>{childText(child, '¡Hoy no hay ejercicios, {child}!')}</h2>
-            <p className={s.text}>Vuelve mañana o sigue tu aventura con Lumi.</p>
+            <p className={s.text}>
+              {subject === 'science' ? 'Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!' : 'Vuelve mañana o sigue tu aventura con Lumi.'}
+            </p>
             <Button size="lg" onClick={onExit}>Volver</Button>
           </div>
         </div>
@@ -254,7 +274,7 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
             <h2 className={s.title}>{childText(child, '¡Vamos, {child}!')}</h2>
             {topic && <p className={s.topicChip}>Hoy aprendemos: <strong>{topicName}</strong></p>}
             <ol className={s.blocks}>
-              {setup.blocks.map(([name, time]) => <li key={name}><span>{name}</span><small>{blockTimeText(plan, name, time)}</small></li>)}
+              {setup.blocks.filter(([name]) => subject !== 'science' || plan.blocks.some((b) => b.id === (name === 'Juegos' ? 'new' : name === 'Mezcla' ? 'mix' : 'warmup') && b.items.length > 0)).map(([name, time]) => <li key={name}><span>{name}</span><small>{blockTimeText(plan, name, time)}</small></li>)}
             </ol>
             {pendingClass ? (
               <Button size="lg" variant="success" onClick={() => navigate(`/play/clase/${pendingClass}`)}>¡Empezar la clase!</Button>
@@ -276,7 +296,8 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
         summary={summary}
         missed={missed}
         topicName={topic ? topicName : null}
-        practisedTopic={topic && newAnswered > 0 ? topic : null}
+        practisedTopic={topic && subject !== 'science' && newAnswered > 0 ? topic : null}
+        gamesFlag={gamesFlag}
         rule={topicClass ? renderTemplate(topicClass.lesson.steps[topicClass.lesson.steps.length - 1].text, ctx) : null}
         finished={!endedByTime}
         onDone={onDone}
@@ -287,7 +308,7 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
   }
 
   // phase: play
-  const label = slot ? DAILY_BLOCK_LABEL[slot.item.item.block] : ''
+  const label = slot ? (subject === 'science' ? SCIENCE_BLOCK_LABEL[slot.item.item.block] : undefined) ?? DAILY_BLOCK_LABEL[slot.item.item.block] : ''
   const done = results.length
   const planned = summary.total
   return (
@@ -325,7 +346,7 @@ function SessionRunner({ subject, onDone, onExit }: DailySessionProps & { subjec
               onContinue={(o) => onAnswered(o.check.correct, slot.retry)}
               onSkip={queue && canPostpone(queue, pos, postpones) ? onPostponed : undefined}
               allowRetry
-              allowDontKnow={slot.item.item.block !== 'warmup'}
+              allowDontKnow={subject === 'science' || slot.item.item.block !== 'warmup'}
               teach={slot.item.item.block === 'warmup' ? 'clue' : 'full'}
               // The visual support of a fact the child failed twice (its scaffold: arrays, the division galera, the first hint)
               // is on screen from the start.
@@ -427,10 +448,12 @@ function PassageCard({ reading, paragraphs, soundOn, onNext }: {
   )
 }
 
-function Closing({ child, progress, subject, summary, missed, topicName, practisedTopic, rule, finished, onDone, onGo, ctx }: {
+function Closing({ child, progress, subject, summary, missed, topicName, practisedTopic, gamesFlag, rule, finished, onDone, onGo, ctx }: {
   child: ChildProfile; progress: ProgressState; subject: LessonSubject; summary: RunSummary; missed: number | null; topicName: string | null
   /** Today's topic when the child answered at least one item of «Lo nuevo»: the day counts as a day of practice of it. */
   practisedTopic: SyllabusTopic | null
+  /** Ciencias games: the flag (`cie:agua:juegos`) set when the run earns its stars. */
+  gamesFlag: string | null
   /** The closing step of the topic's class (it starts with «La regla: …»), when the topic has a class: what the child takes home. */
   rule: string | null; finished: boolean
   onDone: () => void; onGo: (worldId: string, nodeId: string) => void; ctx: ReturnType<typeof templateContext>
@@ -466,6 +489,15 @@ function Closing({ child, progress, subject, summary, missed, topicName, practis
       .then(() => setAwarded(true))
       .catch(() => toast('Tus estrellas se guardarán en cuanto haya conexión.'))
   }, [alreadyToday, earns, child.id, key])
+
+  // Finishing the Ciencias games of a topic (the same rule as the stars) marks them done, once.
+  const flagged = useRef(false)
+  useEffect(() => {
+    if (flagged.current || !gamesFlag || !earns) return
+    flagged.current = true
+    void updateProgress(child.id, (p) => (p.flags?.[gamesFlag] ? p : { ...p, flags: { ...p.flags, [gamesFlag]: true }, updatedAt: new Date().toISOString() }))
+      .catch(() => undefined)
+  }, [gamesFlag, earns, child.id])
 
   // The Lengua end offers the handwriting practice (pen only, after an answered Lengua run); otherwise the end is as before.
   const offered = useCaligrafiaOffered(child)
