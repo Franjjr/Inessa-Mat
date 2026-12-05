@@ -16,6 +16,7 @@ const FreePlayScreen = lazy(() => import('@/world/free/FreePlayScreen'))
 const DailyReviewScreen = lazy(() => import('@/world/review/DailyReviewScreen'))
 const DailySessionScreen = lazy(() => import('@/world/session/DailySessionScreen'))
 const PlacementScreen = lazy(() => import('@/world/placement/PlacementScreen'))
+const ScienceExamScreen = lazy(() => import('@/world/ciencias/ScienceExamScreen'))
 const ClassLessonScreen = lazy(() => import('@/world/clase/ClassScreen'))
 const AlbumScreen = lazy(() => import('@/world/album/AlbumScreen'))
 const ShopScreen = lazy(() => import('@/world/shop/ShopScreen'))
@@ -89,6 +90,7 @@ export function AppRoutes() {
         <Route path="/play/prueba-lengua" element={<RequireChild><PlacementScreen subject="language" /></RequireChild>} />
         <Route path="/play/ingles" element={<RequireChild><DailySessionScreen subject="english" /></RequireChild>} />
         <Route path="/play/ciencias/repaso" element={<RequireChild><DailySessionScreen subject="science" scienceMode="repaso" /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/examen" element={<RequireChild><ScienceExamScreen /></RequireChild>} />
         <Route path="/play/ciencias/:topicId/juegos" element={<RequireChild><DailySessionScreen subject="science" scienceMode="juegos" /></RequireChild>} />
         <Route path="/play/prueba-ingles" element={<RequireChild><PlacementScreen subject="english" /></RequireChild>} />
         <Route path="/play/clase/:topicId" element={<RequireChild><ClassLessonScreen /></RequireChild>} />

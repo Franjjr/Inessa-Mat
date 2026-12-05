@@ -95,6 +95,7 @@ export { SCIENCE_KINDS, buildScience, checkScience, hintsScience, rungFor, state
 export { registerScienceBank, scienceBank } from './ciencias/bank'
 export { planScienceSession, scienceDueSkills, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES } from './ciencias/daily'
 export { scienceTopicOf } from './ciencias/skills'
+export { buildScienceExam, EXAM_LENGTH, examMark, examRewardKey, examStars, examToReview } from './ciencias/exam'
 export type { SciencePlanInput, ScienceRunMode } from './ciencias/daily'
 export type { ScienceBank, ScienceQuestion } from './ciencias/bank'
 /** Subtraction methods: the registry (labels, per operation) and the written steps each method expects. */

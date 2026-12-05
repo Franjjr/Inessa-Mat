@@ -1,0 +1,160 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import '@/content'
+import { initialProgress } from '@/content'
+import { updateProgress } from '@/data'
+import { examRewardKey } from '@/engine'
+import type { ProgressState } from '@/types'
+import { CHILD_ID, makeChild } from '@/world/rewards/testing'
+import ScienceExamScreen from '../ScienceExamScreen'
+
+// The real exercise view is replaced by a button that answers right or wrong (state.right) and records the props it got.
+const state = vi.hoisted(() => ({ right: true, progress: null as ProgressState | null, props: [] as { allowHints?: boolean; showFeedback?: boolean; skill: string }[] }))
+const host = vi.hoisted(() => ({ exam: undefined as string | undefined, subject: undefined as string | undefined }))
+
+vi.mock('@/world/host/GameHost', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/world/host/GameHost')>()
+  return {
+    ...actual,
+    GameHostProvider: (p: React.ComponentProps<typeof actual.GameHostProvider>) => {
+      host.exam = p.exam
+      host.subject = p.subject
+      return <actual.GameHostProvider {...p} />
+    },
+  }
+})
+
+vi.mock('@/activities', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/activities')>()
+  const React = await import('react')
+  return {
+    ...actual,
+    ExerciseView: ({ onAnswered, exercise, allowHints, showFeedback }: { onAnswered: (o: unknown) => void; exercise: { skill: string }; allowHints?: boolean; showFeedback?: boolean }) => {
+      state.props.push({ allowHints, showFeedback, skill: exercise.skill })
+      return React.createElement('button', {
+        type: 'button',
+        onClick: () => onAnswered({
+          check: { correct: state.right, given: 'x', expected: 'y', errorType: state.right ? undefined : 'fact', why: 'PORQUE-SECRETO' },
+          ms: 1000, inputMode: 'keyboard', hintsUsed: 0, recognitionFixes: 0,
+        }),
+      }, 'Responder')
+    },
+  }
+})
+
+vi.mock('@/data', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data')>()
+  return {
+    ...actual,
+    useActiveChild: () => ({ child: makeChild({ grade: 4 }), loading: false, setActiveChild: () => {} }),
+    useProgress: () => state.progress,
+    updateProgress: vi.fn(async (_id: string, update: (p: ProgressState) => ProgressState) => update(state.progress!)),
+    recordAttempt: vi.fn(async () => undefined),
+  }
+})
+
+beforeEach(() => {
+  state.right = true
+  state.props = []
+  state.progress = initialProgress(CHILD_ID)
+  vi.mocked(updateProgress).mockClear()
+})
+
+const start = (path = '/play/ciencias/cie-agua/examen') => render(
+  <MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/play/ciencias/:topicId/examen" element={<ScienceExamScreen />} />
+      <Route path="/play/ciencias/:topicId/juegos" element={<div>JUEGOS</div>} />
+      <Route path="/play/ciencias/:topicId" element={<div>TEMA</div>} />
+      <Route path="/play" element={<div>HOME</div>} />
+    </Routes>
+  </MemoryRouter>,
+)
+
+/** Answers every question; `right` says which ones are right (by index). */
+async function runToEnd(right: (i: number) => boolean = () => true, answer: 'Responder' | 'No lo sé' = 'Responder') {
+  const user = userEvent.setup()
+  start()
+  for (let i = 0; i < 10; i++) {
+    expect(await screen.findByText(new RegExp(`Pregunta ${i + 1} de 10`))).toBeInTheDocument()
+    state.right = right(i)
+    await user.click(await screen.findByRole('button', { name: answer }))
+    expect(screen.queryByText(/PORQUE-SECRETO/)).toBeNull()
+    expect(screen.queryByText(/¡Bien!/)).toBeNull()
+    await user.click(await screen.findByRole('button', { name: i < 9 ? 'Siguiente' : 'Terminar' }))
+  }
+}
+
+describe('ScienceExamScreen', () => {
+  it('runs without hints or feedback, shows «Pregunta n de 10» and «No lo sé», and the session carries the topic', async () => {
+    const user = userEvent.setup()
+    start()
+    expect(await screen.findByText(/Pregunta 1 de 10/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
+    expect(state.props[0]).toMatchObject({ allowHints: false, showFeedback: false })
+    expect(host).toMatchObject({ exam: 'cie-agua', subject: 'science' })
+    await user.click(screen.getByRole('button', { name: 'Responder' }))
+    expect(screen.queryByText(/PORQUE-SECRETO/)).toBeNull()
+    expect(screen.queryByText(/¡Bien!/)).toBeNull()
+  })
+
+  it('all right: 10, three stars once, the flag, and nothing to review', async () => {
+    await runToEnd()
+    expect(await screen.findByText('10')).toBeInTheDocument()
+    expect(screen.getByText(/Lo sabes de maravilla/)).toBeInTheDocument()
+    expect(screen.queryByText('Para repasar')).toBeNull()
+    const after = vi.mocked(updateProgress).mock.calls[0][1](state.progress!)
+    expect(after.stars).toBe(state.progress!.stars + 3)
+    expect(after.flags['cie:agua:examen']).toBe(true)
+    expect(after.flags[examRewardKey(new Date(), 'cie-agua')]).toBe(true)
+  })
+
+  it('some wrong: the mark counts them, «Para repasar» lists the failed skills and «Repasarlo» goes to the games', async () => {
+    await runToEnd((i) => i >= 3) // 7 of 10
+    expect(await screen.findByText(/^7/, { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('Para repasar')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0)
+    const after = vi.mocked(updateProgress).mock.calls[0][1](state.progress!)
+    expect(after.stars).toBe(state.progress!.stars + 2)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Repasarlo' }))
+    expect(await screen.findByText('JUEGOS')).toBeInTheDocument()
+  })
+
+  it('«No lo sé» everywhere: 0, no stars, an encouraging line, and «Volver» goes to the topic', async () => {
+    await runToEnd(() => false, 'No lo sé')
+    expect(await screen.findByText(/Vamos a repasarlo juntos/)).toBeInTheDocument()
+    const after = vi.mocked(updateProgress).mock.calls[0][1](state.progress!)
+    expect(after.stars).toBe(state.progress!.stars)
+    expect(after.flags['cie:agua:examen']).toBe(true)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Volver' }))
+    expect(await screen.findByText('TEMA')).toBeInTheDocument()
+  })
+
+  it('the stars are once a day: a second exam the same day adds none', async () => {
+    state.progress = { ...initialProgress(CHILD_ID), flags: { [examRewardKey(new Date(), 'cie-agua')]: true } }
+    await runToEnd()
+    await screen.findByText('10')
+    expect(vi.mocked(updateProgress).mock.calls[0][1](state.progress!).stars).toBe(state.progress.stars)
+  })
+
+  it('leaving halfway gives no stars, no mark and no flag', async () => {
+    const user = userEvent.setup()
+    start()
+    await user.click(await screen.findByRole('button', { name: 'Responder' }))
+    await user.click(await screen.findByRole('button', { name: 'Siguiente' }))
+    await user.click(screen.getByRole('button', { name: /salir|volver|atrás/i }))
+    expect(await screen.findByText('TEMA')).toBeInTheDocument()
+    expect(updateProgress).not.toHaveBeenCalled()
+  })
+
+  it('an unknown or pending topic shows a kind message and a way back, never an error', async () => {
+    for (const id of ['cie-nada', 'cie-atm']) {
+      const { unmount } = start(`/play/ciencias/${id}/examen`)
+      expect(await screen.findByText(/todavía no está listo/)).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument())
+      unmount()
+    }
+  })
+})
