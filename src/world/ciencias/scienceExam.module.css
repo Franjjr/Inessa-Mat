@@ -57,7 +57,9 @@
   .result { grid-template-columns: 1fr; }
 }
 
-/* Low screens (a tablet in landscape): a tighter end card, aligned to the top, the list with its own scroll if it still overflows. */
+/* Low screens (a tablet in landscape): a tighter end card, aligned to the top, the list with its own scroll if it still overflows.
+   That scroll shows: a soft shadow at the bottom edge while there is more below, and at the top once scrolled (the white
+   covers move with the content, the shadows stay with the box; with nothing to scroll the covers hide them). */
 @media (max-height: 640px) {
   .finalStage { justify-content: flex-start; gap: var(--sp-2); }
   .finalCard { padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); }
@@ -66,6 +68,13 @@
   .mark { font-size: 44px; }
   .markOf { font-size: 22px; }
   .summary svg { width: 32px; height: 32px; }
-  .review { gap: var(--sp-1); max-height: 50vh; overflow-y: auto; }
+  .review {
+    gap: var(--sp-1); max-height: 50vh; overflow-y: auto; overscroll-behavior: contain;
+    background:
+      linear-gradient(var(--c-surface) 30%, transparent) top / 100% 28px no-repeat local,
+      linear-gradient(transparent, var(--c-surface) 70%) bottom / 100% 28px no-repeat local,
+      radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.2), transparent) top / 100% 14px no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.2), transparent) bottom / 100% 14px no-repeat scroll;
+  }
   .reviewItem { font-size: 15px; line-height: 1.25; }
 }

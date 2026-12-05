@@ -1,9 +1,11 @@
 /* Ciencias, poner nombre (sci-label): el dibujo con un hueco por zona de `ex.zones`. Con banco se toca una palabra y luego
    un hueco (o al revés); tocar un hueco lleno devuelve la palabra. Sin banco se escribe en el hueco elegido con el teclado
-   de letras. Answer: facts (un término por zona, en el orden de `zones`; '' = vacío). Si el tema no tiene dibujo todavía,
-   los huecos son una lista con una pista de posición que no dice el término («Casilla 1»). */
+   de letras: cada hueco vacío lleva su número (el de «Hueco n: escribe aquí»), la tecla ✓ con huecos vacíos pasa al
+   siguiente vacío y solo comprueba cuando están todos, y el hueco elegido se trae a la vista (el teclado abierto ocupa
+   media pantalla en una tablet baja). Answer: facts (un término por zona, en el orden de `zones`; '' = vacío). Si el tema
+   no tiene dibujo todavía, los huecos son una lista con una pista de posición que no dice el término («Casilla 1»). */
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { celebrate } from '@/fx'
 import { TextInput } from '@/ink/TextInput'
 import type { ExerciseViewProps, SciLabelExercise } from '@/types'
@@ -70,61 +72,84 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
     if (c.correct && !examMode) celebrate('small')
   }
 
+  /** ✓ of the letter keyboard: on to the next empty gap (after this one, then from the start); it checks only when all are full. */
+  const submitOrNext = () => {
+    if (full) { submit(); return }
+    const empty = (j: number) => facts[j].trim() === ''
+    const next = facts.findIndex((_, j) => j > typing && empty(j))
+    setActive(next >= 0 ? next : facts.findIndex((_, j) => empty(j)))
+  }
+
+  // The gap she writes in is brought into view when she moves to another one: with the keyboard open on a short tablet the
+  // drawing scrolls up, and she must see which gap she is filling. Not on the first render (the page keeps its place).
+  const holeRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const moved = useRef(false)
+  useEffect(() => {
+    if (bank || frozen) return
+    if (!moved.current) { moved.current = true; return }
+    holeRefs.current[typing]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [typing, bank, frozen])
+
   const hole = (i: number) => (
     <button
       key={i}
+      ref={(el) => { holeRefs.current[i] = el }}
       type="button"
       className={clsx(s.hole, facts[i] && s.holeFilled, shownRight && (rightAt(i) ? s.holeRight : s.holeWrong), !frozen && active === i && (!bank || !facts[i]) && s.holeActive)}
       aria-label={facts[i] ? `Hueco ${i + 1}: ${facts[i]}` : `Hueco ${i + 1}`}
       onClick={() => tapHole(i)}
     >
-      {facts[i]}
+      {facts[i] || (!bank && <span className={s.holeNum} aria-hidden="true">{i + 1}</span>)}
     </button>
   )
 
   return (
     <section className={s.view} aria-label="Poner nombre al dibujo" data-kind={ex.kind} data-status={statusOf(flow.result)}>
       <p className={s.prompt}>{bank ? 'Pon cada palabra en su hueco' : 'Escribe el nombre de cada hueco'}</p>
-      <ScienceArt
-        topic={ex.topic}
-        focus={focusOf(ex, flow)}
-        labels={shownRight && inArt ? Object.fromEntries(ex.zones.map((z, i) => [z, ex.answer[i]])) : undefined}
-        slot={inArt ? (zone) => { const i = ex.zones.indexOf(zone); return i >= 0 ? hole(i) : null } : undefined}
-      />
-      {!inArt && (
-        <ol className={s.holeList} aria-label="Huecos">
-          {ex.zones.map((_, i) => (
-            <li key={i} className={s.holeRow}>
-              <span className={s.holeHint}>{positionHint(i)}</span>
-              {hole(i)}
-              {shownRight && !rightAt(i) && <span className={s.holeRightTerm}>{ex.answer[i]}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
-      {bank ? (
-        <div className={s.options} role="group" aria-label="Palabras">
-          {free.map((w) => (
-            <button key={w} type="button" className={clsx(s.option, word === w && s.optionOn)} aria-pressed={word === w} onClick={() => tapWord(w)}>
-              {t(w)}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className={s.typedFrame}>
-          <TextInput
-            key={typing}
-            className={s.typed}
-            value={facts[typing]}
-            onChange={(v) => setAt(typing, v)}
-            onSubmit={submit}
-            maxLength={30}
-            ariaLabel={`Escribe el nombre del hueco ${typing + 1}`}
-            placeholder={`Hueco ${typing + 1}: escribe aquí`}
-            disabled={frozen}
-          />
-        </div>
-      )}
+      {/* Writing: the drawing and the keyboard side by side on a short landscape screen (Ciencias.module.css), so the gap
+          she fills and the keys are both in view. */}
+      <div className={bank ? s.contents : s.writeLayout}>
+        <ScienceArt
+          topic={ex.topic}
+          focus={focusOf(ex, flow)}
+          labels={shownRight && inArt ? Object.fromEntries(ex.zones.map((z, i) => [z, ex.answer[i]])) : undefined}
+          slot={inArt ? (zone) => { const i = ex.zones.indexOf(zone); return i >= 0 ? hole(i) : null } : undefined}
+        />
+        {!inArt && (
+          <ol className={s.holeList} aria-label="Huecos">
+            {ex.zones.map((_, i) => (
+              <li key={i} className={s.holeRow}>
+                <span className={s.holeHint}>{positionHint(i)}</span>
+                {hole(i)}
+                {shownRight && !rightAt(i) && <span className={s.holeRightTerm}>{ex.answer[i]}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+        {bank ? (
+          <div className={s.options} role="group" aria-label="Palabras">
+            {free.map((w) => (
+              <button key={w} type="button" className={clsx(s.option, word === w && s.optionOn)} aria-pressed={word === w} onClick={() => tapWord(w)}>
+                {t(w)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className={s.typedFrame}>
+            <TextInput
+              key={typing}
+              className={s.typed}
+              value={facts[typing]}
+              onChange={(v) => setAt(typing, v)}
+              onSubmit={submitOrNext}
+              maxLength={30}
+              ariaLabel={`Escribe el nombre del hueco ${typing + 1}`}
+              placeholder={`Hueco ${typing + 1}: escribe aquí`}
+              disabled={frozen}
+            />
+          </div>
+        )}
+      </div>
       <Why ex={ex} flow={flow} />
       <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
     </section>

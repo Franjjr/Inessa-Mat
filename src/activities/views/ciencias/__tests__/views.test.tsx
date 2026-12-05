@@ -91,6 +91,27 @@ describe('LabelView', () => {
     expect(answered(onAnswered).check.correct).toBe(true)
   })
 
+  it('sin banco: cada hueco vacío lleva su número, el mismo de «Hueco n: escribe aquí»', () => {
+    render(<LabelView exercise={label(null)} onAnswered={vi.fn()} showFeedback={false} />)
+    expect(screen.getByRole('button', { name: 'Hueco 1' }).textContent).toBe('1')
+    expect(screen.getByRole('button', { name: 'Hueco 2' }).textContent).toBe('2')
+    fireEvent.click(screen.getByRole('button', { name: 'Hueco 2' }))
+    expect(pageText()).toContain('Hueco 2: escribe aquí')
+  })
+
+  it('sin banco: ✓ con huecos vacíos pasa al siguiente vacío y solo comprueba cuando están todos', () => {
+    const onAnswered = vi.fn()
+    render(<LabelView exercise={label(null)} onAnswered={onAnswered} showFeedback={false} />)
+    const box = () => screen.getByRole('textbox')
+    for (const ch of 'evaporación') fireEvent.keyDown(box(), { key: ch })
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect(onAnswered).not.toHaveBeenCalled()
+    expect(box()).toHaveAccessibleName('Escribe el nombre del hueco 2')
+    for (const ch of 'condensación') fireEvent.keyDown(box(), { key: ch })
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
   it('tras un fallo se ve el porqué', () => {
     const onAnswered = vi.fn()
     render(<LabelView exercise={label(['condensación', 'evaporación'])} onAnswered={onAnswered} showFeedback />)

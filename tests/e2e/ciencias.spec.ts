@@ -151,8 +151,7 @@ async function playGames(page: Page, stopWhen: (seen: GamesSeen) => boolean, aga
       const n = await holes.count()
       const typed = !(await view.getByRole('group', { name: 'Palabras' }).isVisible().catch(() => false))
       for (let i = 0; i < n; i++) {
-        // The drawing with the gaps is the top of the screen and the keyboard is under it: the child swipes back up to the next gap.
-        if (typed) { await page.evaluate(() => window.scrollTo(0, 0)); await settle(page, 400) }
+        // On a short tablet the drawing with the gaps and the keyboard are side by side: no swiping back up to the next gap.
         await tapReachable(page, holes.nth(i), `hueco ${i + 1}`)
         if (typed) await typeLetters(page, view.getByRole('textbox', { name: /^Escribe el nombre del hueco/ }), 'ab')
         else await tapReachable(page, words.first(), 'palabra')
@@ -226,13 +225,13 @@ for (const viewport of VIEWPORTS) {
       const seen = await playGames(page, (s) => s.answered >= 2)
       expect(seen.answered).toBeGreaterThanOrEqual(2)
 
-      // Out of the games: the pause menu, «Salir por hoy», back home.
+      // Out of the games: the pause menu, «Salir por hoy», back to the topic.
       await tapReachable(page, page.getByRole('button', { name: /Salir/ }).first(), '«Salir»')
       await tapReachable(page, page.getByRole('button', { name: 'Salir por hoy' }), '«Salir por hoy»')
-      await expect(page).toHaveURL(/\/play$/)
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-agua$/)
 
       // After a reload the shelf and the topic remember the story; «Hoy» goes on with the games.
-      await page.reload()
+      await page.goto('/play')
       await tapReachable(page, page.getByRole('navigation', { name: 'Asignaturas' }).getByRole('button', { name: /Ciencias/ }), 'selector «Ciencias»')
       await expect(page.getByRole('button', { name: /Ahora, Ciencias/ })).toContainText('Los juegos')
       await tapReachable(page, page.getByRole('button', { name: 'Mis temas' }), '«Mis temas»')
@@ -269,6 +268,66 @@ for (const viewport of VIEWPORTS) {
       // Sessions are drawn at random: runs are played, and started anew, until each of the two kinds has been failed.
       const seen = await playGames(page, (s) => s.wrongKinds.has('sci-order') && s.wrongKinds.has('sci-label'), true)
       expect({ wrong: [...seen.wrongKinds].sort(), seen: [...seen.kinds].sort(), sessions: seen.sessions }).toMatchObject({ wrong: expect.arrayContaining(['sci-order', 'sci-label']) })
+    })
+
+    test('el examen entero con el dedo, también el «poner nombres» escrito, hasta la nota', async ({ page }) => {
+      test.setTimeout(300_000)
+      await coarsePointer(page)
+      await seedDemo(page)
+      await devSettings(page, { subjects: ['math', 'science'], voice: false, storyVoice: false })
+      await devFlag(page, 'cie:agua:cuento')
+      await devFlag(page, 'cie:agua:juegos')
+      await page.goto('/play/ciencias/cie-agua/examen')
+      let written = 0
+      for (let q = 0; q < 10; q++) {
+        await expect(page.getByText(new RegExp(`Pregunta ${q + 1} de 10`))).toBeVisible()
+        const view = page.locator('section[data-kind]').first()
+        const kind = (await view.getAttribute('data-kind')) ?? ''
+        const check = view.getByRole('button', { name: /Comprobar/ }).last()
+        if (kind === 'sci-label' && !(await view.getByRole('group', { name: 'Palabras' }).isVisible().catch(() => false))) {
+          // Written: the first gap, then ✓ on the keyboard moves to the next empty one, which stays in view with the keys.
+          written++
+          const holes = view.locator('button[aria-label^="Hueco"]')
+          const n = await holes.count()
+          await tapReachable(page, holes.first(), 'hueco 1')
+          const pad = page.getByRole('group', { name: 'Teclado de letras' })
+          for (let i = 0; i < n; i++) {
+            await expect(view.getByRole('textbox', { name: `Escribe el nombre del hueco ${i + 1}` })).toBeVisible()
+            await settleRect(holes.nth(i))
+            expect(await inWindow(holes.nth(i)), `el hueco ${i + 1} a la vista con el teclado abierto`).toBe(true)
+            for (const ch of 'nube') await tapReachable(page, pad.getByRole('button', { name: ch, exact: true }), `la letra «${ch}»`)
+            await tapReachable(page, pad.getByRole('button', { name: 'Comprobar' }), '✓ del teclado')
+          }
+        } else {
+          if (kind === 'sci-order') {
+            const cards = view.getByRole('group', { name: 'Tarjetas' }).getByRole('button')
+            for (let i = 0, n = await cards.count(); i < n; i++) await tapReachable(page, cards.nth(i), `tarjeta ${i + 1}`)
+          } else if (kind === 'sci-label') {
+            const holes = view.locator('button[aria-label^="Hueco"]')
+            const words = view.getByRole('group', { name: 'Palabras' }).getByRole('button')
+            for (let i = 0, n = await holes.count(); i < n; i++) {
+              await tapReachable(page, holes.nth(i), `hueco ${i + 1}`)
+              await tapReachable(page, words.first(), 'palabra')
+            }
+          } else if (kind === 'sci-match') {
+            const left = view.getByRole('group', { name: 'Izquierda' }).getByRole('button')
+            const right = view.getByRole('group', { name: 'Derecha' }).getByRole('button')
+            for (let i = 0, n = await left.count(); i < n; i++) {
+              await tapReachable(page, left.nth(i), `izquierda ${i + 1}`)
+              await tapReachable(page, right.nth(i), `derecha ${i + 1}`)
+            }
+          } else if (await view.getByRole('textbox').isVisible().catch(() => false)) {
+            await typeLetters(page, view.getByRole('textbox'), 'ab')
+          } else {
+            await tapReachable(page, view.locator('[role="group"] button').first(), 'primera opción')
+          }
+          await tapReachable(page, check, `«Comprobar» (${kind})`)
+        }
+        await tapReachable(page, page.getByRole('button', { name: q < 9 ? 'Siguiente' : 'Terminar' }), q < 9 ? '«Siguiente»' : '«Terminar»')
+      }
+      expect(written).toBeGreaterThanOrEqual(1)
+      await expect(page.getByLabel(/^Nota: .* sobre 10$/)).toBeVisible()
+      await tapReachable(page, page.getByRole('button', { name: 'Volver' }), '«Volver» tras la nota', { click: false })
     })
   })
 }
