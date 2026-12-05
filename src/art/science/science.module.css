@@ -21,6 +21,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ring, .vapor, .drop, .flow { animation: none; }
+  .zone { transition: none; }
   .ring { opacity: 1; }
   .drop { opacity: 1; }
 }

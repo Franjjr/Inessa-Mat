@@ -9,6 +9,7 @@ import { FALLBACK_CHILD_NAME, renderTemplate, templateContext, type TemplateCont
 import { sfx, speech } from '@/audio'
 import { parseMixed, plainMixed, sayMixed, type SpanishVoice } from '@/audio/sayMixed'
 import { useActiveChild } from '@/data'
+import { hasArt, ScienceArt } from '@/activities/views/ciencias/ScienceArt'
 import type { CharacterId, Pose, SfxName, SpeechOptions, StoryDef, StoryLine, StoryScene } from '@/types'
 import type { StoryPlayerProps } from '../contracts'
 import { BackButton, Button } from '@/ui'
@@ -70,12 +71,17 @@ function useFigureSize(): number {
   return Math.round(Math.min(300, Math.max(150, h * 0.34)))
 }
 
+/** With a drawing on stage the characters shrink to a small row at the bottom. */
+const smallFigure = (figure: number): number => Math.round(Math.max(64, figure * 0.4))
+
 export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlayerProps) {
   const { child } = useActiveChild()
   const ctx = useMemo(() => contextOf(child), [child])
   const beats = useMemo(() => buildBeats(story), [story])
   const figure = useFigureSize()
   const [index, setIndex] = useState(0)
+  /** The option chosen on a predict line (reset on every beat). */
+  const [picked, setPicked] = useState<number | null>(null)
   const doneRef = useRef(false)
 
   const beat = beats[index]
@@ -106,9 +112,9 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
   const reading = useRef(0)
 
   /** `asked`: the child pressed «Escuchar», so it speaks even when the voice setting is off. */
-  const speakLine = (asked = false) => {
+  const speakLine = (asked = false, override?: string) => {
     if (!line) return
-    const plain = renderTemplate(line.text, ctx).replace(/^—\s*/, '')
+    const plain = override ?? renderTemplate(line.text, ctx).replace(/^—\s*/, '')
     const voice = line.speaker === 'companion' ? 'companion' : SPEAKER_VOICE[line.speaker] ?? 'narrator'
     // English between asterisks («*Hello!*») is said by the English voice; the rest by the speaker (see sayMixed.ts).
     const parts = parseMixed(plain)
@@ -128,9 +134,26 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
     setTalking(false)
   }
 
+  const predict = line?.predict
+  /** What the reveal says: «¡Eso es!» or «¡Casi! Mira:» and then the explanation. */
+  const revealText = predict && picked !== null
+    ? `${picked === predict.answer ? '¡Eso es! ' : '¡Casi! Mira: '}${renderTemplate(predict.reveal, ctx)}`
+    : null
+
+  const choose = (i: number) => {
+    if (!predict || picked !== null) return
+    setPicked(i)
+    if (autoRead) speakLine(false, `${i === predict.answer ? '¡Eso es! ' : '¡Casi! Mira: '}${renderTemplate(predict.reveal, ctx)}`)
+  }
+
   const advance = () => {
+    // A stop to predict waits for the child's choice.
+    if (predict && picked === null) return
     if (index >= beats.length - 1) finish()
-    else setIndex(index + 1)
+    else {
+      setPicked(null)
+      setIndex(index + 1)
+    }
   }
 
   // Sound effects and optional spoken line for each beat.
@@ -173,7 +196,37 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
   const isChildLine = !!line && line.text.trim().startsWith('—')
   const speakerLabel = isChildLine ? ctx.childName : speakerName(line?.speaker)
   const text = line ? plainMixed(renderTemplate(line.text, ctx).replace(/^—\s*/, '')) : ''
+  const diagram = scene?.diagram
+  const drawn = !!diagram && hasArt(diagram.art)
+  const actorSize = drawn ? smallFigure(figure) : figure
   const rescue = sceneCount > 1 ? (beat?.scene ?? 0) / (sceneCount - 1) : 1
+
+    const actors = scene?.cast.map((member, i) => {
+      const isSpeaker = line?.speaker === member.id
+      const pose: Pose = isSpeaker && line?.pose ? line.pose : isSpeaker ? 'talk' : member.pose
+      const figureNode = member.id === 'companion' ? (
+        <CompanionArt
+          species={companion?.species ?? 'cat'}
+          colorway={companion?.colorway}
+          equipped={companion?.equipped}
+          pose={pose}
+          size={actorSize}
+          flip={member.position === 'right'}
+        />
+      ) : member.id === 'narrator' ? null : (
+        <Character id={member.id} pose={pose} size={actorSize} flip={member.position === 'right'} />
+      )
+      if (!figureNode) return null
+      const wrapped = member.predicament && member.predicament !== 'none' && member.id === 'companion'
+        ? <Predicament kind={member.predicament} rescue={rescue}>{figureNode}</Predicament>
+        : figureNode
+      const style: CSSProperties = { left: POSITION_LEFT[member.position], zIndex: isSpeaker ? 2 : 1 }
+      return (
+        <div key={`${member.id}-${i}`} className={clsx(s.actor, drawn && s.smallActor, isSpeaker && s.speaking)} style={style}>
+          {wrapped}
+        </div>
+      )
+    })
 
   return (
     <MotionConfig reducedMotion="user">
@@ -187,7 +240,7 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <WorldBackground id={scene?.background ?? 'home'} vividness={1} />
+            {!drawn && <WorldBackground id={diagram ? 'sky' : scene?.background ?? 'home'} vividness={1} />}
           </motion.div>
         </AnimatePresence>
 
@@ -200,44 +253,33 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
         </header>
 
         <div
-          className={s.stage}
+          className={clsx(s.stage, drawn && s.drawnStage)}
           role="button"
           tabIndex={0}
           aria-label="Seguir la historia"
           onClick={advance}
         >
-          {scene?.cast.map((member, i) => {
-            const isSpeaker = line?.speaker === member.id
-            const pose: Pose = isSpeaker && line?.pose ? line.pose : isSpeaker ? 'talk' : member.pose
-            const figureNode = member.id === 'companion' ? (
-              <CompanionArt
-                species={companion?.species ?? 'cat'}
-                colorway={companion?.colorway}
-                equipped={companion?.equipped}
-                pose={pose}
-                size={figure}
-                flip={member.position === 'right'}
+          {drawn && diagram && (
+            // One drawing for the whole run of scenes: the zones that are new fade in (see the zone transition).
+            <div className={s.artBox}>
+              <ScienceArt
+                topic={diagram.art}
+                show={diagram.show}
+                focus={diagram.focus}
+                labels={diagram.labels ? Object.fromEntries(Object.entries(diagram.labels).map(([k, v]) => [k, renderTemplate(v, ctx)])) : undefined}
+                maxWidth={760}
               />
-            ) : member.id === 'narrator' ? null : (
-              <Character id={member.id} pose={pose} size={figure} flip={member.position === 'right'} />
-            )
-            if (!figureNode) return null
-            const wrapped = member.predicament && member.predicament !== 'none' && member.id === 'companion'
-              ? <Predicament kind={member.predicament} rescue={rescue}>{figureNode}</Predicament>
-              : figureNode
-            const style: CSSProperties = { left: POSITION_LEFT[member.position], zIndex: isSpeaker ? 2 : 1 }
-            return (
-              <div key={`${member.id}-${i}`} className={clsx(s.actor, isSpeaker && s.speaking)} style={style}>
-                {wrapped}
-              </div>
-            )
-          })}
+              {actors}
+            </div>
+          )}
+
+          {!drawn && actors}
 
           <AnimatePresence mode="wait" initial={false}>
             {line && (
               <motion.div
                 key={index}
-                className={clsx(s.bubble, isChildLine && s.childBubble)}
+                className={clsx(s.bubble, drawn && s.drawnBubble, isChildLine && s.childBubble)}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -246,18 +288,36 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
               >
                 {speakerLabel && <span className={s.speaker}>{speakerLabel}</span>}
                 <p className={s.text}>{text}</p>
+                {predict && picked === null && (
+                  <div className={s.options} role="group" aria-label="Elige una respuesta">
+                    {predict.options.map((option, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className={s.option}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          choose(i)
+                        }}
+                      >
+                        {renderTemplate(option, ctx)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {revealText && <p className={clsx(s.text, s.reveal)} role="status">{plainMixed(revealText)}</p>}
                 <button
                   type="button"
                   className={s.listen}
                   onClick={(e) => {
                     e.stopPropagation()
                     if (talking) stopLine()
-                    else speakLine(true)
+                    else speakLine(true, revealText ?? undefined)
                   }}
                 >
                   {talking ? '⏹ Parar' : autoRead ? '🔊 Escuchar otra vez' : '🔊 Escuchar'}
                 </button>
-                <span className={s.hint} aria-hidden="true">Toca para seguir ›</span>
+                {(!predict || picked !== null) && <span className={s.hint} aria-hidden="true">Toca para seguir ›</span>}
               </motion.div>
             )}
           </AnimatePresence>

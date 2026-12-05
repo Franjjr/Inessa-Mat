@@ -135,3 +135,57 @@
   color: var(--c-primary-strong);
   cursor: pointer;
 }
+
+/* Scenes with a topic drawing (Ciencias): the drawing takes the stage, the characters are a small row at the bottom
+   and the bubble sits below it (or beside it on a wide, short screen). */
+.drawnStage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  padding: 0 var(--sp-3) var(--sp-3);
+  gap: var(--sp-2);
+}
+.artBox {
+  position: relative;
+  width: min(100%, 760px, calc((100dvh - 330px) * 1.6));
+  min-width: min(100%, 300px);
+  align-self: center;
+}
+.drawnBubble {
+  position: relative;
+  inset: auto;
+  bottom: auto;
+  min-height: 0;
+  width: min(760px, 100%);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  max-height: 100%;
+  overflow-y: auto;
+}
+.smallActor { bottom: 0; }
+.options { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.option {
+  flex: 1 1 160px;
+  min-height: 56px;
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--sticker-border);
+  border-radius: var(--r-pill);
+  background: var(--c-primary-soft);
+  box-shadow: var(--sticker-shadow-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: var(--c-primary-strong);
+  cursor: pointer;
+}
+.reveal { font-weight: 600; }
+
+@media (min-width: 880px) and (orientation: landscape) {
+  .drawnStage {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--sp-4);
+  }
+  .artBox { width: min(100%, calc((100dvh - 120px) * 1.6)); }
+  .drawnBubble { width: 100%; }
+}

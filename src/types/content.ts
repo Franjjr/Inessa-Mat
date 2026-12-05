@@ -45,6 +45,8 @@ export interface StoryLine {
   pose?: Pose
   /** Sound effect to play when the line appears (audio/sfx name). */
   sfx?: string
+  /** A stop to predict: the text of the line is the question. Choosing any option says `reveal` and goes on; nothing is recorded. */
+  predict?: { options: string[]; answer: number; reveal: TemplateString }
 }
 
 export interface StoryScene {
@@ -52,6 +54,8 @@ export interface StoryScene {
   /** Characters on stage. 'companion' may carry a predicament. */
   cast: { id: CharacterId; pose: Pose; position: 'left' | 'center' | 'right'; predicament?: PredicamentKind }[]
   lines: StoryLine[]
+  /** A topic drawing (Ciencias) in place of the background: `show` lists the zones lit in this scene. */
+  diagram?: { art: 'agua' | 'atm'; show: string[] | 'all'; focus?: string; labels?: Record<string, string> }
 }
 
 export interface StoryDef {
