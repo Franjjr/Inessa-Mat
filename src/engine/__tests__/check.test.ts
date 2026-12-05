@@ -6,6 +6,8 @@ import {
 } from '@/engine'
 import type { Answer, Exercise, ExerciseKind } from '@/types'
 import { correctAnswer, digits, refCarries } from './helpers'
+// The real bank of Ciencias: without it the sci-* kinds would generate nothing and the loop below would check nothing.
+import '@/content/ciencias'
 
 const num = (value: number | null): Answer => ({ type: 'number', value })
 const dig = (n: number | (number | null)[], carries?: (number | null)[]): Answer =>
@@ -226,6 +228,11 @@ function correctAnswers(ex: Exercise): Answer[] {
 describe('check — every kind: the right answer is accepted in every format a view can send', () => {
   it('the list covers every exercise kind the engine can generate', () => {
     expect(EVERY_KIND_NAMES.length).toBe(80)
+  })
+  it('every Ciencias kind generates exercises from the registered bank', () => {
+    for (const kind of EVERY_KIND_NAMES.filter((k) => k.startsWith('sci-'))) {
+      expect(generate({ kinds: [kind] }, 10, { rng: createRng(1) }).length, kind).toBeGreaterThan(0)
+    }
   })
   it.each(EVERY_KIND_NAMES)('%s (150 seeds × 10 exercises, every format)', (kind) => {
     for (let seed = 1; seed <= 150; seed++) {

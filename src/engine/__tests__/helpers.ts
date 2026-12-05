@@ -133,6 +133,15 @@ export function correctAnswer(ex: Exercise): Answer {
       return { type: 'text', value: ex.answer }
     case 'eng-speak':
       return { type: 'text', value: ex.word }
+    case 'sci-label':
+      return { type: 'facts', facts: [...ex.answer] }
+    case 'sci-order':
+    case 'sci-match':
+      return { type: 'numbers', values: [...ex.answer] }
+    case 'sci-choice':
+      return { type: 'choice', index: ex.answer }
+    case 'sci-complete':
+      return ex.options ? { type: 'choice', index: ex.options.indexOf(ex.answer) } : { type: 'text', value: ex.answer }
     default:
       return { type: 'number', value: ex.answer as number }
   }

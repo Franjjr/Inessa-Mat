@@ -7,7 +7,7 @@ import type { ExerciseViewProps, SciOrderExercise } from '@/types'
 import { AnswerBar } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { statusOf } from '../ingles/sound'
-import { hasArt, labelZonesOf, ScienceArt, ZONE_NAMES } from './ScienceArt'
+import { hasArt, ScienceArt, zoneLabelsOf } from './ScienceArt'
 import { focusOf, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
@@ -67,7 +67,7 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
         <ScienceArt
           topic={ex.topic}
           focus={focusOf(ex, flow)}
-          labels={Object.fromEntries(labelZonesOf(ex.topic).map((z) => [z, ZONE_NAMES[z]]))}
+          labels={zoneLabelsOf(ex.topic)}
           maxWidth={480}
         />
       )}

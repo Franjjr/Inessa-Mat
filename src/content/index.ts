@@ -114,3 +114,6 @@ export { islandGuardians } from './ingles/guardians'
 export { ISLAND_STORIES } from './ingles/stories'
 export type { ClassDef, ClassInput } from './classes'
 export type { Syllabus, SyllabusBlock, SyllabusRung, SyllabusStage, SyllabusTopic } from './syllabus'
+/** Ciencias: the topics as data (names, story, model explanation, bank). Importing it registers the banks in the engine. */
+export { SCIENCE_TOPICS, asLabel, scienceTopic, termLabels } from './ciencias'
+export type { ScienceTerm, ScienceTopicDef } from './ciencias'

@@ -2,16 +2,18 @@
    es: le pasan el tema y las zonas como texto. AtmosphereArt aún no dibuja nada (Tarea 11): `hasArt` dice si hay dibujo, y
    las vistas que lo necesitan (sci-label) cambian a una lista de casillas. Al llegar el dibujo, `hasArt('atm')` pasa a true. */
 import type { ReactNode } from 'react'
+import { scienceTopic, termLabels } from '@/content'
 import type { ScienceTopic } from '@/types'
 import { AtmosphereArt, ATM_LABEL_ZONES, WATER_LABEL_ZONES, WaterCycleArt, type AtmZone, type WaterZone } from '@/art/science'
 import s from './Ciencias.module.css'
 
 const TITLE: Record<ScienceTopic, string> = { agua: 'El ciclo del agua', atm: 'Las capas de la atmósfera' }
 
-/** The names of the zones that carry a label, to explain a drawing after a mistake. */
-export const ZONE_NAMES: Record<string, string> = {
-  evaporacion: 'Evaporación', condensacion: 'Condensación', precipitacion: 'Precipitación', recogida: 'Recogida',
-  troposfera: 'Troposfera', estratosfera: 'Estratosfera', mesosfera: 'Mesosfera', termosfera: 'Termosfera', exosfera: 'Exosfera',
+/** The names on the zones of the topic's drawing, from its terms (the only list of names of the topic, src/content/ciencias):
+    to explain the drawing after a mistake. A topic without content yet has none. */
+export const zoneLabelsOf = (topic: ScienceTopic): Record<string, string> => {
+  const def = scienceTopic(topic)
+  return def ? termLabels(def) : {}
 }
 
 /** Does the topic have a drawing yet? */
