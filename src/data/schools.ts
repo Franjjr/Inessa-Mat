@@ -126,7 +126,7 @@ export async function listClassesForChild(childId: string): Promise<ClassRoom[]>
 
 // ------------------------------------------------------------------------------------------------ overview
 
-const ACTIVITY_SUBJECTS: readonly ActivitySubject[] = ['math', 'language', 'english', 'handwriting']
+const ACTIVITY_SUBJECTS: readonly ActivitySubject[] = ['math', 'language', 'english', 'science', 'handwriting']
 
 /**
  * Activity of every subject (migration 0006, rpc child_activity), one map per child id: every child asked for gets a map

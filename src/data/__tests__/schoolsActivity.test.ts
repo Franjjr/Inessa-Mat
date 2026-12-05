@@ -53,6 +53,15 @@ describe('class overview: activity of every subject', () => {
     expect((call?.payload as { p_child_ids: string[] }).p_child_ids.sort()).toEqual(['k1', 'k2', 'k3'])
   })
 
+  it('conserva la actividad de Ciencias (una fila science no se descarta)', async () => {
+    fake.rpcs.child_activity = () => ({
+      data: [{ child_id: 'k3', subject: 'science', attempts: 6, minutes: 7.6 }],
+      error: null,
+    })
+    const { children } = await getClassOverview('class-1')
+    expect(byName(children, 'Noa').weekBySubject).toEqual({ science: { minutes: 8, attempts: 6 } })
+  })
+
   it('without migration 0006 (no child_activity), the overview still loads with the maths numbers only', async () => {
     const { children } = await getClassOverview('class-1')
     expect(children).toHaveLength(3)
