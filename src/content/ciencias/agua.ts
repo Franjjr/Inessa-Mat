@@ -1,9 +1,10 @@
 /* El ciclo del agua (spec §4.1): sus cuatro pasos, el cuento «El viaje de Gotita», la explicación modelo y el banco de
    preguntas. Texto original. Ciencia sin trampas: el vapor no se ve, las nubes son gotitas (o cristalitos de hielo), el
    agua no se gasta ni se crea y el Sol es el motor. Cada `why` explica el porqué con palabras de una niña de 8 años. */
-import type { ScienceBank, ScienceQuestion } from '@/engine/ciencias/bank'
-import type { Rung, SkillKey, StoryLine, StoryScene } from '@/types'
+import type { ScienceBank } from '@/engine/ciencias/bank'
+import type { StoryLine, StoryScene } from '@/types'
 import { cast, narrate, say, scene, story } from '../stories/dsl'
+import { questionBuilders } from './builders'
 import { termLabels, type ScienceTerm, type ScienceTopicDef } from './model'
 
 const TERMS: ScienceTerm[] = [
@@ -128,40 +129,7 @@ const explicacion = story('cie-agua-explicacion', 'El ciclo del agua, bien conta
 
 // ---------------------------------------------------------------- the bank
 
-const TF = ['Verdadero', 'Falso']
-/** `focus` overrides the zone of the skill (null: none, for a question about several steps). */
-type Extra = { hint?: string; focus?: string | null }
-
-/** The builders of the questions of one skill (the topic, and the zone a mistake points at, filled in). */
-function questionsOf(idea: string, focus?: string) {
-  const skill: SkillKey = `cie:agua:${idea}`
-  const base = (qid: string, rung: Rung, why: string, { focus: own, ...extra }: Extra = {}) => {
-    const zone = own === undefined ? focus : own ?? undefined
-    return { qid, skill, topic: 'agua' as const, rung, why, ...(zone ? { focus: zone } : {}), ...extra }
-  }
-  return {
-    skill,
-    choice: (qid: string, question: string, options: string[], answer: number, why: string, extra?: Extra): ScienceQuestion =>
-      ({ ...base(qid, 1, why, extra), kind: 'sci-choice', question, options, answer }),
-    /** True or false: `right` says whether the statement is true. */
-    tf: (qid: string, statement: string, right: boolean, why: string, extra?: Extra): ScienceQuestion =>
-      ({ ...base(qid, 1, why, extra), kind: 'sci-choice', question: statement, options: TF, answer: right ? 0 : 1 }),
-    /** Pairs in their right order (`left[i]` goes with `right[i]`); the engine shuffles them. */
-    match: (qid: string, left: string[], right: string[], why: string, extra?: Extra): ScienceQuestion =>
-      ({ ...base(qid, 1, why, extra), kind: 'sci-match', left, right, answer: right.map((_, i) => i) }),
-    /** Cards in their right order; the engine shuffles them. */
-    order: (qid: string, prompt: string, cards: string[], why: string, extra?: Extra): ScienceQuestion =>
-      ({ ...base(qid, 2, why, extra), kind: 'sci-order', prompt, cards, answer: cards.map((_, i) => i) }),
-    /** Names on the drawing: with a bank (rung 2) or written (rung 3, `bank` null). */
-    label: (qid: string, zones: string[], bank: string[] | null, why: string, extra?: Extra): ScienceQuestion =>
-      ({ ...base(qid, bank ? 2 : 3, why, extra), kind: 'sci-label', zones, bank, answer: zones.map((z) => TERMS.find((t) => t.zone === z)!.name) }),
-    /** A sentence with «___»: chosen from `options` (rung 2) or written (rung 3, `options` null). */
-    complete: (qid: string, sentence: string, answer: string, options: string[] | null, why: string, extra: Extra & { alts?: string[] } = {}): ScienceQuestion => {
-      const { alts = [], ...rest } = extra
-      return { ...base(qid, options ? 2 : 3, why, rest), kind: 'sci-complete', sentence, options, answer, alts }
-    },
-  }
-}
+const questionsOf = questionBuilders('agua', TERMS)
 
 const ev = questionsOf('evaporacion', 'evaporacion')
 const co = questionsOf('condensacion', 'condensacion')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import '@/content' // registers the real bank of the water cycle
+import '@/content' // registers the real banks of the water cycle and the atmosphere
 import { createRng } from '@/engine'
 import { SCIENCE_SKILLS } from '@/engine/skills'
 import { buildScienceExam, examMark, examToReview } from '../exam'
@@ -29,10 +29,22 @@ describe('buildScienceExam', () => {
     expect(a).toEqual(b)
   })
 
-  it('an unknown or pending topic gives no exam', () => {
+  it('an unknown topic gives no exam', () => {
     expect(buildScienceExam('cie-nada', createRng(1))).toEqual([])
-    expect(buildScienceExam('cie-atm', createRng(1))).toEqual([])
   })
+
+  for (const seed of [1, 2, 3, 42, 99]) {
+    it(`the atmosphere, seed ${seed}: 10 questions of its 7 skills, a written label and an order`, () => {
+      const exs = buildScienceExam('cie-atm', createRng(seed))
+      expect(exs).toHaveLength(10)
+      expect(new Set(exs.map((e) => e.skill))).toEqual(new Set(SCIENCE_SKILLS.filter((s) => s.startsWith('cie:atm:'))))
+      expect(exs.some((e) => e.kind === 'sci-label' && e.bank === null)).toBe(true)
+      expect(exs.some((e) => e.kind === 'sci-order')).toBe(true)
+      for (const e of exs) expect(e.difficulty).toBeGreaterThanOrEqual(2)
+      expect(new Set(exs.map((e) => e.kind)).size).toBeGreaterThanOrEqual(3)
+      expect(new Set(exs.map((e) => e.id)).size).toBe(10)
+    })
+  }
 })
 
 describe('examMark', () => {

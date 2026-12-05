@@ -178,8 +178,8 @@ describe('ScienceExamScreen', () => {
     expect(updateProgress).not.toHaveBeenCalled()
   })
 
-  it('an unknown or pending topic shows a kind message and a way back, never an error', async () => {
-    for (const id of ['cie-nada', 'cie-atm']) {
+  it('an unknown topic shows a kind message and a way back, never an error', async () => {
+    for (const id of ['cie-nada', 'cie-otro']) {
       const { unmount } = start(`/play/ciencias/${id}/examen`)
       expect(await screen.findByText(/todavía no está listo/)).toBeInTheDocument()
       await waitFor(() => expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument())

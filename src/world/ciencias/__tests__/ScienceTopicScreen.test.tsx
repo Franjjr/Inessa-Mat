@@ -56,18 +56,18 @@ describe('ScienceTopicScreen', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/play/ciencias/cie-agua/cuentalo')
   })
 
-  it('un tema pendiente o desconocido dice que aún no está listo', () => {
-    renderAt('/play/ciencias/cie-atm')
+  it('un tema desconocido dice que aún no está listo', () => {
+    renderAt('/play/ciencias/cie-nada')
     expect(screen.getByText('Este tema todavía no está listo.')).toBeInTheDocument()
   })
 })
 
 describe('ScienceShelfScreen', () => {
-  it('muestra el ciclo del agua con sus pasos hechos y no la atmósfera (pendiente)', async () => {
+  it('muestra los dos temas, el ciclo del agua y la atmósfera, cada uno con sus pasos hechos', async () => {
     state.flags = { 'cie:agua:cuento': true }
     renderAt('/play/ciencias')
     expect(screen.getByRole('button', { name: /El ciclo del agua/ })).toHaveTextContent('1 de 4 pasos')
-    expect(screen.queryByText(/atmósfera/i)).toBeNull()
+    expect(screen.getByRole('button', { name: /Las capas de la atmósfera/ })).toHaveTextContent('0 de 4 pasos')
     await userEvent.click(screen.getByRole('button', { name: /El ciclo del agua/ }))
   })
 })

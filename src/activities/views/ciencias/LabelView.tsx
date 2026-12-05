@@ -1,12 +1,11 @@
 /* Ciencias, poner nombre (sci-label): el dibujo con un hueco por zona de `ex.zones`. Con banco se toca una palabra y luego
    un hueco (o al revés); tocar un hueco lleno devuelve la palabra. Sin banco se escribe en el hueco elegido con el teclado
    de letras. Answer: facts (un término por zona, en el orden de `zones`; '' = vacío). Si el tema no tiene dibujo todavía,
-   los huecos son una lista con una pista de posición que no dice el término («Capa 1 (abajo)»). */
+   los huecos son una lista con una pista de posición que no dice el término («Casilla 1»). */
 import clsx from 'clsx'
 import { useState } from 'react'
 import { celebrate } from '@/fx'
 import { TextInput } from '@/ink/TextInput'
-import { ATM_LABEL_ZONES } from '@/art/science'
 import type { ExerciseViewProps, SciLabelExercise } from '@/types'
 import { AnswerBar } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
@@ -22,13 +21,7 @@ export default function LabelView({ exercise, onAnswered, showFeedback = true, a
 }
 
 /** Where a gap is, said without saying the term. */
-function positionHint(ex: SciLabelExercise, i: number): string {
-  if (ex.topic === 'atm') {
-    const layer = ATM_LABEL_ZONES.indexOf(ex.zones[i] as (typeof ATM_LABEL_ZONES)[number])
-    if (layer >= 0) return `Capa ${layer + 1}${layer === 0 ? ' (abajo)' : layer === ATM_LABEL_ZONES.length - 1 ? ' (arriba)' : ''}`
-  }
-  return `Casilla ${i + 1}`
-}
+const positionHint = (i: number): string => `Casilla ${i + 1}`
 
 function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciLabelExercise
@@ -102,7 +95,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
         <ol className={s.holeList} aria-label="Huecos">
           {ex.zones.map((_, i) => (
             <li key={i} className={s.holeRow}>
-              <span className={s.holeHint}>{positionHint(ex, i)}</span>
+              <span className={s.holeHint}>{positionHint(i)}</span>
               {hole(i)}
               {shownRight && !rightAt(i) && <span className={s.holeRightTerm}>{ex.answer[i]}</span>}
             </li>

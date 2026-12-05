@@ -15,12 +15,22 @@
 .flow { fill: none; stroke: #bae6fd; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 6 16; animation: flow 2.4s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -44; } }
 
+/* Atmósfera: estrellas que titilan, la aurora que ondea y la estrella fugaz que cruza. */
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.aurora { animation: sway 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top; }
+@keyframes sway { 0%, 100% { transform: skewX(0deg); opacity: 0.95; } 50% { transform: skewX(-8deg); opacity: 0.7; } }
+.meteor { animation: streak 3.6s ease-in-out infinite; }
+@keyframes streak { 0% { transform: translate(-60px, -10px); opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(20px, 4px); opacity: 0; } }
+
 .label { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.15; max-width: 30%; text-align: center; pointer-events: none; }
 .label > * { pointer-events: auto; }
+.labelRow { flex-direction: row; max-width: none; }
 .name { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); color: var(--c-ink); background: var(--c-surface); border: 3px solid var(--c-ink); border-radius: 14px; padding: 2px 12px; box-shadow: 2px 3px 0 var(--c-ink); white-space: nowrap; }
+.initial { font-weight: 900; color: var(--c-primary-strong, #6d28d9); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring, .vapor, .drop, .flow { animation: none; }
+  .ring, .vapor, .drop, .flow, .twinkle, .aurora, .meteor { animation: none; }
   .zone { transition: none; }
   .ring { opacity: 1; }
   .drop { opacity: 1; }

@@ -77,8 +77,8 @@ describe('guardia de los pasos', () => {
     expect(screen.getByText('pantalla examen')).toBeInTheDocument()
   })
 
-  it('un tema pendiente o desconocido lleva a la estantería', () => {
-    renderAt('/play/ciencias/cie-atm/cuento')
+  it('un tema desconocido lleva a la estantería', () => {
+    renderAt('/play/ciencias/cie-nada/cuento')
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/play\/ciencias$/)
     renderAt('/play/ciencias/otro/juegos')
     expect(screen.getAllByTestId('where')[1]).toHaveTextContent(/^\/play\/ciencias$/)

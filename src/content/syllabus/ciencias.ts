@@ -1,6 +1,6 @@
 /* Temario de Ciencias (docs/superpowers/specs/2026-12-05-ciencias-atmosfera-agua-design.md §6): un bloque, «La Tierra», con dos
    temas, el ciclo del agua y las capas de la atmósfera. Es el mismo para todos los cursos. Cada destreza es `cie:<tema>:<idea>`
-   (src/engine/skills.ts; sus textos, en src/engine/ciencias/skills.ts). La atmósfera queda pendiente hasta la Tarea 11. */
+   (src/engine/skills.ts; sus textos, en src/engine/ciencias/skills.ts). Los dos temas están disponibles. */
 import { SCIENCE_SKILLS } from '@/engine/skills'
 import type { Syllabus, SyllabusBlock, SyllabusStage } from './model'
 import { withStageTerms } from './helpers'
@@ -28,8 +28,7 @@ const BLOCKS: SyllabusBlock[] = [
         id: 'cie-atm',
         name: 'Las capas de la atmósfera',
         skills: skillsOf('atm'),
-        status: 'pendiente',
-        pendingNote: 'Las actividades de las capas de la atmósfera llegan en una versión posterior.',
+        status: 'disponible',
         rungs: {
           concreto: 'Una torre de cinco capas de colores, de abajo arriba',
           dibujo: 'La atmósfera dibujada en capas, con lo que hay en cada una',

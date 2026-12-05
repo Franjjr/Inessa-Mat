@@ -117,27 +117,22 @@ describe('LabelView', () => {
     expect(zone('condensacion').querySelector('button')!.className).toMatch(/holeWrong/)
   })
 
-  it('en la lista (atmósfera) un fallo enseña el término correcto en la fila', () => {
+  it('en la atmósfera los huecos van en sus capas del dibujo, y un fallo enseña el término en cada capa', () => {
     const ex: SciLabelExercise = { ...label(['troposfera', 'estratosfera']), topic: 'atm', skill: 'cie:atm:orden', zones: ['troposfera', 'estratosfera'], answer: ['troposfera', 'estratosfera'], focus: undefined }
     render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback />)
-    expect(screen.queryAllByText('troposfera').length).toBe(1) // solo el banco
+    const zone = (z: string) => document.querySelector(`[data-label-zone="${z}"]`)!
+    expect(screen.queryByRole('list', { name: 'Huecos' })).toBeNull()
+    expect(zone('troposfera').querySelector('button')).toHaveAccessibleName('Hueco 1')
+    expect(zone('estratosfera').querySelector('button')).toHaveAccessibleName('Hueco 2')
+    expect(document.querySelector('[data-label-zone="mesosfera"]')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'estratosfera' }))
     fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
     fireEvent.click(screen.getByRole('button', { name: 'troposfera' }))
     fireEvent.click(screen.getByRole('button', { name: /Hueco 2/ }))
     fireEvent.click(comprobar())
-    const rows = screen.getAllByRole('listitem')
-    expect(rows[0].textContent).toContain('troposfera')
-    expect(rows[1].textContent).toContain('estratosfera')
-  })
-
-  it('en la atmósfera (sin dibujo todavía) los huecos son una lista con pistas de posición', () => {
-    const ex: SciLabelExercise = { ...label(['troposfera', 'estratosfera']), topic: 'atm', skill: 'cie:atm:orden', zones: ['troposfera', 'estratosfera'], answer: ['troposfera', 'estratosfera'], focus: undefined }
-    render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
-    expect(screen.getByText(/Capa 1 \(abajo\)/)).toBeTruthy()
-    expect(screen.getByText(/Capa 2/)).toBeTruthy()
-    const bank = screen.getByRole('group', { name: 'Palabras' })
-    expect(within(bank).getAllByRole('button').length).toBe(2)
+    expect(zone('troposfera').textContent).toContain('troposfera')
+    expect(zone('estratosfera').textContent).toContain('estratosfera')
+    expect(zone('troposfera').querySelector('button')!.className).toMatch(/holeWrong/)
   })
 })
 

@@ -27,7 +27,8 @@ const BANK: ScienceBank = {
   })),
 }
 
-beforeEach(() => registerScienceBank('agua', BANK))
+// Only the test bank of the water cycle: the real banks (registered when src/content is imported) are left out.
+beforeEach(() => { registerScienceBank('agua', BANK); registerScienceBank('atm', {}) })
 afterEach(() => registerScienceBank('agua', {}))
 
 const rng = (seed = 3) => createRng(seed)
@@ -196,6 +197,12 @@ describe('hintsScience', () => {
     expect(h2.text).toMatch(/Gotita/)
     expect(h3.params).toEqual({ focus: 'evaporacion' })
     expect(hintsScience(buildScience('sci-complete', EVAP, rng(), { rung: 2 }))[0].text).toMatch(/cuento de Gotita/)
+  })
+  it('without a hint of its own, a question recalls the story of its topic (never Gotita in the atmosphere)', () => {
+    const ex = buildScience('sci-complete', EVAP, rng(), { rung: 2 })
+    expect(hintsScience({ ...ex, topic: 'atm' })[0].text).toMatch(/ascensor del cielo/)
+    const order = buildScience('sci-order', ORDEN, rng(), { rung: 1 })
+    expect(hintsScience({ ...order, topic: 'atm' })[0].text).toMatch(/ascensor del cielo/)
   })
   it('is what hintsFor returns', () => {
     const ex = buildScience(null, EVAP, rng())

@@ -48,11 +48,16 @@ describe('nextScienceStep', () => {
     expect(nextScienceStep(withFlags('cie:agua:cuento', 'cie:agua:juegos', 'cie:agua:contado'), none, NOW).to).toBe('/play/ciencias/cie-agua/examen')
   })
   const all = ['cie:agua:cuento', 'cie:agua:juegos', 'cie:agua:contado', 'cie:agua:examen']
-  it('con todo hecho y nada vencido, la estantería', () => {
-    expect(nextScienceStep(withFlags(...all), none, NOW).to).toBe('/play/ciencias')
+  it('con el agua toda hecha, el cuento de la atmósfera', () => {
+    expect(nextScienceStep(withFlags(...all), none, NOW)).toEqual({ to: '/play/ciencias/cie-atm/cuento', title: 'El cuento: Las capas de la atmósfera' })
+    expect(nextScienceStep(withFlags(...all, 'cie:atm:cuento'), none, NOW).to).toBe('/play/ciencias/cie-atm/juegos')
+  })
+  const both = [...all, ...all.map((f) => f.replace(':agua:', ':atm:'))]
+  it('con los dos temas hechos y nada vencido, la estantería', () => {
+    expect(nextScienceStep(withFlags(...both), none, NOW).to).toBe('/play/ciencias')
   })
   it('con todo hecho y algo vencido, el repaso', () => {
     const due: MasteryMap = { 'cie:agua:orden': row('cie:agua:orden', '2026-12-01T00:00:00.000Z') }
-    expect(nextScienceStep(withFlags(...all), due, NOW).to).toBe('/play/ciencias/repaso')
+    expect(nextScienceStep(withFlags(...both), due, NOW).to).toBe('/play/ciencias/repaso')
   })
 })

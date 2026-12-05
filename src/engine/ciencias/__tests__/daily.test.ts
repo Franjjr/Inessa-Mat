@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import '@/content' // registers the real bank of the water cycle
+import '@/content' // registers the real banks of the water cycle and the atmosphere
 import type { MasteryMap, SkillMastery } from '@/types'
-import { newMastery, registerScienceBank } from '@/engine'
+import { newMastery } from '@/engine'
 import { makeChild } from '@/world/rewards/testing'
 import { planScienceSession, scienceDueSkills } from '../daily'
 
@@ -56,22 +56,14 @@ describe('planScienceSession · juegos', () => {
   it('ends with up to two due skills of other topics, and with nothing when none is due', () => {
     expect(plan().blocks.find((b) => b.id === 'mix')?.items ?? []).toHaveLength(0)
     const ATM = ['troposfera', 'estratosfera', 'mesosfera'].map((i) => `cie:atm:${i}`)
-    registerScienceBank('atm', Object.fromEntries(ATM.map((skill) => [skill, [{
-      qid: 'q1', kind: 'sci-choice' as const, skill, topic: 'atm' as const, rung: 1 as const, why: 'Porque sí.',
-      question: '¿Es una capa?', options: ['Verdadero', 'Falso'], answer: 0,
-    }]])))
-    try {
-      const mastery: MasteryMap = Object.fromEntries(ATM.map((s) => [s, row(s, 0, PAST)]))
-      const mix = plan({ mastery }).blocks.find((b) => b.id === 'mix')!.items
-      expect(mix).toHaveLength(2)
-      for (const i of mix) expect(i.exercise.skill.startsWith('cie:atm:')).toBe(true)
-    } finally {
-      registerScienceBank('atm', {})
-    }
+    const mastery: MasteryMap = Object.fromEntries(ATM.map((s) => [s, row(s, 0, PAST)]))
+    const mix = plan({ mastery }).blocks.find((b) => b.id === 'mix')!.items
+    expect(mix).toHaveLength(2)
+    for (const i of mix) expect(i.exercise.skill.startsWith('cie:atm:')).toBe(true)
   })
 
-  it('a pending or unknown topic, or none, plans nothing', () => {
-    for (const topicId of ['cie-atm', 'cie-nada', undefined]) expect(itemsOf(plan({ topicId }))).toHaveLength(0)
+  it('an unknown topic, or none, plans nothing', () => {
+    for (const topicId of ['cie-nada', undefined]) expect(itemsOf(plan({ topicId }))).toHaveLength(0)
   })
 
   it('is deterministic for the same child and day', () => {
@@ -108,4 +100,24 @@ describe('planScienceSession · repaso', () => {
     }
     expect(scienceDueSkills(mastery, NOW)).toEqual(['cie:agua:recogida', 'cie:agua:evaporacion'])
   })
+})
+
+describe('planScienceSession · juegos de la atmósfera (the bank is big and varied enough on every rung)', () => {
+  const ATM = ['orden', 'troposfera', 'estratosfera', 'mesosfera', 'termosfera', 'exosfera', 'ideas'].map((i) => `cie:atm:${i}`)
+  const atBox = (box: SkillMastery['box']): MasteryMap => Object.fromEntries(ATM.map((s) => [s, row(s, box, FUTURE)]))
+
+  for (const [box, rung] of [[0, 1], [1, 2], [2, 3]] as const) {
+    it(`box ${box}: a full run, every item at rung ${rung} and never two equal kinds in a row (seeds of a week)`, () => {
+      for (let day = 1; day <= 7; day++) {
+        const now = new Date(`2026-12-0${day}T10:00:00Z`)
+        const items = itemsOf(plan({ topicId: 'cie-atm', now, mastery: box === 0 ? {} : atBox(box) })).filter((i) => i.block === 'new')
+        expect(items.length, `day ${day}`).toBeGreaterThanOrEqual(10)
+        for (const i of items) {
+          expect(i.exercise.skill.startsWith('cie:atm:')).toBe(true)
+          expect(i.exercise.difficulty, `day ${day} ${i.exercise.id}`).toBe(rung)
+        }
+        for (let k = 1; k < items.length; k++) expect(items[k].exercise.kind, `day ${day} item ${k}`).not.toBe(items[k - 1].exercise.kind)
+      }
+    })
+  }
 })

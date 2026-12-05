@@ -1,7 +1,7 @@
-/* El temario de Ciencias: un bloque, dos temas (el ciclo del agua disponible, las capas de la atmósfera pendiente). */
+/* El temario de Ciencias: un bloque, dos temas, los dos disponibles (el ciclo del agua y las capas de la atmósfera). */
 import { describe, expect, it } from 'vitest'
 import { parseSkill, SCIENCE_SKILLS, subjectOfSkill } from '@/engine'
-import { allTopics, CIENCIAS_SYLLABUS, subjectOfTopic, syllabusFor, teachingOrder } from '@/content/syllabus'
+import { allTopics, availableTopics, CIENCIAS_SYLLABUS, subjectOfTopic, syllabusFor, teachingOrder } from '@/content/syllabus'
 
 describe('temario de Ciencias', () => {
   it('is the same temario for every course', () => {
@@ -22,15 +22,16 @@ describe('temario de Ciencias', () => {
     expect(CIENCIAS_SYLLABUS.stages?.map((s) => [s.term, s.topics])).toEqual([[1, ['cie-agua']], [1, ['cie-atm']]])
   })
 
-  it('topics are not ordered, atmosphere is pending with a note', () => {
+  it('topics are not ordered, and both are available', () => {
     const [agua, atm] = allTopics(CIENCIAS_SYLLABUS)
     expect(agua.name).toBe('El ciclo del agua')
     expect(atm.name).toBe('Las capas de la atmósfera')
     expect(agua.ordered).toBeUndefined()
     expect(atm.ordered).toBeUndefined()
     expect(agua.status).toBe('disponible')
-    expect(atm.status).toBe('pendiente')
-    expect(atm.pendingNote).toBeTruthy()
+    expect(atm.status).toBe('disponible')
+    expect(atm.pendingNote).toBeUndefined()
+    expect(availableTopics(CIENCIAS_SYLLABUS).map((t) => t.id)).toEqual(['cie-agua', 'cie-atm'])
   })
 
   it('its skills are the 13 science skills, valid and of the science subject', () => {

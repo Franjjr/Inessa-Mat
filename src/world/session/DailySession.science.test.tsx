@@ -53,7 +53,7 @@ describe('DailySession (Ciencias)', () => {
     expect(await screen.findByText('Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!')).toBeInTheDocument()
   })
 
-  it.each(['cie-atm', 'cie-nada'])('the games of the topic %s (pending or unknown) show the empty phase', async (topicId) => {
+  it.each(['cie-nada', 'cie-otro'])('the games of the unknown topic %s show the empty phase', async (topicId) => {
     renderScience({ scienceMode: 'juegos', topicId })
     expect(await screen.findByText('Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!')).toBeInTheDocument()
     expect(updates.calls).toHaveLength(0)

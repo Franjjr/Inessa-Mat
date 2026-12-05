@@ -1,6 +1,6 @@
 /* El dibujo del tema de una pregunta de Ciencias: el ciclo del agua o las capas de la atmósfera. Las vistas no saben cuál
-   es: le pasan el tema y las zonas como texto. AtmosphereArt aún no dibuja nada (Tarea 11): `hasArt` dice si hay dibujo, y
-   las vistas que lo necesitan (sci-label) cambian a una lista de casillas. Al llegar el dibujo, `hasArt('atm')` pasa a true. */
+   es: le pasan el tema y las zonas como texto. `hasArt` dice si el tema tiene dibujo; sin él (un tema nuevo que aún no lo
+   tenga), las vistas que lo necesitan (sci-label) cambian a una lista de casillas. */
 import type { ReactNode } from 'react'
 import { scienceTopic, termLabels } from '@/content'
 import type { ScienceTopic } from '@/types'
@@ -17,7 +17,7 @@ export const zoneLabelsOf = (topic: ScienceTopic): Record<string, string> => {
 }
 
 /** Does the topic have a drawing yet? */
-export const hasArt = (topic: ScienceTopic): boolean => topic === 'agua'
+export const hasArt = (topic: ScienceTopic): boolean => topic === 'agua' || topic === 'atm'
 
 /** The zones of the topic that can hold a label or a gap, in drawing order. */
 export const labelZonesOf = (topic: ScienceTopic): string[] => (topic === 'agua' ? WATER_LABEL_ZONES : ATM_LABEL_ZONES)

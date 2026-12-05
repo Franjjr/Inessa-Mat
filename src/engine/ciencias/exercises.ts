@@ -183,10 +183,10 @@ const gives = (text: string, terms: string[]) => {
 
 export function hintsScience(ex: ScienceExercise): Hint[] {
   const terms = answerTerms(ex)
-  const story = ex.hint && !gives(ex.hint, terms) ? ex.hint : STORY_HINT
+  const story = ex.hint && !gives(ex.hint, terms) ? ex.hint : STORY_HINT[ex.topic]
   // An ordering gives away nothing of the sequence: the bank's hint must not name a card, there is no rhyme and no zone.
   if (ex.kind === 'sci-order') {
-    return [hint(1, ex.hint && !gives(ex.hint, ex.cards) ? ex.hint : STORY_HINT), hint(2, ORDER_HINT[ex.topic]), hint(3, ORDER_LAST_HINT)]
+    return [hint(1, ex.hint && !gives(ex.hint, ex.cards) ? ex.hint : STORY_HINT[ex.topic]), hint(2, ORDER_HINT[ex.topic]), hint(3, ORDER_LAST_HINT)]
   }
   return [
     hint(1, story),

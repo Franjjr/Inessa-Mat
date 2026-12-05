@@ -69,12 +69,74 @@ describe('listas de zonas y exportación', () => {
     expect(WATER_LABEL_ZONES).toEqual(['evaporacion', 'condensacion', 'precipitacion', 'recogida'])
     expect(ATM_LABEL_ZONES).toEqual(['troposfera', 'estratosfera', 'mesosfera', 'termosfera', 'exosfera'])
   })
-  it('AtmosphereArt es un esqueleto que no pinta nada', () => {
-    const { container } = render(<AtmosphereArt title="t" />)
-    expect(container).toBeEmptyDOMElement()
-  })
   it('src/art exporta los dibujos', () => {
     expect(art.WaterCycleArt).toBe(WaterCycleArt)
     expect(art.AtmosphereArt).toBe(AtmosphereArt)
+  })
+})
+
+describe('AtmosphereArt', () => {
+  const zonesOn = (container: HTMLElement) =>
+    [...container.querySelectorAll('g[data-zone]')].filter((g) => g.getAttribute('data-on') === 'true').map((g) => g.getAttribute('data-zone'))
+
+  it('dibuja la Tierra y las cinco capas, todas encendidas por defecto', () => {
+    const { container } = render(<AtmosphereArt title="t" />)
+    expect([...container.querySelectorAll('g[data-zone]')].map((g) => g.getAttribute('data-zone')).sort()).toEqual(['tierra', ...ATM_LABEL_ZONES].sort())
+    expect(zonesOn(container)).toHaveLength(6)
+  })
+
+  it('con show solo enciende las zonas pedidas', () => {
+    const { container } = render(<AtmosphereArt title="t" show={['tierra', 'troposfera']} />)
+    expect(zonesOn(container).sort()).toEqual(['tierra', 'troposfera'])
+  })
+
+  it('las capas van de abajo arriba y ninguna es tan fina que no quepa su nombre', () => {
+    const { container } = render(<AtmosphereArt title="t" />)
+    const bands = ATM_LABEL_ZONES.map((z) => container.querySelector(`g[data-zone="${z}"] [data-band]`)!)
+    const tops = bands.map((b) => Number(b.getAttribute('data-top')))
+    const bottoms = bands.map((b) => Number(b.getAttribute('data-bottom')))
+    for (let k = 1; k < tops.length; k++) expect(bottoms[k], ATM_LABEL_ZONES[k]).toBe(tops[k - 1])
+    // At the centre of the drawing each layer is at least 70 units of 620 tall (non-proportional on purpose).
+    ATM_LABEL_ZONES.forEach((z, k) => expect(bottoms[k] - tops[k], z).toBeGreaterThanOrEqual(70))
+  })
+
+  it('focus marca solo la capa señalada, y su anillo no se atenúa', () => {
+    const { container } = render(<AtmosphereArt title="t" show={['tierra']} focus="mesosfera" />)
+    const f = container.querySelectorAll('g[data-focus="true"]')
+    expect(f.length).toBe(1)
+    expect(f[0].getAttribute('data-zone')).toBe('mesosfera')
+    const ring = container.querySelector('[data-ring="mesosfera"]')!
+    expect(ring).toBeInTheDocument()
+    expect(ring.closest('g[data-on]')).toBeNull()
+  })
+
+  it('labels muestra ese texto con la inicial resaltada (la de la frase de los elefantes), y ninguna otra etiqueta', () => {
+    const { container } = render(<AtmosphereArt title="t" labels={{ estratosfera: 'Estratosfera' }} />)
+    const label = container.querySelector('[data-label-zone="estratosfera"]')!
+    expect(label).toHaveTextContent('Estratosfera')
+    expect(label.querySelector('[data-initial]')).toHaveTextContent(/^E$/)
+    expect(container.querySelectorAll('[data-label-zone]').length).toBe(1)
+  })
+
+  it('slot se renderiza en las 5 capas', () => {
+    const { container } = render(<AtmosphereArt title="t" slot={(z) => <button type="button">hueco {z}</button>} />)
+    expect(container.querySelectorAll('[data-label-zone]').length).toBe(5)
+    for (const z of ATM_LABEL_ZONES) {
+      expect(container.querySelector(`[data-label-zone="${z}"]`)).toContainElement(screen.getByText(`hueco ${z}`))
+    }
+  })
+
+  it('las etiquetas se alternan a izquierda y derecha, para que dos capas vecinas no se pisen', () => {
+    const { container } = render(<AtmosphereArt title="t" slot={() => <span>x</span>} />)
+    const lefts = ATM_LABEL_ZONES.map((z) => parseFloat((container.querySelector(`[data-label-zone="${z}"]`) as HTMLElement).style.left))
+    for (let k = 1; k < lefts.length; k++) expect(Math.abs(lefts[k] - lefts[k - 1]), ATM_LABEL_ZONES[k]).toBeGreaterThanOrEqual(30)
+  })
+
+  it('es una imagen accesible con título y sin nombres incrustados', () => {
+    const { container } = render(<AtmosphereArt title="Las capas de la atmósfera" />)
+    const svg = container.querySelector('svg')!
+    expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
+    expect(screen.getByRole('img', { name: 'Las capas de la atmósfera' })).toBeInTheDocument()
+    expect(svg.querySelectorAll('text').length).toBe(0)
   })
 })

@@ -1,4 +1,5 @@
-/* Ciencias de 3.º, el ciclo del agua de principio a fin con una pantalla táctil: el adulto activa Ciencias en su zona, la niña la
+/* Ciencias de 3.º, el ciclo del agua de principio a fin (y, al final, que la atmósfera está en la estantería y su cuento se
+   abre) con una pantalla táctil: el adulto activa Ciencias en su zona, la niña la
    abre en la casa, ve el cuento entero tocando (con sus dos predicciones), juega los Juegos (al menos dos respuestas, y falla a
    propósito un «poner nombres» y un «ordenar» para ver que sus botones siguen al alcance), sale, recarga y ve sus pasos: el
    cuento hecho, los juegos y «Cuéntalo» abiertos. Corre a 1000 × 490 (una tablet baja) y a 1280 × 800 con una pantalla táctil
@@ -242,6 +243,18 @@ for (const viewport of VIEWPORTS) {
       await expect(step('juegos')).toHaveAttribute('data-state', 'abierto')
       await expect(step('contado')).toHaveAttribute('data-state', 'abierto')
       await expect(step('examen')).toBeDisabled()
+
+      // The atmosphere is on the shelf too, with nothing done, and its story opens with its drawing.
+      await page.goto('/play/ciencias')
+      const atm = page.getByRole('button', { name: /Las capas de la atmósfera/ })
+      await expect(atm).toContainText('0 de 4 pasos')
+      await tapReachable(page, atm, 'tarjeta de la atmósfera')
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-atm$/)
+      await tapReachable(page, step('cuento'), '«Cuento» de la atmósfera')
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-atm\/cuento$/)
+      await expect(page.getByRole('heading', { name: 'El ascensor del cielo' })).toBeVisible()
+      await expect(page.getByRole('img', { name: 'Las capas de la atmósfera' })).toBeVisible()
+      await expect(page.locator('[data-label-zone="troposfera"]')).toContainText('Troposfera')
     })
 
     test('tras fallar al poner nombres y al ordenar, los botones siguen al alcance', async ({ page }) => {

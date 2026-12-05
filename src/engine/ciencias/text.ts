@@ -11,8 +11,11 @@ export function normalizeScienceText(s: string): string {
     .replace(/^(la|el) /, '')
 }
 
-/** Hint of level 1 when the question brings none. */
-export const STORY_HINT = 'Acuérdate del cuento de Gotita.'
+/** Hint of level 1 when the question brings none: the story of each topic. */
+export const STORY_HINT: Record<ScienceTopic, string> = {
+  agua: 'Acuérdate del cuento de Gotita.',
+  atm: 'Acuérdate del cuento del ascensor del cielo.',
+}
 
 /** Hint of level 2: the rhyme of each topic. It names no term, so it never gives an answer away. */
 export const SCIENCE_MNEMONIC: Record<ScienceTopic, string> = {
