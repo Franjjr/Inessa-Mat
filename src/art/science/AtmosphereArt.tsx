@@ -70,7 +70,8 @@ export function AtmosphereArt({ show = 'all', focus = null, labels, slot, title 
   const cloudY = midAt('troposfera', 660)
   const gotita = { x: 820, y: midAt('troposfera', 820) }
   const umbrella = { x: 190, y: midAt('estratosfera', 190) }
-  const plane = { x: 420, y: midAt('estratosfera', 420) }
+  // Near the bottom of its layer: the big planes fly in the low stratosphere, under the ozone.
+  const plane = { x: 420, y: yAt(R.troposfera + 30, 420) }
   const meteor = { x: 800, y: midAt('mesosfera', 800) }
   const aurora = { x: 180, y: midAt('termosfera', 180) }
   const station = { x: 440, y: midAt('termosfera', 440) }
@@ -153,7 +154,7 @@ export function AtmosphereArt({ show = 'all', focus = null, labels, slot, title 
         {zone('estratosfera', (
           <g>
             {/* The ozone layer: a soft stripe across the layer, and its umbrella. */}
-            <path d={`M${arc(R.estratosfera - 18)}`} fill="none" stroke="#e9d5ff" strokeWidth={9} strokeDasharray="22 12" opacity={0.85} />
+            <path d={`M${arc(R.estratosfera - 10)}`} fill="none" stroke="#e9d5ff" strokeWidth={9} strokeDasharray="22 12" opacity={0.85} />
             <g transform={`translate(${umbrella.x} ${umbrella.y + 4})`}>
               <path d="M0,-6 V22 q0,8 -8,8 q-7,0 -7,-7" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />
               <path d="M-38,-6 A38,30 0 0 1 38,-6 Q28,-14 19,-6 Q10,-14 0,-6 Q-10,-14 -19,-6 Q-28,-14 -38,-6 Z" fill="#c084fc" stroke={INK} strokeWidth={3.5} />

@@ -18,6 +18,8 @@ const TERMS: ScienceTerm[] = [
   { id: 'exosfera', name: 'exosfera', zone: 'exosfera', idea: 'La última capa: por ella van muchos satélites, y el aire se acaba poco a poco hasta el espacio.' },
 ]
 const MNEMONIC = 'Tres Elefantes Miran Tus Estrellas'
+/** Words `from`..`to` of the mnemonic («Tres Elefantes Miran»), for the explanations of the order. */
+const phrase = (from: number, to: number) => MNEMONIC.split(' ').slice(from, to).join(' ')
 const LABELS = termLabels({ terms: TERMS })
 const [TRO, EST, MES, TER, EXO] = TERMS.map((t) => t.name)
 const NAMES = [TRO, EST, MES, TER, EXO]
@@ -159,7 +161,7 @@ const ALL = { focus: null }
 const RAIN_HINT = 'Acuérdate del primer piso, donde llovía dentro del ascensor.'
 const UMBRELLA_HINT = 'Acuérdate del piso de la sombrilla gigante y del avión.'
 const COLD_HINT = 'Acuérdate del piso donde hacía un frío que helaba la nariz.'
-const HOT_HINT = 'Acuérdate del cuarto piso, donde a todos les sobraba la bufanda.'
+const HOT_HINT = 'Acuérdate del cuarto piso, donde a {pet} le sobraba la bufanda.'
 const LAST_HINT = 'Acuérdate del quinto botón, el último del ascensor.'
 const PHRASE_HINT = 'Recuerda la frase de los elefantes.'
 const AIR_HINT = 'Piensa en lo que respiramos.'
@@ -212,7 +214,7 @@ const bank: ScienceBank = {
 
   [me.skill]: [
     me.choice('me-1', '¿Cuál es la capa más fría de la atmósfera?', [UPPER[2], UPPER[1], UPPER[3]], 0,
-      'La mesosfera es la capa más fría de todas. Más arriba, en la termosfera, vuelve a hacer muchísimo calor.', { hint: COLD_HINT }),
+      'La mesosfera es la capa más fría de todas. En cambio, más arriba, en la termosfera, hace muchísimo calor.', { hint: COLD_HINT }),
     me.tf('me-2', 'Las estrellas fugaces se queman en la mesosfera.', true,
       'Las estrellas fugaces son piedrecitas del espacio. Al chocar con el aire de la mesosfera, se calientan tanto que se queman.'),
     me.tf('me-3', 'Una estrella fugaz es una estrella de verdad que se cae del cielo.', false,
@@ -269,12 +271,12 @@ const bank: ScienceBank = {
       'La exosfera es la última capa. Cuando se acaba, ya estamos en el espacio.', { hint: 'Acuérdate del último piso, donde todo era negro y con estrellas.' }),
     ex.label('ex-6', ['troposfera', 'exosfera'], [TRO, EXO, TER],
       'Abajo del todo, pegada a la Tierra, la troposfera; arriba del todo, la exosfera, donde el aire se acaba.'),
-    ex.complete('ex-7', 'En la exosfera hay muy poco ___, y se va acabando poco a poco.', 'aire', ['aire', 'agua', 'hielo'],
-      'Cuanto más subimos, más fino es el aire. En la exosfera casi no queda, y se acaba poco a poco.', { hint: AIR_HINT }),
+    ex.complete('ex-7', 'Cuanto más subimos, el aire es más ___, hasta que en la exosfera se acaba poco a poco.', 'fino', ['fino', 'espeso', 'mojado'],
+      'Abajo, junto al suelo, hay mucho aire. Cuanto más subimos, más fino es, y en la exosfera se va acabando poco a poco.', { hint: 'Acuérdate de por qué los aviones van bien cerrados.' }),
     ex.label('ex-8', ['exosfera'], null,
       'La quinta capa, la última, es la exosfera. Después empieza el espacio.', { hint: 'Es la última capa antes del espacio.' }),
     ex.complete('ex-9', 'La capa de la atmósfera por donde van muchos satélites se llama ___.', EXO, null,
-      'Por la exosfera, la última capa, van muchos satélites.', { hint: LAST_HINT }),
+      'Por la exosfera, la última capa, van muchos satélites. La Estación Espacial va más abajo, en la termosfera.', { hint: LAST_HINT }),
     ex.complete('ex-10', 'La palabra «exo» quiere decir ___.', 'fuera', null,
       'Exo quiere decir fuera: después de la exosfera ya estamos fuera de la atmósfera, en el espacio.', { hint: 'Piensa en dónde estamos al pasar la última capa.', alts: ['afuera'] }),
   ],
@@ -283,27 +285,27 @@ const bank: ScienceBank = {
     or.choice('or-1', '¿Cuál es la primera capa, la de abajo del todo?', [UPPER[0], UPPER[1], UPPER[2], UPPER[4]], 0,
       'La primera capa, pegada a la Tierra, es la troposfera. Después vienen la estratosfera, la mesosfera, la termosfera y la exosfera.', { hint: 'Piensa en dónde vivimos tú y yo.' }),
     or.choice('or-2', '¿Qué capa está justo encima de la estratosfera?', [UPPER[2], UPPER[0], UPPER[3]], 0,
-      'Tres Elefantes Miran: troposfera, estratosfera y luego la mesosfera, la capa de en medio.', { hint: PHRASE_HINT }),
+      `${phrase(0, 3)}: troposfera, estratosfera y luego la mesosfera, la capa de en medio.`, { hint: PHRASE_HINT }),
     or.tf('or-3', 'La termosfera está debajo de la mesosfera.', false,
-      'Es al revés: la mesosfera es la tercera capa y la termosfera, la cuarta. Tres Elefantes Miran Tus Estrellas.'),
+      `Es al revés: la mesosfera es la tercera capa y la termosfera, la cuarta. ${MNEMONIC}.`),
     or.match('or-4', ['Primera capa', 'Segunda capa', 'Tercera capa', 'Cuarta capa', 'Quinta capa'], UPPER,
-      'De abajo arriba: Tres Elefantes Miran Tus Estrellas. Troposfera, estratosfera, mesosfera, termosfera y exosfera.'),
+      `De abajo arriba: ${MNEMONIC}. Troposfera, estratosfera, mesosfera, termosfera y exosfera.`),
     or.order('or-5', 'Ordena las capas de la atmósfera, de abajo arriba.', UPPER,
-      'De abajo arriba: troposfera, estratosfera, mesosfera, termosfera y exosfera. Tres Elefantes Miran Tus Estrellas.'),
+      `De abajo arriba: troposfera, estratosfera, mesosfera, termosfera y exosfera. ${MNEMONIC}.`),
     or.order('or-6', 'Ordena los pisos del ascensor del cielo, de abajo arriba.', ['Llueve dentro', 'Una sombrilla gigante', 'Un frío que hiela', 'Calor y luces de colores', 'Ya se ve el espacio'],
       'Piso 1, troposfera: lluvia. Piso 2, estratosfera: la sombrilla de ozono. Piso 3, mesosfera: frío. Piso 4, termosfera: calor y auroras. Piso 5, exosfera: el espacio.'),
     or.label('or-7', ZONES, [...NAMES],
-      'De abajo arriba: troposfera, estratosfera, mesosfera, termosfera y exosfera. Tres Elefantes Miran Tus Estrellas.'),
+      `De abajo arriba: troposfera, estratosfera, mesosfera, termosfera y exosfera. ${MNEMONIC}.`),
     or.complete('or-8', 'De abajo arriba, después de la mesosfera viene la ___.', TER, [TER, EST, EXO],
-      'Tres Elefantes Miran Tus: después de la mesosfera viene la termosfera, la capa caliente.', { hint: PHRASE_HINT }),
+      `${phrase(0, 4)}: después de la mesosfera viene la termosfera, la capa caliente.`, { hint: PHRASE_HINT }),
     or.label('or-9', ZONES, null,
       'Empieza abajo, donde vivimos, y sube: troposfera, estratosfera, mesosfera, termosfera y exosfera.', { hint: PHRASE_HINT }),
     or.label('or-10', ZONES.slice(1, 4), null,
-      'Encima de la troposfera van la estratosfera, la mesosfera y la termosfera. Tres Elefantes Miran Tus.', { hint: PHRASE_HINT }),
+      `Encima de la troposfera van la estratosfera, la mesosfera y la termosfera. ${phrase(0, 4)}.`, { hint: PHRASE_HINT }),
     or.complete('or-11', 'La capa que está justo encima de la troposfera es la ___.', EST, null,
-      'Tres Elefantes: después de la troposfera viene la estratosfera, la de la capa de ozono.', { hint: PHRASE_HINT }),
+      `${phrase(0, 2)}: después de la troposfera viene la estratosfera, la de la capa de ozono.`, { hint: PHRASE_HINT }),
     or.complete('or-12', 'La capa que está justo debajo de la exosfera es la ___.', TER, null,
-      'Tus Estrellas: la cuarta capa es la termosfera, y encima está la exosfera, la última.', { hint: PHRASE_HINT }),
+      `${phrase(3, 5)}: la cuarta capa es la termosfera, y encima está la exosfera, la última.`, { hint: PHRASE_HINT }),
   ],
 
   [id.skill]: [

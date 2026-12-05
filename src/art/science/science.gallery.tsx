@@ -1,4 +1,5 @@
 /* Galería de los dibujos de tema de Ciencias: /dev/gallery?only=src/art/science */
+import { scienceTopic, termLabels } from '@/content/ciencias'
 import type { GalleryEntry } from '@/dev/Gallery'
 import { AtmosphereArt } from './AtmosphereArt'
 import { WaterCycleArt } from './WaterCycleArt'
@@ -7,7 +8,7 @@ import { ATM_LABEL_ZONES, WATER_LABEL_ZONES, type AtmZone, type WaterZone } from
 const NAMES: Record<string, string> = { evaporacion: 'Evaporación', condensacion: 'Condensación', precipitacion: 'Precipitación', recogida: 'Recogida' }
 const TITLE = 'El ciclo del agua'
 const ATM = 'Las capas de la atmósfera'
-const LAYERS: Record<string, string> = { troposfera: 'Troposfera', estratosfera: 'Estratosfera', mesosfera: 'Mesosfera', termosfera: 'Termosfera', exosfera: 'Exosfera' }
+const LAYERS = termLabels(scienceTopic('cie-atm')!)
 const hole = (z: WaterZone | AtmZone) => (
   <span style={{ display: 'inline-block', minWidth: 120, minHeight: 36, border: '3px dashed var(--c-ink)', borderRadius: 12, background: '#fff' }} aria-label={`hueco ${z}`} />
 )

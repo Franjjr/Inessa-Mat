@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { check, createRng, describeError, generate, hintsFor, kindsForSkill, newMastery, statementOf } from '@/engine'
 import { errorGroupOf, errorReport } from '@/engine/report'
+import { scienceTopic } from '@/content/ciencias'
 import { registerScienceBank, scienceBank, type ScienceBank } from '../bank'
 import { buildScience, checkScience, hintsScience, rungFor, SCIENCE_KINDS, statementScience } from '../exercises'
 import { normalizeScienceText } from '../text'
@@ -27,9 +28,11 @@ const BANK: ScienceBank = {
   })),
 }
 
+// The real bank of the atmosphere, put back after each test.
+const ATM_BANK = scienceTopic('cie-atm')!.bank
 // Only the test bank of the water cycle: the real banks (registered when src/content is imported) are left out.
 beforeEach(() => { registerScienceBank('agua', BANK); registerScienceBank('atm', {}) })
-afterEach(() => registerScienceBank('agua', {}))
+afterEach(() => { registerScienceBank('agua', {}); registerScienceBank('atm', ATM_BANK) })
 
 const rng = (seed = 3) => createRng(seed)
 /** The right answer of an exercise as the view would send it. */
