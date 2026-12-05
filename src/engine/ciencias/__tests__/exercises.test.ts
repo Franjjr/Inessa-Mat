@@ -203,6 +203,49 @@ describe('hintsScience', () => {
   })
 })
 
+describe('round 1 fixes', () => {
+  it('an ordering never gives the sequence away in any level', () => {
+    registerScienceBank('agua', { ...BANK, [ORDEN]: [{ ...BANK[ORDEN][0], hint: 'Primero evaporación, luego condensación.' }] })
+    for (const topic of ['agua', 'atm'] as const) {
+      const ex = buildScience('sci-order', ORDEN, rng(), { rung: 1 })
+      if (ex.kind !== 'sci-order') throw new Error('kind')
+      for (const h of hintsScience({ ...ex, topic })) {
+        const text = normalizeScienceText(h.text)
+        for (const card of ex.cards) expect(text).not.toContain(normalizeScienceText(card))
+        expect(h.params).toBeUndefined()
+        for (const word of ['sube', 'enfria', 'cae', 'regresa', 'vuelve']) expect(text).not.toContain(word)
+      }
+    }
+  })
+  it('ignores the punctuation at the ends and keeps the tilde of the ñ', () => {
+    expect(checkScience(buildScience('sci-complete', EVAP, rng(), { rung: 2 }), typed('evaporación.')).correct).toBe(true)
+    expect(checkScience(buildScience('sci-complete', EVAP, rng(), { rung: 2 }), typed('¡Evaporación!')).correct).toBe(true)
+    expect(normalizeScienceText('montaña')).toBe('montaña')
+    expect(normalizeScienceText('montana')).not.toBe(normalizeScienceText('montaña'))
+  })
+  it('knows the terms of every kind of question as confusions', () => {
+    registerScienceBank('agua', {
+      ...BANK,
+      'cie:agua:ideas': [
+        { qid: 'i1', kind: 'sci-order', skill: 'cie:agua:ideas', topic: 'agua', rung: 1, why: 'x', prompt: 'p', cards: ['nube', 'lluvia'], answer: [0, 1] },
+        { qid: 'i2', kind: 'sci-match', skill: 'cie:agua:ideas', topic: 'agua', rung: 1, why: 'x', left: ['a', 'b'], right: ['glaciar', 'rio'], answer: [0, 1] },
+        { qid: 'i3', kind: 'sci-choice', skill: 'cie:agua:ideas', topic: 'agua', rung: 1, why: 'x', question: 'q', options: ['el viento', 'el hielo'], answer: 0 },
+      ],
+    })
+    const ex = buildScience('sci-complete', EVAP, rng(), { rung: 2 })
+    for (const word of ['nube', 'glaciar', 'el hielo']) expect(checkScience(ex, typed(word)).errorType, word).toBe('sci-confusion')
+    expect(checkScience(ex, typed('verdadero')).errorType).toBe('other')
+  })
+  it('never hands over pairs already aligned', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const ex = buildScience('sci-match', COND, rng(seed))
+      if (ex.kind !== 'sci-match') throw new Error('kind')
+      expect(ex.answer).not.toEqual([0, 1, 2])
+      expect(checkScience(ex, right(ex)).correct).toBe(true)
+    }
+  })
+})
+
 describe('statements', () => {
   it('has a statement for every kind', () => {
     for (const skill of [EVAP, COND, ORDEN]) {

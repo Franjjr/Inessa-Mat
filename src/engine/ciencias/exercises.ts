@@ -10,7 +10,7 @@ import { parseSkill } from '../skills'
 import { shuffle, pick } from '../rng'
 import { compareEnglish } from '../ingles/text'
 import { scienceBank, type ScienceQuestion } from './bank'
-import { DRAWING_HINT, normalizeScienceText, SCIENCE_MNEMONIC, STORY_HINT, ZONE_HINT } from './text'
+import { DRAWING_HINT, normalizeScienceText, ORDER_HINT, ORDER_LAST_HINT, SCIENCE_MNEMONIC, STORY_HINT, ZONE_HINT } from './text'
 
 export const SCIENCE_KINDS: ExerciseKind[] = ['sci-label', 'sci-order', 'sci-match', 'sci-choice', 'sci-complete']
 
@@ -58,7 +58,7 @@ export function buildScience(kind: ExerciseKind | null, skill: SkillKey, rng: Rn
       return { ...base, cards, answer: base.answer.map((c) => from.indexOf(c)) }
     }
     case 'sci-match': {
-      const { items: right, from } = shuffled(rng, base.right)
+      const { items: right, from } = shuffled(rng, base.right, (order) => order.length > 1 && base.answer.every((r, i) => order[i] === r))
       return { ...base, right, answer: base.answer.map((r) => from.indexOf(r)) }
     }
     case 'sci-choice': {
@@ -80,6 +80,9 @@ function termsOf(topic: ScienceTopic): Set<string> {
     for (const q of questions) {
       if (q.kind === 'sci-label') [...q.answer, ...(q.bank ?? [])].forEach((t) => terms.add(normalizeScienceText(t)))
       else if (q.kind === 'sci-complete') [q.answer, ...q.alts, ...(q.options ?? [])].forEach((t) => terms.add(normalizeScienceText(t)))
+      else if (q.kind === 'sci-order') q.cards.forEach((t) => terms.add(normalizeScienceText(t)))
+      else if (q.kind === 'sci-match') q.right.forEach((t) => terms.add(normalizeScienceText(t)))
+      else if (q.kind === 'sci-choice' && q.options.join() !== TRUE_FALSE.join()) q.options.forEach((t) => terms.add(normalizeScienceText(t)))
     }
   }
   return terms
@@ -181,6 +184,10 @@ const gives = (text: string, terms: string[]) => {
 export function hintsScience(ex: ScienceExercise): Hint[] {
   const terms = answerTerms(ex)
   const story = ex.hint && !gives(ex.hint, terms) ? ex.hint : STORY_HINT
+  // An ordering gives away nothing of the sequence: the bank's hint must not name a card, there is no rhyme and no zone.
+  if (ex.kind === 'sci-order') {
+    return [hint(1, ex.hint && !gives(ex.hint, ex.cards) ? ex.hint : STORY_HINT), hint(2, ORDER_HINT[ex.topic]), hint(3, ORDER_LAST_HINT)]
+  }
   return [
     hint(1, story),
     hint(2, SCIENCE_MNEMONIC[ex.topic]),

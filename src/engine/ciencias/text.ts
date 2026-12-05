@@ -4,8 +4,10 @@ import type { ScienceTopic } from '@/types'
 /** Lower case, without accents, without spaces at the ends (nor doubled) and without a leading article «la»/«el». */
 export function normalizeScienceText(s: string): string {
   return s
-    .normalize('NFD').replace(/\p{M}/gu, '')
-    .toLowerCase().trim().replace(/\s+/g, ' ')
+    // Accents go, but the tilde of the ñ stays («montana» is not «montaña»).
+    .normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]|(?<![nN])\u0303/gu, '').normalize('NFC')
+    .replace(/^[\s.,;:!?¡¿]+|[\s.,;:!?¡¿]+$/g, '')
+    .toLowerCase().replace(/\s+/g, ' ')
     .replace(/^(la|el) /, '')
 }
 
@@ -17,6 +19,14 @@ export const SCIENCE_MNEMONIC: Record<ScienceTopic, string> = {
   agua: 'Gotita sube con el Sol, se enfría arriba, vuelve a caer y siempre regresa a empezar.',
   atm: 'Cuenta las capas desde el suelo donde vivimos, hacia arriba, hasta llegar al espacio.',
 }
+
+/** Hint of level 2 of an ordering: it helps without putting any step in place (the rhyme of the topic would tell the order). */
+export const ORDER_HINT: Record<ScienceTopic, string> = {
+  agua: 'Piensa: ¿qué tiene que pasar primero para que haya nubes?',
+  atm: 'Empieza por la capa donde vives tú.',
+}
+/** Hint of level 3 of an ordering: no zone is pointed at, because the first one would be the first step. */
+export const ORDER_LAST_HINT = 'Pon primero la tarjeta de la que estés más segura y ve colocando las demás a su alrededor.'
 
 /** Hint of level 3 when the question points at a zone of the drawing, and when it does not. */
 export const ZONE_HINT = 'Mira la zona que brilla en el dibujo.'
