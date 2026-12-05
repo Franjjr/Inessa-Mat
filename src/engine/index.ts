@@ -88,7 +88,8 @@ export type { EnglishPlacementBlockId, EnglishPlacementItem } from './ingles/pla
 export { numberToEnglish, operationToEnglish } from './ingles/numbers'
 export { ENGLISH_THEMES } from './ingles/words'
 export { THEME_NAME } from './ingles/exercises'
-export { GRAMMAR_SKILLS, LENGUA_SKILLS } from './skills'
+export { GRAMMAR_SKILLS, LENGUA_SKILLS, SCIENCE_SKILLS, scienceSkill } from './skills'
+export type { ScienceTopic } from './skills'
 /** Subtraction methods: the registry (labels, per operation) and the written steps each method expects. */
 export {
   DEFAULT_METHOD, DIV_METHODS, isDivMethod, isSubMethod, isTableMethod, methodFor, methodLabel, methodsOf, METHODS, normaliseDivMethod,

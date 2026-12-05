@@ -60,6 +60,7 @@
    eng:voc:<tema>           inglés (3.º): the words of one theme (src/engine/ingles/words.ts), e.g. eng:voc:animales
    eng:frase:<id>[:<nivel>] inglés (3.º): a phrase topic, e.g. eng:frase:i-like, eng:frase:where-is:in
    eng:num:0-20|decenas|21-100 | eng:num:ops:plus|minus|times   numbers and operations in English (3.º)
+   cie:agua:<idea> | cie:atm:<idea>   ciencias: the water cycle and the layers of the atmosphere (src/engine/ciencias/skills.ts)
 */
 import type {
   BarOp, DecimalMode, DecimalPlaces, DivisionExercise, ExerciseKind, MeasureDimension, MeasureMode, MentalFamily, MoneyMode, PlaceMode,
@@ -113,6 +114,9 @@ export type LenguaArea = 'gram' | 'orto' | 'voc' | 'lect' | 'lit' | 'escr'
 /** The areas of English: words (voc), phrases (frase) and numbers (num) (`eng:<area>:<item>[:<level>]`). */
 export type EnglishArea = 'voc' | 'frase' | 'num'
 
+/** The topics of Ciencias: the water cycle (agua) and the layers of the atmosphere (atm) (`cie:<tema>:<idea>`). */
+export type ScienceTopic = 'agua' | 'atm'
+
 export type ParsedSkill =
   | { type: 'mul'; a: number; b: number }
   | { type: 'div'; p: number; d: number; q: number }
@@ -159,6 +163,7 @@ export type ParsedSkill =
   | { type: 'position'; variant: 'relative' | 'next' | 'route' }
   | { type: 'lengua'; area: LenguaArea; item: string; level?: string }
   | { type: 'ingles'; area: EnglishArea; item: string; level?: string }
+  | { type: 'ciencias'; topic: ScienceTopic; idea: string }
 
 // ---------------------------------------------------------------- builders
 
@@ -285,6 +290,11 @@ export function englishSkill(area: EnglishArea, item: string, level?: string): S
   return `eng:${area}:${item}${level ? `:${level}` : ''}`
 }
 
+/** A Ciencias skill key: `cie:<tema>:<idea>`. */
+export function scienceSkill(topic: ScienceTopic, idea: string): SkillKey {
+  return `cie:${topic}:${idea}`
+}
+
 // ---------------------------------------------------------------- parser
 
 const MAX_CARRIES: Record<2 | 3 | 4, number> = { 2: 2, 3: 3, 4: 4 }
@@ -397,6 +407,7 @@ export function parseSkill(key: SkillKey): ParsedSkill | null {
   if ((m = key.match(/^eng:(voc|frase|num):([a-z0-9][a-z0-9-]*)(?::([a-z0-9][a-z0-9-]*))?$/))) {
     return { type: 'ingles', area: m[1] as EnglishArea, item: m[2], ...(m[3] ? { level: m[3] } : {}) }
   }
+  if ((m = key.match(/^cie:(agua|atm):([a-z][a-z0-9-]*)$/))) return { type: 'ciencias', topic: m[1] as ScienceTopic, idea: m[2] }
   return null
 }
 
@@ -534,6 +545,7 @@ export function kindsForSkill(key: SkillKey): ExerciseKind[] {
     case 'equation': return ['equation']
     case 'lengua': return lenguaKinds(p)
     case 'ingles': return englishKinds(p)
+    case 'ciencias': return [] // the exercises of Ciencias arrive with the science kinds (Task 4)
   }
   /* c8 ignore next */
   return []
@@ -618,6 +630,12 @@ export const ENGLISH_SKILLS: SkillKey[] = [
   'eng:frase:im-wearing', 'eng:frase:classroom', 'eng:frase:where-is:in', 'eng:frase:where-is:on', 'eng:frase:where-is:under',
   'eng:frase:ive-got', 'eng:frase:weather', 'eng:frase:what-day',
   'eng:num:0-20', 'eng:num:decenas', 'eng:num:21-100', 'eng:num:ops:plus', 'eng:num:ops:minus', 'eng:num:ops:times',
+]
+
+/** Every skill of Ciencias, in the order of the temario: the water cycle first, then the layers of the atmosphere. */
+export const SCIENCE_SKILLS: SkillKey[] = [
+  ...['orden', 'evaporacion', 'condensacion', 'precipitacion', 'recogida', 'ideas'].map((i) => scienceSkill('agua', i)),
+  ...['orden', 'troposfera', 'estratosfera', 'mesosfera', 'termosfera', 'exosfera', 'ideas'].map((i) => scienceSkill('atm', i)),
 ]
 
 /** The grammar skills (lng:gram:…) of the grammar kinds, the first kind of each being its default. */

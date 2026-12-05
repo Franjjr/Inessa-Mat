@@ -1,5 +1,6 @@
 /* Spanish descriptions for adult dashboards (families and teachers). */
 import type { ErrorType, MeasureDimension, MeasureMode, MoneyMode, SkillKey } from '@/types'
+import { SCIENCE_SKILL_TEXT } from './ciencias/skills'
 import { GEO_OPS, parseSkill, type EnglishArea, type LenguaArea } from './skills'
 import { DIMENSION_NAME } from './measure'
 
@@ -140,6 +141,7 @@ export const LENGUA_SKILL_TEXT: Record<string, string> = {
  */
 export function describeSkillShort(skill: SkillKey): string {
   const text = describeSkill(skill)
+  if (skill.startsWith('cie:') && SCIENCE_SKILL_TEXT[skill]) return SCIENCE_SKILL_TEXT[skill].short
   return /^(lng|eng):/.test(skill) ? text.replace(/\s*\([^)]*\)$/, '') : text
 }
 
@@ -200,6 +202,7 @@ export function describeSkill(skill: SkillKey): string {
     case 'pattern': return PATTERN_TEXT[p.variant]
     case 'position': return POSITION_TEXT[p.variant]
     case 'lengua': return LENGUA_SKILL_TEXT[skill] ?? `Lengua, ${LENGUA_AREA_TEXT[p.area]}: ${p.item}${p.level ? ` (${p.level})` : ''}`
+    case 'ciencias': return SCIENCE_SKILL_TEXT[skill]?.long ?? `Ciencias, ${p.topic === 'agua' ? 'el ciclo del agua' : 'las capas de la atmósfera'}: ${p.idea}`
     case 'ingles': return ENGLISH_SKILL_TEXT[skill] ?? `Inglés, ${ENGLISH_AREA_TEXT[p.area]}: ${p.item}${p.level ? ` (${p.level})` : ''}`
   }
 }
