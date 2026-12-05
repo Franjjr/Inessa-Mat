@@ -1,8 +1,9 @@
 /* Ciencias de 3.º, el ciclo del agua de principio a fin con una pantalla táctil: el adulto activa Ciencias en su zona, la niña la
    abre en la casa, ve el cuento entero tocando (con sus dos predicciones), juega los Juegos (al menos dos respuestas, y falla a
    propósito un «poner nombres» y un «ordenar» para ver que sus botones siguen al alcance), sale, recarga y ve sus pasos: el
-   cuento hecho, los juegos y «Cuéntalo» abiertos. Corre a 1000 × 490 (una tablet baja) y a 1280 × 800, siempre con toque
-   (puntero «coarse» emulado) y con cada botón comprobado con tapReachable, no con page.click. El audio no suena: la voz está
+   cuento hecho, los juegos y «Cuéntalo» abiertos. Corre a 1000 × 490 (una tablet baja) y a 1280 × 800 con una pantalla táctil
+   (puntero «coarse» emulado): los botones de la niña se pulsan tras comprobar con tapReachable que se alcanzan, no con page.click.
+   Lo que no es de la niña (la zona del adulto, el área del cuento, que ocupa toda la pantalla) usa clics normales. El audio no suena: la voz está
    apagada y nunca se pulsa «Escuchar». */
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { devFlag, devSettings, seedDemo, settle } from './helpers'
@@ -13,7 +14,7 @@ const VIEWPORTS = [{ width: 1000, height: 490 }, { width: 1280, height: 800 }]
 /** Like tapReachable (a tap after checking the control can be reached, never a Playwright scroll), and also when the control is
     above the window: the child brings it back with the scroll assistant's «Subir» (the drawing of a naming question scrolls up
     out of sight while she types under it). */
-async function tapReachable(page: Page, loc: Locator, label: string): Promise<void> {
+async function tapReachable(page: Page, loc: Locator, label: string, opts: { click?: boolean } = {}): Promise<void> {
   await loc.waitFor({ state: 'attached', timeout: 15_000 })
   await settleRect(loc)
   // A new question keeps the old scroll for a moment and the assistant shows «Subir» at its next check (twice a second).
@@ -28,7 +29,7 @@ async function tapReachable(page: Page, loc: Locator, label: string): Promise<vo
     const info = await page.evaluate(() => `scrollY=${Math.round(window.scrollY)} scrollHeight=${document.documentElement.scrollHeight} inner=${window.innerHeight} subir=${!!document.querySelector('[aria-label="Subir"]')} bajar=${!!document.querySelector('[aria-label="Ver lo de abajo"]')}`)
     console.log(`[ciencias.spec] ${label} no está en la ventana: ${info}`)
   }
-  await tapReachableDown(page, loc, label)
+  await tapReachableDown(page, loc, label, opts)
 }
 
 /** Emulates a coarse pointer (a touch screen, no hover) through CDP, as on a tablet. */
@@ -74,7 +75,7 @@ async function playStory(page: Page, endsAt: RegExp): Promise<number> {
       continue
     }
     const stage = page.getByRole('button', { name: 'Seguir la historia' })
-    if (await stage.isVisible().catch(() => false)) await stage.click({ position: { x: 20, y: 20 } }).catch(() => undefined)
+    if (await stage.isVisible().catch(() => false)) await stage.click({ position: { x: 20, y: 20 } })
     await settle(page, 150)
   }
   await expect(page).toHaveURL(endsAt)
@@ -194,7 +195,6 @@ for (const viewport of VIEWPORTS) {
       await expect(today).toContainText('El cuento')
       await expect(page.getByRole('button', { name: 'Mis temas' })).toBeVisible()
       await expect(page.getByRole('button', { name: /^Repasar/ })).toHaveCount(0)
-      await page.screenshot({ path: `/private/tmp/claude-501/s/712028684151/scratchpad/t10-casa-${viewport.width}.png` })
       await tapReachable(page, today, '«Hoy» de Ciencias')
       await expect(page).toHaveURL(/\/play\/ciencias\/cie-agua\/cuento$/)
 
@@ -208,7 +208,15 @@ for (const viewport of VIEWPORTS) {
       await expect(step('contado')).toHaveAttribute('data-state', 'abierto')
       await expect(step('examen')).toBeDisabled()
       await expect(step('examen')).toContainText('Primero, los juegos')
-      await page.screenshot({ path: `/private/tmp/claude-501/s/712028684151/scratchpad/t10-tema-${viewport.width}.png` })
+
+      // «Cuéntalo»: the silent drawing and the big button can be reached; leaving without telling it marks nothing.
+      await tapReachable(page, step('contado'), '«Cuéntalo»')
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-agua\/cuentalo$/)
+      await expect(page.getByText(/^Cuéntale a Luna el viaje de Gotita/)).toBeVisible()
+      await tapReachable(page, page.getByRole('button', { name: 'Ya se lo he contado' }), '«Ya se lo he contado»', { click: false })
+      await tapReachable(page, page.getByRole('button', { name: /Salir/ }), '«Salir» de Cuéntalo')
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-agua$/)
+      await expect(step('contado')).toHaveAttribute('data-state', 'abierto')
 
       // The games: two answers, then out before the end (so «Juegos» stays open).
       await tapReachable(page, step('juegos'), '«Juegos»')
@@ -229,7 +237,6 @@ for (const viewport of VIEWPORTS) {
       await tapReachable(page, page.getByRole('button', { name: 'Mis temas' }), '«Mis temas»')
       await expect(page).toHaveURL(/\/play\/ciencias$/)
       await expect(page.getByRole('button', { name: /El ciclo del agua/ })).toContainText('1 de 4 pasos')
-      await page.screenshot({ path: `/private/tmp/claude-501/s/712028684151/scratchpad/t10-estanteria-${viewport.width}.png` })
       await tapReachable(page, page.getByRole('button', { name: /El ciclo del agua/ }), 'tarjeta del tema')
       await expect(step('cuento')).toHaveAttribute('data-state', 'hecho')
       await expect(step('juegos')).toHaveAttribute('data-state', 'abierto')

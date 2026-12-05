@@ -1,9 +1,11 @@
 /* Lo que comparten las pantallas de Ciencias de la niña: guardar un paso hecho y el aviso cuando el tema no está listo. */
-import { updateProgress } from '@/data'
-import { BackButton, Button, Screen, toast } from '@/ui'
+import type { ReactNode } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
+import { updateProgress, useActiveChild, useProgress } from '@/data'
+import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
 import type { ScienceTopic } from '@/types'
 import s from '../session/session.module.css'
-import { stepFlag, type ScienceStep } from './logic'
+import { scienceShelf, stepFlag, stepsState, type ScienceStep } from './logic'
 
 /** Marks a step of a topic as done. Returns false (and says so, kindly) when it could not be saved. */
 export async function markStep(childId: string, topic: ScienceTopic, step: ScienceStep): Promise<boolean> {
@@ -35,4 +37,17 @@ export function ScienceNotReady({ onBack }: { onBack: () => void }) {
       </div>
     </Screen>
   )
+}
+
+/** Guard of the routes of a step: the topic must be available, and the step not closed. Otherwise the child goes back to the
+    topic (a closed step) or to the shelf (an unknown or pending topic). */
+export function ScienceStepGuard({ step, children }: { step: ScienceStep; children: ReactNode }) {
+  const { topicId = '' } = useParams()
+  const { child, loading } = useActiveChild()
+  const progress = useProgress(child?.id)
+  const entry = scienceShelf().find((t) => t.id === topicId)
+  if (!entry) return <Navigate to="/play/ciencias" replace />
+  if (loading || !progress) return <Spinner />
+  if (stepsState(progress, entry.topic)[step] === 'cerrado') return <Navigate to={`/play/ciencias/${topicId}`} replace />
+  return <>{children}</>
 }

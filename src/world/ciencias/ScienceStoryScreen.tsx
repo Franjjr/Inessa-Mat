@@ -23,5 +23,5 @@ export default function ScienceStoryScreen() {
     await markStep(child.id, def.topic, 'cuento')
     back()
   }
-  return <StoryPlayer story={def.story} onDone={() => void done()} onExit={back} />
+  return <StoryPlayer story={def.story} onDone={() => void done()} onSkip={back} onExit={back} />
 }

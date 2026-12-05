@@ -1,6 +1,6 @@
 /* Ciencias en la casa de la niña (puro): los cuatro pasos de cada tema, cuáles están hechos, abiertos o cerrados y cuál
    toca ahora. Las banderas llevan el tema corto (`cie:agua:cuento`); las rutas, el id del temario (`cie-agua`). */
-import { availableTopics, CIENCIAS_SYLLABUS, teachingOrder } from '@/content/syllabus'
+import { availableTopics, CIENCIAS_SYLLABUS } from '@/content/syllabus'
 import { scienceDueSkills, scienceTopicOf } from '@/engine'
 import { scienceTopic } from '@/content/ciencias'
 import type { MasteryMap, ProgressState, ScienceTopic } from '@/types'
@@ -52,10 +52,8 @@ const STEP_TITLE: Record<ScienceStep, string> = {
 /** What «Hoy» opens in Ciencias: the first open step not done of the first topic with something left; with everything done,
     the review when something is due, otherwise the shelf. */
 export function nextScienceStep(progress: ProgressState, mastery: MasteryMap, now: Date): { to: string; title: string } {
-  for (const t of teachingOrder(CIENCIAS_SYLLABUS)) {
-    const topic = scienceTopicOf(t.id)
-    if (!topic || t.status !== 'disponible' || !scienceTopic(t.id)) continue
-    const state = stepsState(progress, topic)
+  for (const t of scienceShelf()) {
+    const state = stepsState(progress, t.topic)
     const step = SCIENCE_STEPS.find((s) => state[s] === 'abierto')
     if (step) return { to: stepRoute(t.id, step), title: `${STEP_TITLE[step]}: ${t.name}` }
   }

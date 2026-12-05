@@ -31,7 +31,7 @@ export default function ScienceExplainScreen() {
       await markStep(child.id, def.topic, 'contado')
       back()
     }
-    return <StoryPlayer story={def.explain} onDone={() => void done()} onExit={back} />
+    return <StoryPlayer story={def.explain} onDone={() => void done()} onSkip={back} onExit={back} />
   }
 
   const ask = def.retell ?? `Cuéntale a {pet} «${def.title}» con tus palabras.`

@@ -34,7 +34,7 @@ const SESSION_TEXT: Partial<Record<SubjectId, string>> = {
   math: 'Calentamiento, lo nuevo, mezcla y un problema.',
   language: 'Lectura, ortografía y palabras.',
   english: 'Palabras, frases y números, y un juego al final.',
-  science: 'Un cuento, juegos, contarlo y un examen de prueba.',
+  science: 'Cuentos, juegos y exámenes de prueba de Ciencias.',
 }
 
 const SYNC_LABEL: Record<SyncStatus['state'], string> = {

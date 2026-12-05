@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Spinner } from '@/ui'
 import { useActiveChild, useAuthExtras } from '@/data'
 import EntryScreen from './EntryScreen'
+import { ScienceStepGuard } from '@/world/ciencias/shared'
 
 // world-core
 const ChildPickerScreen = lazy(() => import('@/world/picker/ChildPickerScreen'))
@@ -95,11 +96,11 @@ export function AppRoutes() {
         <Route path="/play/ingles" element={<RequireChild><DailySessionScreen subject="english" /></RequireChild>} />
         <Route path="/play/ciencias" element={<RequireChild><ScienceShelfScreen /></RequireChild>} />
         <Route path="/play/ciencias/:topicId" element={<RequireChild><ScienceTopicScreen /></RequireChild>} />
-        <Route path="/play/ciencias/:topicId/cuento" element={<RequireChild><ScienceStoryScreen /></RequireChild>} />
-        <Route path="/play/ciencias/:topicId/cuentalo" element={<RequireChild><ScienceExplainScreen /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/cuento" element={<RequireChild><ScienceStepGuard step="cuento"><ScienceStoryScreen /></ScienceStepGuard></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/cuentalo" element={<RequireChild><ScienceStepGuard step="contado"><ScienceExplainScreen /></ScienceStepGuard></RequireChild>} />
         <Route path="/play/ciencias/repaso" element={<RequireChild><DailySessionScreen subject="science" scienceMode="repaso" /></RequireChild>} />
-        <Route path="/play/ciencias/:topicId/examen" element={<RequireChild><ScienceExamScreen /></RequireChild>} />
-        <Route path="/play/ciencias/:topicId/juegos" element={<RequireChild><DailySessionScreen subject="science" scienceMode="juegos" /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/examen" element={<RequireChild><ScienceStepGuard step="examen"><ScienceExamScreen /></ScienceStepGuard></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/juegos" element={<RequireChild><ScienceStepGuard step="juegos"><DailySessionScreen subject="science" scienceMode="juegos" /></ScienceStepGuard></RequireChild>} />
         <Route path="/play/prueba-ingles" element={<RequireChild><PlacementScreen subject="english" /></RequireChild>} />
         <Route path="/play/clase/:topicId" element={<RequireChild><ClassLessonScreen /></RequireChild>} />
         <Route path="/play/album" element={<RequireChild><AlbumScreen /></RequireChild>} />

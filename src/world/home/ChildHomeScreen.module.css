@@ -304,6 +304,8 @@
   .english .nextTitle, .science .nextTitle { font-size: clamp(24px, 3vw, 30px); }
   .english .nextText, .science .nextText { font-size: var(--fs-sm); line-height: 1.25; }
   .english .tile, .science .tile { min-height: 72px; padding: var(--sp-2) var(--sp-3); }
+  /* Ciencias: the right column starts at the top (not centred on the taller stage), so its tiles end inside the window. */
+  .science .main { align-items: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
