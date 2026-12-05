@@ -1,0 +1,49 @@
+/* Vistas de Ciencias. Mismo marco que Inglés y Lengua: todo lo que se toca mide al menos 56 px y nada ensancha un móvil de 390 px. */
+.view { display: flex; flex-direction: column; gap: var(--sp-4); width: 100%; min-width: 0; align-items: stretch; }
+.prompt { margin: 0; text-align: center; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700; color: var(--c-ink); line-height: 1.25; overflow-wrap: anywhere; }
+
+/* El dibujo: centrado, con el ancho que quepa (el tope lo pone la vista). */
+.art { width: 100%; align-self: center; min-width: 0; }
+
+.why { margin: 0; padding: var(--sp-3) var(--sp-4); text-align: center; font-size: var(--fs-md, 1.1rem); font-weight: 600; color: var(--c-ink); background: var(--c-warn-soft); border-radius: var(--r-lg, 16px); overflow-wrap: anywhere; }
+
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.option { min-height: 64px; min-width: 120px; padding: var(--sp-2) var(--sp-5); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; color: var(--c-ink); background: var(--c-surface); border: var(--sticker-border, 3px solid var(--c-line)); border-radius: var(--r-lg, 16px); box-shadow: var(--sticker-shadow, var(--shadow-1)); cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
+.optionOn { background: var(--c-magic-soft); }
+
+/* Huecos de poner nombre: dentro de la etiqueta del dibujo o en una lista. */
+.hole { min-width: 84px; min-height: 44px; padding: 2px 6px; font-family: var(--font-display); font-size: clamp(0.68rem, 2.8cqi, 0.95rem); font-weight: 700; line-height: 1.15; color: var(--c-ink); background: #fff; border: 3px dashed var(--c-ink); border-radius: 12px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.holeFilled { border-style: solid; background: var(--c-magic-soft); }
+.holeActive { outline: 4px solid var(--c-primary); outline-offset: 2px; }
+.holeList { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.holeRow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.holeRow .hole { flex: 1 1 55%; min-height: 56px; font-size: var(--fs-lg); }
+.holeHint { flex: 1 1 40%; font-family: var(--font-display); font-weight: 700; color: var(--c-ink-soft); }
+
+.typedFrame { min-width: 0; padding-inline: 8px; }
+.typed { width: 100%; min-width: 0; }
+
+/* Completar: la frase con su hueco. */
+.sentence { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700; color: var(--c-ink); min-width: 0; }
+.gap { min-width: 96px; min-height: 48px; padding: var(--sp-1) var(--sp-3); text-align: center; color: var(--c-ink-soft); border-bottom: 4px dashed var(--c-line); }
+.gapFilled { color: var(--c-ink); border-bottom-style: solid; }
+
+/* Ordenar: tarjetas con su número. */
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.card { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; min-width: 150px; padding: var(--sp-2) var(--sp-4); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; color: var(--c-ink); text-align: left; background: var(--c-surface); border: var(--sticker-border, 3px solid var(--c-line)); border-radius: var(--r-lg, 16px); box-shadow: var(--sticker-shadow, var(--shadow-1)); cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
+.cardOn { background: var(--c-magic-soft); outline: 4px solid var(--c-primary); outline-offset: -4px; }
+.badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-size: var(--fs-md, 1.1rem); font-weight: 800; color: var(--c-ink); background: var(--c-gold-soft, #fde68a); border: 3px solid var(--c-ink); border-radius: 50%; }
+.badgeEmpty { background: transparent; border-style: dashed; border-color: var(--c-line); }
+
+/* Unir: dos columnas; cada pareja lleva su color y su número. */
+.matchGrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; min-width: 0; }
+.matchCol { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.matchItem { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 56px; padding: var(--sp-2) var(--sp-3); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; color: var(--c-ink); background: var(--c-surface); border: var(--sticker-border, 3px solid var(--c-line)); border-radius: var(--r-lg, 16px); cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
+.pair0 { background: #fde68a; }
+.pair1 { background: #bfdbfe; }
+.pair2 { background: #bbf7d0; }
+.pair3 { background: #fbcfe8; }
+.pair4 { background: #ddd6fe; }
+.pair5 { background: #fed7aa; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

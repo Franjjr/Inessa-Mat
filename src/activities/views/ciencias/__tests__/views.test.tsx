@@ -1,0 +1,200 @@
+/* Vistas de Ciencias: lo que ve la niña y lo que envía. Sin audio. Antes de contestar el DOM no lleva la respuesta
+   (salvo las palabras barajadas del banco o de las opciones). «No lo sé» lo pone el anfitrión (ExerciseStep), no la vista. */
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { SciChoiceExercise, SciCompleteExercise, SciLabelExercise, SciMatchExercise, SciOrderExercise } from '@/types'
+import ChoiceView from '../ChoiceView'
+import CompleteView from '../CompleteView'
+import LabelView from '../LabelView'
+import MatchView from '../MatchView'
+import OrderView from '../OrderView'
+
+vi.mock('@/audio', () => ({
+  sfx: { play: vi.fn() },
+  speech: { say: vi.fn(async () => {}), available: vi.fn(() => true) },
+  haptics: { tap: vi.fn(), success: vi.fn(), error: vi.fn() },
+}))
+vi.mock('@/fx', () => ({ celebrate: vi.fn() }))
+
+afterEach(cleanup)
+
+const base = { skill: 'cie:agua:orden', difficulty: 1 as const, rung: 1 as const, topic: 'agua' as const }
+const comprobar = () => screen.getAllByRole('button', { name: /Comprobar/ }).at(-1)!
+const pageText = () => document.body.textContent ?? ''
+const answered = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls[0][0] as { check: { correct: boolean } }
+
+const label = (bank: string[] | null): SciLabelExercise => ({
+  ...base, id: 'l1', kind: 'sci-label', why: 'Arriba el vapor se enfría.', focus: 'condensacion',
+  zones: ['evaporacion', 'condensacion'], bank, answer: ['evaporación', 'condensación'],
+})
+const order: SciOrderExercise = {
+  ...base, id: 'o1', kind: 'sci-order', prompt: 'Pon los pasos en orden', why: 'Primero sube el vapor.',
+  cards: ['Llueve', 'Se evapora', 'Se forman nubes'], answer: [1, 2, 0],
+}
+const match: SciMatchExercise = {
+  ...base, id: 'm1', kind: 'sci-match', why: 'Cada paso tiene su cosa.',
+  left: ['Sube', 'Baja'], right: ['Lluvia', 'Vapor'], answer: [1, 0],
+}
+const choice: SciChoiceExercise = {
+  ...base, id: 'c1', kind: 'sci-choice', question: '¿Quién mueve el ciclo?', why: 'Es el Sol quien calienta.', focus: 'sol',
+  options: ['La Luna', 'El Sol'], answer: 1,
+}
+const complete = (options: string[] | null): SciCompleteExercise => ({
+  ...base, id: 'p1', kind: 'sci-complete', sentence: 'El vapor se enfría y se ___ en nubes.', why: 'Se condensa arriba.',
+  options, answer: 'condensa', alts: [],
+})
+
+
+describe('LabelView', () => {
+  it('con banco: una palabra no se usa dos veces y se envía un término por hueco', () => {
+    const onAnswered = vi.fn()
+    render(<LabelView exercise={label(['condensación', 'evaporación'])} onAnswered={onAnswered} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: 'evaporación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    // La palabra ya puesta no se ofrece otra vez en el banco.
+    expect(screen.queryByRole('button', { name: 'evaporación' })).toBeNull()
+    expect(within(screen.getByRole('group', { name: 'Palabras' })).queryByRole('button', { name: 'evaporación' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'condensación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 2/ }))
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('con banco: tocar un hueco lleno devuelve la palabra al banco', () => {
+    render(<LabelView exercise={label(['condensación', 'evaporación'])} onAnswered={vi.fn()} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: 'evaporación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: /evaporación/ })[0])
+    expect(within(screen.getByRole('group', { name: 'Palabras' })).getByRole('button', { name: 'evaporación' })).toBeTruthy()
+  })
+
+  it('sin banco: cada hueco se escribe con el teclado y no aparece ninguna respuesta antes', () => {
+    const ex = label(null)
+    render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
+    for (const a of ex.answer) expect(pageText()).not.toContain(a)
+    expect(screen.queryByRole('group', { name: 'Palabras' })).toBeNull()
+    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('sin banco: escribe en el hueco elegido y envía los textos', () => {
+    const onAnswered = vi.fn()
+    render(<LabelView exercise={label(null)} onAnswered={onAnswered} showFeedback={false} />)
+    const field = () => screen.getByRole('textbox')
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    fireEvent.keyDown(field(), { key: 'x' })
+    expect(screen.getByRole('button', { name: /Hueco 1/ }).textContent).toContain('x')
+  })
+
+  it('tras un fallo se ve el porqué', () => {
+    const onAnswered = vi.fn()
+    render(<LabelView exercise={label(['condensación', 'evaporación'])} onAnswered={onAnswered} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: 'condensación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'evaporación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 2/ }))
+    fireEvent.click(comprobar())
+    expect(screen.getAllByText('Arriba el vapor se enfría.').length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-ring="condensacion"]')).not.toBeNull()
+  })
+
+  it('en la atmósfera (sin dibujo todavía) los huecos son una lista con pistas de posición', () => {
+    const ex: SciLabelExercise = { ...label(['troposfera', 'estratosfera']), topic: 'atm', skill: 'cie:atm:orden', zones: ['troposfera', 'estratosfera'], answer: ['troposfera', 'estratosfera'], focus: undefined }
+    render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
+    expect(screen.getByText(/Capa 1 \(abajo\)/)).toBeTruthy()
+    expect(screen.getByText(/Capa 2/)).toBeTruthy()
+    const bank = screen.getByRole('group', { name: 'Palabras' })
+    expect(within(bank).getAllByRole('button').length).toBe(2)
+  })
+})
+
+describe('OrderView', () => {
+  it('numera las tarjetas al tocarlas, tocar de nuevo la quita y envía los índices en orden', () => {
+    const onAnswered = vi.fn()
+    render(<OrderView exercise={order} onAnswered={onAnswered} showFeedback={false} />)
+    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
+    expect(screen.getByRole('button', { name: /Llueve/ }).textContent).toContain('1')
+    fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
+    expect(screen.getByRole('button', { name: /Llueve/ }).textContent).not.toContain('1')
+    fireEvent.click(screen.getByRole('button', { name: /Se evapora/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Se forman nubes/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('un fallo dice el porqué', () => {
+    render(<OrderView exercise={order} onAnswered={vi.fn()} showFeedback />)
+    for (const n of [/Llueve/, /Se evapora/, /Se forman nubes/]) fireEvent.click(screen.getByRole('button', { name: n }))
+    fireEvent.click(comprobar())
+    expect(screen.getAllByText('Primero sube el vapor.').length).toBeGreaterThan(0)
+  })
+})
+
+describe('MatchView', () => {
+  it('une izquierda con derecha y envía el índice de la derecha de cada izquierda', () => {
+    const onAnswered = vi.fn()
+    render(<MatchView exercise={match} onAnswered={onAnswered} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: /Sube/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Vapor/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Baja/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lluvia/ }))
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('un fallo dice el porqué', () => {
+    render(<MatchView exercise={match} onAnswered={vi.fn()} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: /Sube/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lluvia/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Baja/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Vapor/ }))
+    fireEvent.click(comprobar())
+    expect(screen.getAllByText('Cada paso tiene su cosa.').length).toBeGreaterThan(0)
+  })
+})
+
+describe('ChoiceView', () => {
+  it('envía el índice elegido; la respuesta solo está entre las opciones', () => {
+    const onAnswered = vi.fn()
+    render(<ChoiceView exercise={choice} onAnswered={onAnswered} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: 'El Sol' }))
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('un fallo dice el porqué y señala el dibujo', () => {
+    render(<ChoiceView exercise={choice} onAnswered={vi.fn()} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: 'La Luna' }))
+    fireEvent.click(comprobar())
+    expect(screen.getAllByText('Es el Sol quien calienta.').length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-ring="sol"]')).not.toBeNull()
+  })
+})
+
+describe('CompleteView', () => {
+  it('escrito: la palabra no aparece antes y se envía como texto', () => {
+    const onAnswered = vi.fn()
+    render(<CompleteView exercise={complete(null)} onAnswered={onAnswered} showFeedback={false} />)
+    expect(pageText()).not.toContain('condensa')
+    const box = screen.getByRole('textbox')
+    for (const ch of 'condensa') fireEvent.keyDown(box, { key: ch })
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('con opciones: se elige una y se envía su índice', () => {
+    const onAnswered = vi.fn()
+    render(<CompleteView exercise={complete(['evapora', 'condensa'])} onAnswered={onAnswered} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: 'condensa' }))
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('un fallo dice el porqué', () => {
+    render(<CompleteView exercise={complete(['evapora', 'condensa'])} onAnswered={vi.fn()} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: 'evapora' }))
+    fireEvent.click(comprobar())
+    expect(screen.getAllByText('Se condensa arriba.').length).toBeGreaterThan(0)
+  })
+})

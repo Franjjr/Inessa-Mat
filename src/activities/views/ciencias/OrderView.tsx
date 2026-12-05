@@ -1,0 +1,68 @@
+/* Ciencias, ordenar (sci-order): tarjetas que se tocan en orden; cada una se numera al tocarla y tocarla de nuevo la quita.
+   Con el dibujo del tema apagado encima como apoyo. Answer: numbers (los índices de las tarjetas en el orden elegido). */
+import clsx from 'clsx'
+import { useState } from 'react'
+import { celebrate } from '@/fx'
+import type { ExerciseViewProps, SciOrderExercise } from '@/types'
+import { AnswerBar } from '../../groups/AnswerBar'
+import { useAnswerFlow } from '../../groups/flow'
+import { statusOf } from '../ingles/sound'
+import { ScienceArt } from './ScienceArt'
+import { focusOf, useT, Why } from './shared'
+import s from './Ciencias.module.css'
+
+export default function OrderView({ exercise, onAnswered, showFeedback = true, allowHints = true }: ExerciseViewProps) {
+  if (exercise.kind !== 'sci-order') return null
+  return <OrderRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} />
+}
+
+function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
+  ex: SciOrderExercise
+  onAnswered: ExerciseViewProps['onAnswered']
+  showFeedback: boolean
+  allowHints: boolean
+}) {
+  const flow = useAnswerFlow(ex, { onAnswered, showFeedback, allowHints })
+  const t = useT()
+  const [chosen, setChosen] = useState<number[]>([])
+  const frozen = flow.submitted
+  const full = chosen.length === ex.cards.length
+
+  const tap = (card: number) => {
+    if (frozen) return
+    setChosen(chosen.includes(card) ? chosen.filter((c) => c !== card) : [...chosen, card])
+  }
+
+  const submit = () => {
+    if (!full) return
+    const c = flow.submit({ type: 'numbers', values: chosen })
+    if (c.correct) celebrate('small')
+  }
+
+  return (
+    <section className={s.view} aria-label="Ordenar las tarjetas" data-kind={ex.kind} data-status={statusOf(flow.result)}>
+      <p className={s.prompt}>{t(ex.prompt)}</p>
+      <ScienceArt topic={ex.topic} show={[]} focus={focusOf(ex, flow)} maxWidth={360} />
+      <div className={s.cards} role="group" aria-label="Tarjetas">
+        {ex.cards.map((card, i) => {
+          const place = chosen.indexOf(i)
+          return (
+            <button
+              key={i}
+              type="button"
+              className={clsx(s.card, place >= 0 && s.cardOn)}
+              aria-pressed={place >= 0}
+              onClick={() => tap(i)}
+            >
+              <span className={clsx(s.badge, place < 0 && s.badgeEmpty)} aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>
+              <span>{t(card)}</span>
+              {place >= 0 && <span className={s.srOnly}>, puesta la número {place + 1}</span>}
+            </button>
+          )
+        })}
+      </div>
+      <Why ex={ex} flow={flow} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
+    </section>
+  )
+}
