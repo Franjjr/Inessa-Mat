@@ -119,10 +119,12 @@ describe('the bank teaches what the exam asks', () => {
     expect(qs.filter((q) => texts(q).includes('subterráneas')).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('a question of one step points at its zone', () => {
+  it('a question of one step points at its zone, and one about the engine at the sun', () => {
     for (const t of agua.terms) {
-      for (const q of agua.bank[`cie:agua:${t.zone}`]) expect(q.focus, `${q.skill}#${q.qid}`).toBe(t.zone)
+      // co-4 pairs three steps with what happens in each: it points at none of them.
+      for (const q of agua.bank[`cie:agua:${t.zone}`]) expect(q.focus, `${q.skill}#${q.qid}`).toBe(q.qid === 'co-4' ? undefined : t.zone)
     }
+    for (const qid of ['id-1', 'id-6', 'id-9']) expect(agua.bank['cie:agua:ideas'].find((q) => q.qid === qid)?.focus, qid).toBe('sol')
     // The ordering gives no zone away.
     for (const q of agua.bank['cie:agua:orden']) expect(q.focus, q.qid).toBeUndefined()
   })

@@ -23,6 +23,15 @@ const FORBIDDEN = [/sin publicidad/i, /las nubes son vapor/i, /la nube es vapor/
 const n = normalizeScienceText
 const dupes = (list: readonly string[]) => list.map(n).filter((x, i, all) => all.indexOf(x) !== i)
 
+/** Little words that say nothing of an answer. */
+const STOPWORDS = new Set(['del', 'los', 'las', 'una', 'uno', 'unos', 'unas', 'que', 'por', 'con', 'sin', 'muy', 'mas', 'más', 'como',
+  'para', 'porque', 'hasta', 'otra', 'otro', 'vez', 'sus', 'esta', 'este', 'eso', 'esto', 'solo', 'todo', 'toda'])
+/** The words of a text that carry meaning: normalized, 3 letters or more, not a little word. */
+const contentWords = (text: string): string[] =>
+  n(text).split(/[^\p{L}]+/u).filter((w) => w.length >= 3 && !STOPWORDS.has(w))
+/** Two words of the same root: equal, or the same first five letters (gotita / gotitas, calienta / calor no). */
+const sameRoot = (a: string, b: string): boolean => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5))
+
 /** Every text of a story a child reads: the lines, the options of a stop and what it reveals. */
 const storyTexts = (s: StoryDef): { where: string; text: string }[] =>
   s.scenes.flatMap((sc, i) => sc.lines.flatMap((l, j) => [
@@ -125,13 +134,20 @@ describe.each(SCIENCE_TOPICS.map((t) => [t.id, t] as const))('Ciencias %s', (_id
     }
   })
 
-  it('no hint gives the answer away', () => {
+  it('no hint gives the answer away: not the answer, nor any word of it (nor a word of the same root)', () => {
+    const leaks: string[] = []
     for (const q of questions) {
       if (!q.hint) continue
+      const where = `${q.skill}#${q.qid}: «${q.hint}»`
       const answers = q.kind === 'sci-label' ? q.answer : q.kind === 'sci-complete' ? [q.answer, ...q.alts]
         : q.kind === 'sci-choice' ? [q.options[q.answer]] : []
-      for (const a of answers) expect(n(q.hint), `${q.skill}#${q.qid}`).not.toContain(n(a))
+      const hint = contentWords(q.hint)
+      for (const a of answers) {
+        if (n(q.hint).includes(n(a))) leaks.push(`${where} says «${a}»`)
+        for (const w of contentWords(a)) if (hint.some((h) => sameRoot(h, w))) leaks.push(`${where} says «${w}»`)
+      }
     }
+    expect(leaks).toEqual([])
   })
 
   it('the stories pass the validation of every story: cast, speakers, poses, templates, punctuation, short lines', () => {

@@ -46,7 +46,7 @@ const cuento = story('cie-agua-cuento', 'El viaje de Gotita', [
 
   drawn(scene('sky', [cast('lumi', 'talk', 'left'), cast('companion', 'idle', 'right')], [
     narrate('El Sol calienta el mar, y a Gotita le hace cosquillas. «¡Ji, ji! ¡Para, Sol, que me río!»'),
-    narrate('Gotita se calienta tanto que se vuelve vapor de agua: ligerita, ligerita, y tan fina que no se ve.'),
+    narrate('Con el calor, poco a poco, Gotita se vuelve vapor de agua: tan ligerita y fina que no se ve.'),
     say('companion', '¿Dónde está Gotita? ¡Se ha hecho invisible, como un fantasma!', 'surprised'),
     say('lumi', 'Sigue ahí, {pet}. El vapor de agua no se ve, pero sube y sube por el aire.', 'talk'),
     say('lumi', 'El agua se calienta, se hace vapor y sube. Esto se llama evaporación.', 'happy'),
@@ -91,11 +91,12 @@ const cuento = story('cie-agua-cuento', 'El viaje de Gotita', [
   ]), RAIN, ['evaporacion', 'condensacion', 'precipitacion']),
 
   drawn(scene('sky', [cast('lumi', 'happy', 'left'), cast('companion', 'happy', 'right')], [
-    narrate('Gotita resbala por la montaña y cae en un río. ¡Qué rápido corre el agua cuesta abajo!'),
-    narrate('Su amigo Gotón se cuela por la tierra, despacito. Viaja bajo el suelo: son las aguas subterráneas.'),
+    narrate('Gotita resbala por la montaña hasta un río. ¡Qué rápido corre cuesta abajo!'),
+    narrate('Su amigo Gotón se cuela bajo el suelo, despacito: son las aguas subterráneas.'),
     say('companion', '¡Gotón se ha ido por un túnel secreto! ¿Se ha perdido?', 'worried'),
-    say('lumi', 'No, {pet}. El agua de debajo de la tierra también llega al mar, sin prisa.', 'talk'),
+    say('lumi', 'No, {pet}. El agua de debajo de la tierra también llega al mar.', 'talk'),
     say('lumi', 'Cuando el agua llega a ríos, lagos y aguas subterráneas, y vuelve al mar, se llama recogida.', 'talk'),
+    say('companion', 'Recogida: ¡el mar recoge a Gotita como yo recojo mis juguetes!', 'cheer'),
     narrate('¡Chof! Gotita llega al mar y saluda a los peces. El Sol le sonríe. «¿Otra vez? ¡Otra vez!»'),
     say('lumi', 'Por eso es un ciclo: una vuelta que empieza otra vez, sin parar.', 'happy'),
     say('lumi', 'Y el agua no se gasta ni se fabrica nueva. Es siempre la misma, dando vueltas.', 'talk'),
@@ -128,12 +129,16 @@ const explicacion = story('cie-agua-explicacion', 'El ciclo del agua, bien conta
 // ---------------------------------------------------------------- the bank
 
 const TF = ['Verdadero', 'Falso']
-type Extra = { hint?: string }
+/** `focus` overrides the zone of the skill (null: none, for a question about several steps). */
+type Extra = { hint?: string; focus?: string | null }
 
 /** The builders of the questions of one skill (the topic, and the zone a mistake points at, filled in). */
 function questionsOf(idea: string, focus?: string) {
   const skill: SkillKey = `cie:agua:${idea}`
-  const base = (qid: string, rung: Rung, why: string, extra: Extra = {}) => ({ qid, skill, topic: 'agua' as const, rung, why, ...(focus ? { focus } : {}), ...extra })
+  const base = (qid: string, rung: Rung, why: string, { focus: own, ...extra }: Extra = {}) => {
+    const zone = own === undefined ? focus : own ?? undefined
+    return { qid, skill, topic: 'agua' as const, rung, why, ...(zone ? { focus: zone } : {}), ...extra }
+  }
   return {
     skill,
     choice: (qid: string, question: string, options: string[], answer: number, why: string, extra?: Extra): ScienceQuestion =>
@@ -179,12 +184,12 @@ const bank: ScienceBank = {
     ev.tf('ev-2', 'En la evaporación, el agua sube al cielo convertida en vapor, que no se ve.', true,
       'El calor del Sol convierte el agua en vapor. El vapor es tan fino que no lo vemos, pero sube.'),
     ev.tf('ev-3', 'El vapor de agua que sube del mar se ve como un humo blanco.', false,
-      'El vapor de agua no se ve. Lo blanco que vemos en el cielo son las nubes, que son gotitas de agua.'),
+      'El vapor de agua no se ve: lo blanco que sale de una olla, o las nubes del cielo, son gotitas de agua, no vapor.'),
     ev.choice('ev-4', '¿Qué necesita el agua del mar para evaporarse?', ['El calor del Sol', 'El frío de arriba', 'Que llueva mucho'], 0,
-      'El agua se evapora cuando se calienta, y quien la calienta es el Sol. El frío hace lo contrario: forma gotitas.', { hint: SUN_HINT }),
+      'El agua se evapora cuando se calienta, y quien la calienta es el Sol. El frío hace lo contrario: forma gotitas.', { hint: '¿Qué notó Gotita en el mar justo antes de subir?' }),
     ev.complete('ev-5', 'Cuando el Sol calienta el agua del mar y esta sube como vapor, ocurre la ___.', EVA, [EVA, CON, PRE],
       'El agua sube porque el Sol la calienta: eso es la evaporación. La condensación pasa arriba, con el frío.', { hint: SUN_HINT }),
-    ev.label('ev-6', ['evaporacion', 'condensacion'], [EVA, CON],
+    ev.label('ev-6', ['evaporacion', 'condensacion'], [EVA, CON, PRE],
       'La flecha que sale del mar hacia arriba es el agua que sube como vapor: evaporación. Arriba, donde se forma la nube, es la condensación.'),
     ev.complete('ev-7', 'El agua del mar se calienta con el Sol y sube como vapor. Este paso se llama ___.', EVA, null,
       'El agua sube porque el calor del Sol la convierte en vapor. Eso es la evaporación, el primer paso.', { hint: SUN_HINT }),
@@ -196,13 +201,13 @@ const bank: ScienceBank = {
 
   [co.skill]: [
     co.choice('co-1', '¿De qué están hechas las nubes?', ['De gotitas de agua muy pequeñas', 'De vapor de agua', 'De humo', 'De algodón'], 0,
-      'El vapor no se ve, y las nubes sí. Arriba el vapor se enfría y se vuelve gotitas, y muchas gotitas juntas son una nube.', { hint: COLD_HINT }),
+      'El vapor no se ve, y las nubes sí. Arriba el vapor se enfría y se vuelve gotitas, y muchas gotitas juntas son una nube.', { hint: 'Acuérdate de lo que había dentro de la nube del cuento.' }),
     co.tf('co-2', 'Las nubes están hechas de vapor de agua.', false,
       'El vapor no se ve, pero las nubes sí se ven. Las nubes son muchísimas gotitas de agua juntas, o cristalitos de hielo.'),
     co.choice('co-3', '¿Qué le pasa al vapor de agua cuando llega arriba, donde hace frío?', ['Se enfría y se vuelve gotitas', 'Se calienta y sube más', 'Se queda invisible para siempre'], 0,
-      'Arriba hace frío, y con el frío el vapor vuelve a ser agua líquida en gotitas pequeñitas.', { hint: COLD_HINT }),
+      'Arriba hace frío, y con el frío el vapor vuelve a ser agua líquida en gotitas pequeñitas.', { hint: '¿Qué pasa allá arriba, donde todos tiritan de frío?' }),
     co.match('co-4', UPPER.slice(0, 3), ['El agua sube como vapor', 'El vapor se enfría y forma nubes', 'El agua cae de las nubes'],
-      'Primero el agua sube como vapor (evaporación); arriba se enfría y forma nubes (condensación); y luego cae (precipitación).'),
+      'Primero el agua sube como vapor (evaporación); arriba se enfría y forma nubes (condensación); y luego cae (precipitación).', { focus: null }),
     co.complete('co-5', 'Arriba hace frío: el vapor se enfría, se vuelve gotitas y forma las nubes. Esto es la ___.', CON, [CON, EVA, PRE],
       'Cuando el vapor se enfría y se hace gotitas, es la condensación. La evaporación es cuando sube con el calor.', { hint: COLD_HINT }),
     co.label('co-6', ['condensacion', 'precipitacion'], [CON, PRE, EVA],
@@ -212,7 +217,7 @@ const bank: ScienceBank = {
     co.label('co-8', ['condensacion'], null,
       'Ahí, donde está la nube, el vapor se enfría y se junta en gotitas: es la condensación.', { hint: COLD_HINT }),
     co.complete('co-9', 'Las nubes están formadas por muchísimas ___ de agua muy pequeñas.', 'gotitas', ['gotitas', 'burbujas', 'chispas'],
-      'Una nube es un montón de gotitas de agua tan pequeñas y ligeras que se quedan en el aire.', { hint: 'Acuérdate de con quién se abrazó Gotita allá arriba.' }),
+      'Una nube es un montón de gotitas de agua tan pequeñas y ligeras que se quedan en el aire.', { hint: 'Acuérdate del abrazo de arriba, con miles de amigas tiritando.' }),
   ],
 
   [pr.skill]: [
@@ -226,14 +231,14 @@ const bank: ScienceBank = {
       'También son precipitación la nieve y el granizo: toda el agua que cae de las nubes.'),
     pr.complete('pr-5', 'El agua cae de las nubes como lluvia, nieve o granizo. Esto es la ___.', PRE, [PRE, CON, REC],
       'Cuando el agua cae de las nubes, sea como sea, es la precipitación. La condensación es cuando se forma la nube.', { hint: FALL_HINT }),
-    pr.label('pr-6', ['precipitacion', 'recogida'], [PRE, REC],
+    pr.label('pr-6', ['precipitacion', 'recogida'], [PRE, REC, CON],
       'Las gotas que caen de la nube son la precipitación. La flecha de abajo, que lleva el agua al mar, es la recogida.'),
     pr.complete('pr-7', 'Cuando el agua cae de las nubes, sea lluvia, nieve o granizo, el paso se llama ___.', PRE, null,
       'Todo lo que cae de las nubes, lluvia, nieve o granizo, es precipitación.', { hint: FALL_HINT }),
     pr.label('pr-8', ['precipitacion'], null,
       'Ahí las gotas caen de la nube porque pesan mucho: es la precipitación.', { hint: FALL_HINT }),
-    pr.complete('pr-9', 'Cuando hace mucho frío, el agua cae de las nubes en copos blancos y blanditos: es la ___.', 'nieve', null,
-      'Con mucho frío, el agua cae congelada en copos blancos: es la nieve, como la prima Copito.', { hint: 'Acuérdate de la prima de Gotita en la montaña.' }),
+    pr.complete('pr-9', 'La lluvia, la ___ y el granizo son precipitación.', 'nieve', null,
+      'El agua cae de las nubes de tres formas: lluvia, nieve o granizo. La nieve son copos blancos, como la prima Copito.', { hint: 'Acuérdate de la prima de Gotita en la montaña.', alts: ['nevada'] }),
   ],
 
   [re.skill]: [
@@ -247,7 +252,7 @@ const bank: ScienceBank = {
       'El río baja por la montaña, las aguas subterráneas van por debajo de la tierra, y las dos llegan al mar.'),
     re.complete('re-5', 'El agua corre por los ríos, se guarda en lagos o bajo tierra, y vuelve al mar. Este paso es la ___.', REC, [REC, EVA, CON],
       'Cuando el agua se recoge en ríos, lagos y bajo tierra y vuelve al mar, es la recogida.', { hint: BACK_HINT }),
-    re.label('re-6', ['evaporacion', 'recogida'], [EVA, REC],
+    re.label('re-6', ['evaporacion', 'recogida'], [EVA, REC, PRE],
       'La flecha de abajo lleva el agua por la tierra de vuelta al mar: es la recogida. La que sube del mar es la evaporación.'),
     re.complete('re-7', 'El agua de la lluvia baja por los ríos y por debajo de la tierra hasta el mar. Este paso se llama ___.', REC, null,
       'El agua se recoge en ríos, lagos y bajo tierra, y vuelve al mar: eso es la recogida.', { hint: BACK_HINT }),
@@ -266,7 +271,7 @@ const bank: ScienceBank = {
       'Para que llueva tiene que haber nubes con gotas. Primero se forman las nubes, y luego llueve.'),
     or.match('or-4', ['Primer paso', 'Segundo paso', 'Tercer paso', 'Cuarto paso'], UPPER,
       'Sube, se junta, cae y vuelve: evaporación, condensación, precipitación y recogida.'),
-    or.order('or-5', 'Ordena los pasos del ciclo del agua.', UPPER,
+    or.order('or-5', 'Ordena los pasos del ciclo del agua, empezando cuando el Sol calienta el mar.', UPPER,
       'El agua sube (evaporación), se junta en nubes (condensación), cae (precipitación) y vuelve al mar (recogida).', { hint: TRIP_HINT }),
     or.order('or-6', 'Ordena lo que le pasa al agua.', ['El Sol calienta el agua del mar y sube como vapor', 'El vapor se enfría y forma nubes', 'Las gotas caen como lluvia', 'El agua baja por el río hasta el mar'],
       'Sin calor no hay vapor, sin vapor no hay nubes, y sin nubes no hay lluvia. Después, el agua vuelve al mar.', { hint: TRIP_HINT }),
@@ -283,24 +288,24 @@ const bank: ScienceBank = {
   ],
 
   [id.skill]: [
-    id.choice('id-1', '¿Qué hace funcionar el ciclo del agua?', ['El Sol', 'La Luna', 'Las montañas', 'Los peces'], 0,
-      'El calor del Sol hace subir el agua. Sin Sol, el agua no subiría y no habría nubes ni lluvia.', { hint: WHO_HINT }),
+    id.choice('id-1', '¿Qué hace funcionar el ciclo del agua?', ['El Sol', 'El viento', 'Las nubes', 'La Luna'], 0,
+      'El calor del Sol hace subir el agua. El viento y las nubes mueven el agua, pero sin Sol no subiría y no habría nubes ni lluvia.', { hint: WHO_HINT, focus: 'sol' }),
     id.tf('id-2', 'El agua del planeta se gasta y cada vez hay menos.', false,
       'El agua no se gasta ni se fabrica nueva. Es siempre la misma, dando vueltas por el ciclo.'),
-    id.tf('id-3', 'El ciclo del agua no se acaba nunca: cuando termina, vuelve a empezar.', true,
+    id.tf('id-3', 'Cuando el agua vuelve al mar, el ciclo empieza otra vez.', true,
       'Cuando el agua vuelve al mar, el Sol la calienta otra vez y sube. Por eso es un ciclo.'),
     id.match('id-4', ['El agua del mar', 'El vapor de agua', 'La nieve y el granizo'], ['Líquido', 'Gas', 'Sólido'],
       'El agua cambia de estado: es líquida en el mar, gas cuando es vapor y sólida cuando es hielo o nieve.'),
-    id.choice('id-5', '¿Por qué decimos que es un ciclo?', ['Porque vuelve a empezar una y otra vez', 'Porque el agua va en bicicleta', 'Porque solo pasa una vez'], 0,
+    id.choice('id-5', '¿Por qué decimos que es un ciclo?', ['Porque vuelve a empezar una y otra vez', 'Porque solo pasa una vez', 'Porque solo pasa en invierno'], 0,
       'Un ciclo es una vuelta que se repite. El agua sube, cae, vuelve al mar y empieza otra vez.'),
     id.complete('id-6', 'El ___ es el motor del ciclo del agua: calienta el agua y la hace subir.', 'Sol', ['Sol', 'viento', 'mar'],
-      'Sin el calor del Sol, el agua no se evaporaría. Por eso el Sol es el motor del ciclo.', { hint: WHO_HINT }),
+      'Sin el calor del Sol, el agua no se evaporaría. Por eso el Sol es el motor del ciclo.', { hint: WHO_HINT, focus: 'sol' }),
     id.complete('id-7', 'El vapor de agua no se ve porque es agua convertida en ___.', 'gas', ['gas', 'hielo', 'nube'],
       'El agua puede ser líquida, sólida como el hielo o gas como el vapor. El vapor es un gas y no se ve.'),
-    id.complete('id-8', 'El agua no se gasta: es siempre la misma y da vueltas sin parar. Por eso hablamos de un ___.', 'ciclo', ['ciclo', 'charco', 'camino'],
-      'Un ciclo es algo que da la vuelta y vuelve a empezar, como el viaje de Gotita.'),
+    id.complete('id-8', 'El agua sube, se junta, cae, vuelve al mar y empieza otra vez. Todo ese viaje se llama ___ del agua.', 'ciclo', ['ciclo', 'estado', 'vapor'],
+      'Un ciclo es un viaje que da la vuelta y vuelve a empezar, como el de Gotita. El estado es cómo está el agua: líquida, gas o sólida.'),
     id.complete('id-9', 'Lo que calienta el agua y mueve todo el ciclo del agua es el ___.', 'Sol', null,
-      'El Sol calienta el agua y la hace subir. Sin él, el ciclo se pararía.', { hint: WHO_HINT }),
+      'El Sol calienta el agua y la hace subir. Sin él, el ciclo se pararía.', { hint: WHO_HINT, focus: 'sol', alts: ['calor del Sol'] }),
     id.complete('id-10', 'El agua sube, cae y vuelve a empezar sin parar: por eso decimos que es un ___.', 'ciclo', null,
       'Una vuelta que se repite una y otra vez se llama ciclo.', { hint: 'Acuérdate de lo que dijo Gotita al llegar al mar: «¿Otra vez? ¡Otra vez!».' }),
     id.complete('id-11', 'El agua del mar es líquida, y la nieve y el hielo son agua en estado ___.', 'sólido', null,
