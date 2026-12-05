@@ -207,6 +207,18 @@ describe('hintsScience', () => {
     const order = buildScience('sci-order', ORDEN, rng(), { rung: 1 })
     expect(hintsScience({ ...order, topic: 'atm' })[0].text).toMatch(/ascensor del cielo/)
   })
+  it('without a zone, the last hint asks to look at the drawing only where there is one (sci-label)', () => {
+    const ex = buildScience('sci-complete', EVAP, rng(), { rung: 2 })
+    const noFocus = { ...ex, focus: undefined }
+    expect(hintsScience(noFocus)[2].text).not.toMatch(/dibujo/)
+    expect(hintsScience(noFocus)[2].params).toBeUndefined()
+    const lab: ScienceExercise = { ...ex, kind: 'sci-label', zones: ['evaporacion'], bank: null, answer: ['evaporación'], focus: undefined }
+    expect(hintsScience(lab)[2].text).toMatch(/dibujo/)
+  })
+  it('the hint of an ordering speaks to the child in the generic masculine (no «segura»)', () => {
+    const order = buildScience('sci-order', ORDEN, rng(), { rung: 1 })
+    expect(hintsScience(order)[2].text).not.toMatch(/segura/)
+  })
   it('is what hintsFor returns', () => {
     const ex = buildScience(null, EVAP, rng())
     expect(hintsFor(ex)).toEqual(hintsScience(ex))

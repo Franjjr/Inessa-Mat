@@ -246,3 +246,40 @@ describe('CompleteView', () => {
     expect(screen.getAllByText('Se condensa arriba.').length).toBeGreaterThan(0)
   })
 })
+
+describe('la pista 3 ilumina la zona del dibujo', () => {
+  const pista = () => fireEvent.click(screen.getByRole('button', { name: 'Pista' }))
+
+  it('elegir: sin dibujo antes; con la tercera pista sale el dibujo con la zona señalada y sin nombres', () => {
+    const { container } = render(<ChoiceView exercise={choice} onAnswered={vi.fn()} showFeedback={false} />)
+    pista(); pista()
+    expect(container.querySelector('svg')).toBeNull()
+    pista()
+    expect(screen.getByText('Mira la zona que brilla en el dibujo.')).toBeInTheDocument()
+    expect(container.querySelectorAll('g[data-focus="true"][data-zone="sol"]')).toHaveLength(1)
+    expect(pageText()).not.toMatch(/Evaporación|Condensación|Precipitación|Recogida/)
+  })
+
+  it('completar: la tercera pista también pinta el dibujo con su zona', () => {
+    const ex = { ...complete(null), focus: 'condensacion' }
+    const { container } = render(<CompleteView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
+    pista(); pista(); pista()
+    expect(container.querySelectorAll('g[data-focus="true"][data-zone="condensacion"]')).toHaveLength(1)
+  })
+
+  it('poner nombre: la tercera pista ilumina la zona en el dibujo de los huecos, sin poner los nombres', () => {
+    const { container } = render(<LabelView exercise={label(null)} onAnswered={vi.fn()} showFeedback={false} />)
+    expect(container.querySelectorAll('g[data-focus="true"]')).toHaveLength(0)
+    pista(); pista(); pista()
+    expect(container.querySelectorAll('g[data-focus="true"][data-zone="condensacion"]')).toHaveLength(1)
+    expect(pageText()).not.toMatch(/evaporación|condensación/i)
+  })
+
+  it('una pregunta sin zona no pinta dibujo con la tercera pista', () => {
+    const { container } = render(<ChoiceView exercise={{ ...choice, focus: undefined }} onAnswered={vi.fn()} showFeedback={false} />)
+    pista(); pista(); pista()
+    expect(container.querySelector('svg')).toBeNull()
+    expect(pageText()).not.toMatch(/dibujo/)
+  })
+})
+

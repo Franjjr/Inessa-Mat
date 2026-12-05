@@ -6,6 +6,7 @@
      retries it took.
    - «No lo sé» (allowDontKnow): before any answer. It records one wrong attempt with errorType 'dont-know', then shows
      the exercise solved step by step («Así se resuelve», engine/solution.ts), with its answer. Nothing else is graded.
+     Ciencias shows why the answer is the answer, over the drawing with its zone pointed at, and the answer once.
    - A wrong final answer shows the corrector's own message (what went wrong in this exercise) and the solution too:
      the child never leaves an exercise without seeing how it is done.
    - «Ahora dilo tú» (eng-speak) is never an attempt: nothing is reported (no mastery, no stars in the wallet), it has no
@@ -13,6 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ExerciseView, useActivityHost } from '@/activities'
 import { SolutionPanel } from '@/activities/shared/SolutionPanel'
+import { ScienceArt } from '@/activities/views/ciencias/ScienceArt'
 import { HintVisual } from '@/activities/facts/shared/HintPanel'
 import { pickPhrase } from '@/content'
 import { ENGLISH_LISTENING_KINDS, hintsFor, isCompletionOnly, methodFor } from '@/engine'
@@ -22,7 +24,7 @@ import { Button } from '@/ui'
 import { FitToScreen } from '@/activities/shared/FitToScreen'
 import { guidedOutcome } from '@/activities/shared/guided'
 import { answerOf } from '@/activities/lesson/TrySlotRetry'
-import type { Answer, AttemptInput, Exercise, ExerciseOutcome } from '@/types'
+import type { Answer, AttemptInput, Exercise, ExerciseOutcome, ScienceExercise } from '@/types'
 import s from './ExerciseStep.module.css'
 
 /** An attempt waiting to be reported: the outcome and the retry facts. graded: false for a retry row (see handleAnswered). */
@@ -85,7 +87,8 @@ function readsItself(kind: Exercise['kind'], voice: boolean): boolean {
   return voice && (kind === 'word-problem' || kind === 'bar-problem')
 }
 
-/** A short cheer in front of the corrector's message, never longer than the message itself. */
+/** A short cheer in front of the corrector's message, never longer than the message itself (not for Ciencias, whose
+    message is why the answer is the answer: «Casi.» in front of it would sound like a near miss). */
 const CHEER = 'Casi.'
 
 export function ExerciseStep({
@@ -183,7 +186,8 @@ export function ExerciseStep({
     // The corrector's own message says what went wrong in THIS exercise: it is the message (a generic phrase only when
     // the corrector has none).
     const fromCheck = o.check.feedback?.trim()
-    const checkLine = fromCheck ? (o.check.correct || /^¡?casi/i.test(fromCheck) ? fromCheck : `${CHEER} ${fromCheck}`) : undefined
+    const plain = o.check.correct || /^¡?casi/i.test(fromCheck ?? '') || ex.kind.startsWith('sci-')
+    const checkLine = fromCheck ? (plain ? fromCheck : `${CHEER} ${fromCheck}`) : undefined
     const custom = feedbackFor?.(o) ?? (ex.kind === 'eng-speak' ? o.check.feedback : factLine ?? checkLine)
     const phrase = o.check.correct
       ? pickPhrase('correct', hostRef.current.rng)
@@ -280,10 +284,13 @@ export function ExerciseStep({
   const solutionOpts = { subMethod, divMethod, tableMethod: host.prefs.tableMethod }
   // The solution is taught for maths only: Lengua and English keep their hints at «No lo sé» and their own messages at
   // the end (their «solution» would only be «La respuesta es X»). A missed fact with teach 'full' was already worked
-  // and copied in its own view: no second solution under it.
-  const isMath = !exercise.kind.startsWith('lng-') && !exercise.kind.startsWith('eng-')
+  // and copied in its own view: no second solution under it. Ciencias teaches why, over the drawing, at «No lo sé»; after
+  // a wrong answer the message already is why and the view points at the zone: only the answer is added.
+  const science = exercise.kind.startsWith('sci-') ? (exercise as ScienceExercise) : null
+  const isScience = science !== null
+  const isMath = !exercise.kind.startsWith('lng-') && !exercise.kind.startsWith('eng-') && !isScience
   const teaches = isMath && !(exercise.kind === 'fact-mul' && teach === 'full')
-  const hints = stage === 'dontknow' && !isMath ? hintsFor(exercise, subMethod, { divMethod, tableMethod: host.prefs.tableMethod }) : []
+  const hints = stage === 'dontknow' && !isMath && !isScience ? hintsFor(exercise, subMethod, { divMethod, tableMethod: host.prefs.tableMethod }) : []
   const wrongText = wrongLabel ?? okLabel
   const inputLocked = stage === 'offered' || stage === 'dontknow' || stage === 'final'
   // «Escuchar»: every exercise can be heard, also with the automatic reading off (unless its view reads itself).
@@ -326,7 +333,14 @@ export function ExerciseStep({
       {stage === 'dontknow' && (
         <div className={s.feedback} data-tone="clue" role="status">
           <p className={s.message}>{message}</p>
-          {isMath ? <SolutionPanel exercise={exercise} opts={solutionOpts} /> : (
+          {isMath && <SolutionPanel exercise={exercise} opts={solutionOpts} />}
+          {science && (
+            <>
+              <ScienceArt topic={science.topic} focus={science.focus} maxWidth={420} />
+              <SolutionPanel exercise={exercise} title="Por qué" />
+            </>
+          )}
+          {!isMath && !isScience && (
             <div className={s.hints}>
               <h3 className={s.hintsTitle}>Así se hace</h3>
               <ol className={s.hintList}>
@@ -356,6 +370,7 @@ export function ExerciseStep({
         <div className={s.feedback} data-tone={ok ? 'good' : 'clue'} role="status">
           <p className={s.message}>{message}</p>
           {!ok && teaches && <SolutionPanel exercise={exercise} opts={solutionOpts} />}
+          {!ok && isScience && <SolutionPanel exercise={exercise} steps={false} />}
           <Button
             size="lg"
             variant={ok ? 'success' : 'primary'}

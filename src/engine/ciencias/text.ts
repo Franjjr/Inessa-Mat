@@ -29,8 +29,10 @@ export const ORDER_HINT: Record<ScienceTopic, string> = {
   atm: 'Empieza por la capa donde vives tú.',
 }
 /** Hint of level 3 of an ordering: no zone is pointed at, because the first one would be the first step. */
-export const ORDER_LAST_HINT = 'Pon primero la tarjeta de la que estés más segura y ve colocando las demás a su alrededor.'
+export const ORDER_LAST_HINT = 'Pon primero la tarjeta que tengas más clara y ve colocando las demás a su alrededor.'
 
-/** Hint of level 3 when the question points at a zone of the drawing, and when it does not. */
+/** Hint of level 3 when the question points at a zone of the drawing (the view then lights it up), when it does not but
+    the drawing is on screen (sci-label), and when there is no drawing to look at. */
 export const ZONE_HINT = 'Mira la zona que brilla en el dibujo.'
 export const DRAWING_HINT = 'Mira bien el dibujo y vuelve a leer la pregunta.'
+export const READ_AGAIN_HINT = 'Vuelve a leerlo despacio, palabra por palabra, y piensa en el cuento.'

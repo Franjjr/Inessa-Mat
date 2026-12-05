@@ -14,21 +14,27 @@ export interface SolutionPanelProps {
   opts?: SolutionOptions
   /** Heading of the panel (default «Así se resuelve»). */
   title?: string
+  /** false: only the answer, when the steps are already on screen (a Ciencias mistake already says why). Default true. */
+  steps?: boolean
   className?: string
 }
 
-export function SolutionPanel({ exercise, opts, title = 'Así se resuelve', className }: SolutionPanelProps) {
+export function SolutionPanel({ exercise, opts, title = 'Así se resuelve', steps = true, className }: SolutionPanelProps) {
   const host = useActivityHost()
   const sol = useMemo(() => solutionFor(exercise, opts), [exercise, opts])
   return (
     <section className={[s.panel, className].filter(Boolean).join(' ')} aria-label={title} data-testid="solution-panel">
-      <h3 className={s.title}>{title}</h3>
-      <ol className={s.steps}>
-        {sol.steps.map((step, i) => (
-          <li key={i} className={s.step}>{host.t(step)}</li>
-        ))}
-      </ol>
-      {sol.visual && sol.visual !== 'none' && <HintVisual hint={{ level: 3, text: '', visual: sol.visual, params: sol.params }} />}
+      {steps && (
+        <>
+          <h3 className={s.title}>{title}</h3>
+          <ol className={s.steps}>
+            {sol.steps.map((step, i) => (
+              <li key={i} className={s.step}>{host.t(step)}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {steps && sol.visual && sol.visual !== 'none' && <HintVisual hint={{ level: 3, text: '', visual: sol.visual, params: sol.params }} />}
       <p className={s.answer}>
         <span className={s.answerLabel}>Respuesta: </span>
         <strong>{host.t(sol.answer)}</strong>

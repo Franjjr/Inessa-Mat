@@ -10,7 +10,7 @@ import { parseSkill } from '../skills'
 import { shuffle, pick } from '../rng'
 import { compareEnglish } from '../ingles/text'
 import { scienceBank, type ScienceQuestion } from './bank'
-import { DRAWING_HINT, normalizeScienceText, ORDER_HINT, ORDER_LAST_HINT, SCIENCE_MNEMONIC, STORY_HINT, ZONE_HINT } from './text'
+import { DRAWING_HINT, normalizeScienceText, ORDER_HINT, ORDER_LAST_HINT, READ_AGAIN_HINT, SCIENCE_MNEMONIC, STORY_HINT, ZONE_HINT } from './text'
 
 export const SCIENCE_KINDS: ExerciseKind[] = ['sci-label', 'sci-order', 'sci-match', 'sci-choice', 'sci-complete']
 
@@ -191,7 +191,7 @@ export function hintsScience(ex: ScienceExercise): Hint[] {
   return [
     hint(1, story),
     hint(2, SCIENCE_MNEMONIC[ex.topic]),
-    ex.focus ? hint(3, ZONE_HINT, { focus: ex.focus }) : hint(3, DRAWING_HINT),
+    ex.focus ? hint(3, ZONE_HINT, { focus: ex.focus }) : hint(3, ex.kind === 'sci-label' ? DRAWING_HINT : READ_AGAIN_HINT),
   ]
 }
 

@@ -789,6 +789,9 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
       const r = fmtDecimal(ex.answer, ex.places)
       return { steps: ['Pongo las comas una debajo de otra y hago la cuenta como siempre, desde la derecha.', `${a} ${sym} ${b} = ${r}.`], answer: r }
     }
+    // Ciencias: why the answer is the answer (the drawing points at the zone next to it); the answer is said once, below.
+    case 'sci-label': case 'sci-order': case 'sci-match': case 'sci-choice': case 'sci-complete':
+      return { steps: [ex.why], answer: expectedOf(ex) }
     default: break
   }
   // Lengua, inglés and anything new: the strategy hints and the corrector's answer.
