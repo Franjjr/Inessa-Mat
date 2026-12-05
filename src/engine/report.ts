@@ -161,6 +161,7 @@ export function speedReport(mastery: MasteryMap): SpeedReport {
 export type ErrorGroupId = 'tablas' | 'llevadas' | 'posicion' | 'problemas' | 'reloj' | 'fracciones-geometria' | 'despiste' | 'otros'
   | 'lengua-gramatica' | 'lengua-ortografia' | 'lengua-vocabulario' | 'lengua-lectura' | 'lengua-otros'
   | 'ingles-escritura' | 'ingles-oido' | 'ingles-numeros' | 'ingles-otros'
+  | 'ciencias-confusion' | 'ciencias-orden' | 'ciencias-escritura' | 'ciencias-otros'
 
 /** The kinds of mistake of the plan (§6), each with what it means and what helps at home. */
 export const ERROR_GROUPS: { id: ErrorGroupId; label: string; meaning: string; advice: string }[] = [
@@ -255,6 +256,30 @@ export const ERROR_GROUPS: { id: ErrorGroupId; label: string; meaning: string; a
     advice: 'Pedirle que diga la palabra en inglés antes de tocar la respuesta.',
   },
   {
+    id: 'ciencias-confusion',
+    label: 'Confundir términos de Ciencias',
+    meaning: 'Toma un paso, una capa o una pareja por otra del mismo tema, o elige una opción que no es.',
+    advice: 'Contar juntos el cuento de Gotita, o el viaje hacia arriba por las capas, señalando cada parte en el dibujo.',
+  },
+  {
+    id: 'ciencias-orden',
+    label: 'Orden en Ciencias',
+    meaning: 'Pone en otro orden los pasos del ciclo del agua o las capas de la atmósfera.',
+    advice: 'Pedirle que cuente el recorrido con sus palabras, paso a paso, empezando por el Sol o por el suelo.',
+  },
+  {
+    id: 'ciencias-escritura',
+    label: 'Escribir términos de Ciencias',
+    meaning: 'Escribe un término con una letra de más, de menos o cambiada.',
+    advice: 'Leer la palabra en voz alta separándola en sílabas y escribirla despacio, fijándose en cómo termina.',
+  },
+  {
+    id: 'ciencias-otros',
+    label: 'Otros fallos de Ciencias',
+    meaning: 'Casillas sin rellenar o respuestas que no son un término del tema.',
+    advice: 'Volver a mirar el dibujo juntos y pedirle que diga en voz alta qué ve en cada zona.',
+  },
+  {
     id: 'despiste',
     label: 'Despistes',
     meaning: 'Deja casillas sin completar, se pasa con el resto de la división o ve un error donde no lo hay.',
@@ -324,11 +349,23 @@ const ENGLISH_GROUP_OF: Partial<Record<ErrorType, ErrorGroupId | null>> = {
   'dont-know': null,
 }
 
+/** Ciencias: a mixed-up term, a wrong order and a misspelt term have their own group; blanks and anything else go to «otros». */
+const SCIENCE_GROUP_OF: Partial<Record<ErrorType, ErrorGroupId | null>> = {
+  'sci-confusion': 'ciencias-confusion',
+  'sci-order': 'ciencias-orden',
+  'sci-spelling': 'ciencias-escritura',
+  'other': 'ciencias-otros',
+  'incomplete': 'ciencias-otros',
+  'recognition': null,
+  'dont-know': null,
+}
+
 /** Per subject: the group of each error type (its own table over the maths one) and the group of any other type. */
 const GROUP_BY_SUBJECT: Partial<Record<SubjectId, { table: Partial<Record<ErrorType, ErrorGroupId | null>>; other: ErrorGroupId }>> = {
   math: { table: GROUP_OF, other: 'otros' },
   language: { table: { ...GROUP_OF, ...LENGUA_OWN }, other: 'otros' },
   english: { table: ENGLISH_GROUP_OF, other: 'ingles-otros' },
+  science: { table: SCIENCE_GROUP_OF, other: 'ciencias-otros' },
 }
 
 /** The group of an error type of a subject; null when it is not a mistake to report (recognition, «No lo sé»). */
@@ -337,8 +374,8 @@ export function errorGroupOf(errorType: ErrorType, subject: SubjectId = 'math'):
   return errorType in table ? table[errorType] ?? null : other
 }
 
-/** The subject a group belongs to: the Lengua and English groups carry their prefix, the rest are maths. */
-const SUBJECT_OF_GROUP: [prefix: string, subject: SubjectId][] = [['lengua-', 'language'], ['ingles-', 'english']]
+/** The subject a group belongs to: the Lengua, English and Ciencias groups carry their prefix, the rest are maths. */
+const SUBJECT_OF_GROUP: [prefix: string, subject: SubjectId][] = [['lengua-', 'language'], ['ingles-', 'english'], ['ciencias-', 'science']]
 const groupSubject = (id: ErrorGroupId): SubjectId => SUBJECT_OF_GROUP.find(([prefix]) => id.startsWith(prefix))?.[1] ?? 'math'
 
 export interface ErrorGroupReport {

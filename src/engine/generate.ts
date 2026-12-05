@@ -28,6 +28,8 @@ import { genOrdinal } from './ordinals'
 import { genDecimal, genDecimalOp } from './decimals'
 import { buildLengua, LENGUA_KINDS } from './lengua/exercises'
 import { buildEnglish, ENGLISH_KINDS } from './ingles/exercises'
+import { scienceBank } from './ciencias/bank'
+import { buildScience, rungFor, SCIENCE_KINDS } from './ciencias/exercises'
 import { PATTERN_SKILLS, buildPattern } from './patterns'
 import { POSITION_SKILLS, buildPosition } from './position'
 import { ENGLISH_SKILLS, LENGUA_SKILLS, moneySkill, measureSkill } from './skills'
@@ -54,6 +56,8 @@ export const ALL_KINDS: ExerciseKind[] = [
   ...LENGUA_KINDS,
   // Inglés de 3.º (src/engine/ingles): palabras, frases y números en inglés
   ...ENGLISH_KINDS,
+  // Ciencias (src/engine/ciencias): el ciclo del agua y las capas de la atmósfera
+  ...SCIENCE_KINDS,
 ]
 
 export const EMOJIS = ['🍄', '🌸', '⭐', '🍎', '🐞', '🦋', '🐟', '💎', '🧁', '🍓', '🐚', '🌈']
@@ -324,6 +328,9 @@ function kindUniverse(kind: ExerciseKind, ctx: Ctx): UniverseItem[] {
     case 'eng-listen-pick': case 'eng-match': case 'eng-write-word': case 'eng-complete':
     case 'eng-num-write': case 'eng-num-listen': case 'eng-op-listen': case 'eng-memory': case 'eng-scramble': case 'eng-speak':
       for (const skill of ENGLISH_SKILLS) if (kindsForSkill(skill).includes(kind)) addItem(map, skill, kind, 1)
+      break
+    case 'sci-label': case 'sci-order': case 'sci-match': case 'sci-choice': case 'sci-complete':
+      for (const skill of Object.keys(scienceBank())) if (kindsForSkill(skill).includes(kind)) addItem(map, skill, kind, 1)
       break
     case 'area':
       addItem(map, 'geo:area', kind, 1)
@@ -795,6 +802,11 @@ export function buildExercise(kind: ExerciseKind, skill: SkillKey, ctx: Ctx, rng
   if (p.type === 'lengua') return retry(() => buildLengua(kind, skill, rng, ctx.mastery?.[skill]?.box ?? 0), used, rng)!
   // Inglés de 3.º (src/engine/ingles/exercises.ts): the vocabulary, phrases and numbers in English
   if (p.type === 'ingles') return retry(() => buildEnglish(kind, skill, rng), used, rng)!
+  // Ciencias (src/engine/ciencias/exercises.ts): a question of the bank at the rung of the child's box, not one already used
+  if (p.type === 'ciencias') {
+    const avoid = [...used].filter((id) => id.startsWith(`${skill}#`)).map((id) => id.slice(skill.length + 1))
+    return retry(() => buildScience(kind, skill, rng, { rung: rungFor(ctx.mastery?.[skill]?.box), avoid }), used, rng)!
+  }
   // Tiempo (block D): the clock and calendar generators (src/engine/clock.ts). Read items show the phrase while the child learns.
   if (p.type === 'clock-read' || p.type === 'clock-set' || p.type === 'clock-convert' || p.type === 'time-duration' || p.type === 'calendar') {
     const writeMode = p.type === 'clock-read' && (ctx.mastery?.[skill]?.box ?? 0) >= 2

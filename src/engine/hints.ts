@@ -26,6 +26,7 @@ import { fractionHints } from './fractions'
 import { geometryHints } from './geometry'
 import { hintsLengua } from './lengua/exercises'
 import { hintsEnglish } from './ingles/exercises'
+import { hintsScience } from './ciencias/exercises'
 
 const hint = (level: 1 | 2 | 3, text: string, visual: Hint['visual'], params?: Hint['params']): Hint =>
   params ? { level, text, visual, params } : { level, text, visual }
@@ -508,6 +509,7 @@ export function hintsFor(ex: Exercise, method?: SubMethod, options: HintOptions 
     case 'eng-memory':
     case 'eng-scramble':
     case 'eng-speak': return hintsEnglish(ex)
+    case 'sci-label': case 'sci-order': case 'sci-match': case 'sci-choice': case 'sci-complete': return hintsScience(ex)
   }
 }
 

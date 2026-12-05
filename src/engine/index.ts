@@ -90,6 +90,10 @@ export { ENGLISH_THEMES } from './ingles/words'
 export { THEME_NAME } from './ingles/exercises'
 export { GRAMMAR_SKILLS, LENGUA_SKILLS, SCIENCE_SKILLS, scienceSkill } from './skills'
 export type { ScienceTopic } from './skills'
+/** Ciencias: the sci-* exercises and the bank the content registers (src/engine/ciencias). */
+export { SCIENCE_KINDS, buildScience, checkScience, hintsScience, rungFor, statementScience } from './ciencias/exercises'
+export { registerScienceBank, scienceBank } from './ciencias/bank'
+export type { ScienceBank, ScienceQuestion } from './ciencias/bank'
 /** Subtraction methods: the registry (labels, per operation) and the written steps each method expects. */
 export {
   DEFAULT_METHOD, DIV_METHODS, isDivMethod, isSubMethod, isTableMethod, methodFor, methodLabel, methodsOf, METHODS, normaliseDivMethod,

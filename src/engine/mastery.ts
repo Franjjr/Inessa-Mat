@@ -26,7 +26,7 @@ const SPEED_KINDS: ExerciseKind[] = ['fact-mul', 'fact-div', 'missing-factor']
     is accepted for now: choice-only skills (clock, money, measures, shape names) would otherwise never complete their
     topic. Only written answers go past this box (memorised and above). */
 export const CHOICE_MAX_BOX = 2
-const CHOICE_KINDS: ExerciseKind[] = ['compare', 'shape-choice', 'eng-listen-pick', 'eng-complete', 'lng-classify', 'lng-read-choice']
+const CHOICE_KINDS: ExerciseKind[] = ['compare', 'shape-choice', 'eng-listen-pick', 'eng-complete', 'lng-classify', 'lng-read-choice', 'sci-choice']
 
 export function newMastery(skill: SkillKey, now: Date = new Date()): SkillMastery {
   return { skill, box: 0, attempts: 0, correct: 0, streak: 0, avgMs: null, lastSeenAt: null, dueAt: now.toISOString(), updatedAt: now.toISOString() }

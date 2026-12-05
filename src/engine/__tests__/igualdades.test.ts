@@ -147,7 +147,9 @@ describe('igualdades de las lecciones, clases y dibujos', () => {
 // ---------------------------------------------------------------- generated hints and messages
 
 /** Kinds whose statement shows a false sum on purpose: the hints and messages talk about it. */
-const SKIPPED_KINDS: ExerciseKind[] = ['error-hunt', 'check-calc', 'equation']
+/** Ciencias has no questions in the engine (the content registers its bank, Task 7): nothing to generate here. */
+const SCIENCE_KINDS_SKIPPED: ExerciseKind[] = ['sci-label', 'sci-order', 'sci-match', 'sci-choice', 'sci-complete']
+const SKIPPED_KINDS: ExerciseKind[] = ['error-hunt', 'check-calc', 'equation', ...SCIENCE_KINDS_SKIPPED]
 const SUB_METHODS: SubMethod[] = ['borrow', 'carry', 'parts', 'line']
 const DIV_METHODS: DivMethod[] = ['galera', 'galera-short', 'div-parts', 'climb']
 

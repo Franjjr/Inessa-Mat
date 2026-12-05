@@ -301,6 +301,9 @@ export const MISSED: Record<ErrorType, string> = {
   'eng-near-miss': 'Casi: revisa una sola letra de la palabra.',
   'eng-listening': 'Escucha otra vez la palabra o el número antes de tocar.',
   'eng-number': 'Repasa la operación en inglés: primero el primer número, luego el signo y luego el segundo.',
+  'sci-confusion': 'Mira otra vez el dibujo: cada nombre tiene su sitio y su porqué.',
+  'sci-order': 'Cuenta el recorrido otra vez desde el principio, paso a paso.',
+  'sci-spelling': 'Casi lo tienes: lee la palabra despacio y fíjate en cada letra.',
 }
 
 export const HUNT_FEEDBACK = {
@@ -473,6 +476,9 @@ export const HUNT_WORKED: Record<ErrorType, string> = {
   'eng-near-miss': 'Que revise una sola letra: casi está bien.',
   'eng-listening': 'Que vuelva a oír la palabra o el número y lo diga en voz alta.',
   'eng-number': 'Que diga la operación en inglés y haga la cuenta paso a paso.',
+  'sci-confusion': 'Que señale en el dibujo la zona de cada término y diga con sus palabras qué pasa allí.',
+  'sci-order': 'Que cuente el recorrido en voz alta, paso a paso, y después ordene las tarjetas.',
+  'sci-spelling': 'Que lea la palabra en voz alta, por sílabas, y la escriba despacio.',
 }
 
 /** Hints of an encuentra el error: the method, the column, then the kind of mistake, never the right result. */

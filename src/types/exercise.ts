@@ -135,6 +135,11 @@ export type ExerciseKind =
   | 'eng-memory'      // Inglés 3.º: juego de memoria, seis parejas de dibujo y palabra en inglés (eng:voc:*)
   | 'eng-scramble'    // Inglés 3.º: ordenar las letras de una palabra con su dibujo y escribirla (eng:voc:*)
   | 'eng-speak'       // Inglés 3.º: «Ahora dilo tú», la palabra en inglés que la niña dice y el micrófono puntúa (solo con micrófono)
+  | 'sci-label'       // Ciencias: poner el nombre de cada zona del dibujo (cie:*)
+  | 'sci-order'       // Ciencias: ordenar tarjetas (los pasos del ciclo, las capas) (cie:*)
+  | 'sci-match'       // Ciencias: unir cada cosa con su pareja (cie:*)
+  | 'sci-choice'      // Ciencias: elegir la respuesta, también verdadero o falso (cie:*)
+  | 'sci-complete'    // Ciencias: completar una frase, escribiendo o eligiendo el término (cie:*)
 
 interface ExerciseBase {
   id: ID
@@ -595,6 +600,34 @@ export interface EngSpeakExercise extends ExerciseBase {
 export type EnglishExercise = EngListenPickExercise | EngMatchExercise | EngWriteWordExercise | EngCompleteExercise
   | EngNumWriteExercise | EngNumListenExercise | EngOpListenExercise | EngMemoryExercise | EngScrambleExercise | EngSpeakExercise
 
+// ---- Ciencias (src/engine/ciencias/exercises.ts): el ciclo del agua y las capas de la atmósfera
+
+/** The topics of Ciencias: the water cycle and the layers of the atmosphere (`cie:<topic>:<idea>`). */
+export type ScienceTopic = 'agua' | 'atm'
+/** The rung of a question: 1 = guided, 2 = with help, 3 = on her own (the box of the skill chooses it). */
+export type Rung = 1 | 2 | 3
+interface SciBase extends ExerciseBase {
+  topic: ScienceTopic
+  rung: Rung
+  /** Why the answer is the answer, in the child's words: shown after a mistake. */
+  why: string
+  /** The zone of the drawing (src/art/science/zones.ts) that a mistake points at. */
+  focus?: string
+  /** The hint of the story (level 1) without the term itself. */
+  hint?: string
+}
+/** Names the zones of the drawing: `answer[i]` is the term of `zones[i]`. `bank` null = she writes the term. */
+export interface SciLabelExercise extends SciBase { kind: 'sci-label'; zones: string[]; bank: string[] | null; answer: string[] }
+/** Puts the cards in order: `answer` lists the indexes of `cards` in the right order. */
+export interface SciOrderExercise extends SciBase { kind: 'sci-order'; prompt: string; cards: string[]; answer: number[] }
+/** Pairs each of `left` with one of `right`: `answer[i]` is the index in `right` for `left[i]`. */
+export interface SciMatchExercise extends SciBase { kind: 'sci-match'; left: string[]; right: string[]; answer: number[] }
+/** A question with its options (true or false = ['Verdadero', 'Falso']); `answer` is the index of the right one. */
+export interface SciChoiceExercise extends SciBase { kind: 'sci-choice'; question: string; options: string[]; answer: number }
+/** A sentence with «___»: the term is written (`options` null) or chosen (`answer` is the term, `alts` are also right). */
+export interface SciCompleteExercise extends SciBase { kind: 'sci-complete'; sentence: string; options: string[] | null; answer: string; alts: string[] }
+export type ScienceExercise = SciLabelExercise | SciOrderExercise | SciMatchExercise | SciChoiceExercise | SciCompleteExercise
+
 export type Exercise =
   | FactMulExercise | FactDivExercise | MissingFactorExercise | SkipCountExercise | GroupsExercise
   | ArrayExercise | DoubleChainExercise | FactFamilyExercise | ColumnAddExercise | ColumnSubExercise
@@ -607,7 +640,7 @@ export type Exercise =
   | MoneyRecogniseExercise | MoneyPayExercise | MoneyChangeExercise | MoneyAddExercise | MoneyCompareExercise | MoneyConvertExercise | MoneyBudgetExercise
   | MeasureUnitExercise | MeasureConvertExercise | MeasureRulerExercise | MeasureAddExercise | MeasureEstimateExercise
   | ChartExercise | ChanceExercise | PatternExercise | PositionExercise | MulPartsExercise | AreaExercise | FractionAddExercise
-  | LongMulExercise | OrdinalExercise | DecimalExercise | DecimalOpExercise | LenguaExercise | EnglishExercise
+  | LongMulExercise | OrdinalExercise | DecimalExercise | DecimalOpExercise | LenguaExercise | EnglishExercise | ScienceExercise
 
 // ---- Lengua de 3.º: gramática (src/engine/lengua/grammar.ts; los bancos de palabras están en words.ts)
 
@@ -946,6 +979,9 @@ export type ErrorType =
   | 'eng-near-miss'        // Inglés: a typed English word one letter away from the right one («¡Casi!»)
   | 'eng-listening'        // Inglés: a word or a number heard in English and taken for another
   | 'eng-number'           // Inglés: the result of an operation said in English is wrong
+  | 'sci-confusion'        // Ciencias: another term (or pair, or option) of the topic taken for the right one
+  | 'sci-order'            // Ciencias: the steps or layers put in the wrong order
+  | 'sci-spelling'         // Ciencias: a term written a letter away from the right one («¡Casi!»)
   | 'step'                 // the first step of a two-step problem is wrong
   | 'false-alarm'          // the child said there was an error in a right calculation
   | 'fraction-parts'       // took as equal parts a split that is not equal, or the other way round

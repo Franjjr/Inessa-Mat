@@ -65,7 +65,7 @@ describe('check — correct answers are always accepted', () => {
   })
 })
 
-/* Every kind the engine can generate (75). Typed as a Record: a new kind that is not listed here does not compile. */
+/* Every kind the engine can generate (80). Typed as a Record: a new kind that is not listed here does not compile. */
 const EVERY_KIND: Record<ExerciseKind, true> = {
   'angle-tap': true, area: true, array: true, 'bar-problem': true, calendar: true, chance: true, chart: true,
   'check-calc': true, 'clock-read': true, 'clock-set': true, 'column-add': true, 'column-mul': true, 'column-sub': true,
@@ -81,6 +81,7 @@ const EVERY_KIND: Record<ExerciseKind, true> = {
   money: true, 'mul-parts': true, 'number-line': true, order: true, ordinal: true, pattern: true, perimeter: true,
   'place-value': true, position: true, round: true, 'shape-choice': true, 'shape-count': true, 'skip-count': true,
   'time-convert': true, 'time-duration': true, 'word-problem': true,
+  'sci-choice': true, 'sci-complete': true, 'sci-label': true, 'sci-match': true, 'sci-order': true,
 }
 const EVERY_KIND_NAMES = Object.keys(EVERY_KIND) as ExerciseKind[]
 
@@ -224,7 +225,7 @@ function correctAnswers(ex: Exercise): Answer[] {
 
 describe('check — every kind: the right answer is accepted in every format a view can send', () => {
   it('the list covers every exercise kind the engine can generate', () => {
-    expect(EVERY_KIND_NAMES.length).toBe(75)
+    expect(EVERY_KIND_NAMES.length).toBe(80)
   })
   it.each(EVERY_KIND_NAMES)('%s (150 seeds × 10 exercises, every format)', (kind) => {
     for (let seed = 1; seed <= 150; seed++) {

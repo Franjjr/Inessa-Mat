@@ -202,6 +202,12 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     case 'eng-memory': return 'Encuentra las parejas de dibujo y palabra.'
     case 'eng-scramble': return 'Ordena las letras y escribe la palabra del dibujo.'
     case 'eng-speak': return 'Ahora dilo tú: di la palabra en voz alta.'
+    // Ciencias: what is read aloud never carries the terms to find
+    case 'sci-label': return ex.bank ? 'Pon cada nombre en su sitio del dibujo.' : 'Escribe el nombre de cada zona del dibujo.'
+    case 'sci-order': return sentence(ex.prompt)
+    case 'sci-match': return 'Une cada cosa con su pareja.'
+    case 'sci-choice': return sentence(ex.question)
+    case 'sci-complete': return `Completa la frase: ${sentence(ex.sentence)}`
   }
   return 'Mira el ejercicio y escribe tu respuesta.'
 }

@@ -863,7 +863,7 @@ describe('numeración y cálculo mental (auditoría p1-numeros p1n-03, p1n-04, p
             : ex.kind === 'ordinal' || ex.kind === 'position' ? { type: 'choice', index: ex.answer } : bookAnswer(ex)
       if (!check(ex, book).correct) misses.push({ id: ex.id, answer: book })
       const bad: Answer[] = book.type === 'sign' ? [{ type: 'sign', sign: book.sign === '=' ? '≠' : book.sign === '≠' ? '=' : book.sign === '<' ? '>' : '<' }]
-        : book.type === 'choice' ? [{ type: 'choice', index: ((book.index as number) + 1) % ('options' in ex && ex.options.length > 1 ? ex.options.length : 2) }]
+        : book.type === 'choice' ? [{ type: 'choice', index: ((book.index as number) + 1) % ('options' in ex && ex.options && ex.options.length > 1 ? ex.options.length : 2) }]
           : book.type === 'numbers' ? [{ type: 'numbers', values: book.values.map((v, i) => (i === 0 ? (v as number) + 1 : v)) }]
             : book.type === 'number' ? [{ type: 'number', value: (book.value as number) + 1 }] : []
       for (const b of bad) if (check(ex, b).correct) misses.push({ id: ex.id, answer: b, note: 'acepta una mala' })

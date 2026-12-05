@@ -35,6 +35,7 @@ import { WORD_SENSE_SKILL } from './skills'
 import { checkSense } from './wordProblems'
 import { checkLengua } from './lengua/exercises'
 import { checkEnglish } from './ingles/exercises'
+import { checkScience } from './ciencias/exercises'
 
 // ---------------------------------------------------------------- answer normalisation
 
@@ -749,5 +750,6 @@ export function check(exercise: Exercise, answer: Answer, context: CheckContext 
     case 'eng-num-write':
     case 'eng-num-listen':
     case 'eng-op-listen': case 'eng-memory': case 'eng-scramble': case 'eng-speak': return checkEnglish(exercise, answer)
+    case 'sci-label': case 'sci-order': case 'sci-match': case 'sci-choice': case 'sci-complete': return checkScience(exercise, answer)
   }
 }

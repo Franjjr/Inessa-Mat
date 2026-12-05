@@ -121,4 +121,10 @@ export const exerciseViewRegistry: Record<ExerciseKind, LazyView> = {
   'eng-memory': lazy(() => import('./views/ingles/MemoryView')),
   'eng-scramble': lazy(() => import('./views/ingles/ScrambleView')),
   'eng-speak': lazy(() => import('./views/ingles/SpeakView')),
+  // Task 5 la sustituye: vista de relleno para que el registro cubra los kinds de Ciencias
+  'sci-label': lazy(() => import('./views/ingles/CompleteView')),
+  'sci-order': lazy(() => import('./views/ingles/CompleteView')),
+  'sci-match': lazy(() => import('./views/ingles/CompleteView')),
+  'sci-choice': lazy(() => import('./views/ingles/CompleteView')),
+  'sci-complete': lazy(() => import('./views/ingles/CompleteView')),
 }

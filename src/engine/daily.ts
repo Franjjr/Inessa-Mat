@@ -17,6 +17,7 @@ import { statementClock } from './clock'
 import { generate } from './generate'
 import { lenguaStatement } from './lengua/exercises'
 import { statementEnglish } from './ingles/exercises'
+import { statementScience } from './ciencias/exercises'
 import { hintsFor } from './hints'
 import { solutionFor, type SolutionOptions } from './solution'
 import { fmt, numberWords, roundWords } from './numeric'
@@ -66,6 +67,7 @@ export const ITEM_SECONDS: Record<ExerciseKind, number> = {
   'eng-listen-pick': 25, 'eng-match': 45, 'eng-write-word': 25, 'eng-complete': 20,
   'eng-num-write': 20, 'eng-num-listen': 25, 'eng-op-listen': 30, 'eng-memory': 90, 'eng-scramble': 35,
   'eng-speak': 25,
+  'sci-label': 45, 'sci-order': 35, 'sci-match': 45, 'sci-choice': 15, 'sci-complete': 20,
 }
 /** One «encuentra el error» in every mix (PLAN_DOCENTE §3): the column operations of the temario, the weakest one first. */
 const HUNT_OPS: HuntOp[] = ['add', 'sub', 'mul']
@@ -182,6 +184,8 @@ export function statementOf(ex: Exercise): string {
     case 'eng-listen-pick': case 'eng-match': case 'eng-write-word': case 'eng-complete':
     case 'eng-num-write': case 'eng-num-listen': case 'eng-op-listen': case 'eng-memory': case 'eng-scramble': case 'eng-speak':
       return statementEnglish(ex)
+    case 'sci-label': case 'sci-order': case 'sci-match': case 'sci-choice': case 'sci-complete':
+      return statementScience(ex)
     case 'check-calc': return ex.op === 'add'
       ? `${ex.left} + ${ex.right} = ${ex.claimed}`
       : ex.op === 'sub' ? `${ex.left} − ${ex.right} = ${ex.claimed}` : `${ex.left} : ${ex.right} = ${ex.claimed} resto ${ex.remainder ?? 0}`

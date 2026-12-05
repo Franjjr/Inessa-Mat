@@ -64,9 +64,10 @@
 */
 import type {
   BarOp, DecimalMode, DecimalPlaces, DivisionExercise, ExerciseKind, MeasureDimension, MeasureMode, MentalFamily, MoneyMode, PlaceMode,
-  SkillKey,
+  ScienceTopic, SkillKey,
 } from '@/types'
 import { ENGLISH_WORDS, MEMORY_PAIRS } from './ingles/words'
+import { scienceBank } from './ciencias/bank'
 import { CAL_SKILLS } from '@/content/caligrafia/curriculum'
 
 /* ---- fracciones and geometría (block E). Builders and the parser live here with the rest of the keys. */
@@ -115,7 +116,7 @@ export type LenguaArea = 'gram' | 'orto' | 'voc' | 'lect' | 'lit' | 'escr'
 export type EnglishArea = 'voc' | 'frase' | 'num'
 
 /** The topics of Ciencias: the water cycle (agua) and the layers of the atmosphere (atm) (`cie:<tema>:<idea>`). */
-export type ScienceTopic = 'agua' | 'atm'
+export type { ScienceTopic }
 
 export type ParsedSkill =
   | { type: 'mul'; a: number; b: number }
@@ -545,7 +546,8 @@ export function kindsForSkill(key: SkillKey): ExerciseKind[] {
     case 'equation': return ['equation']
     case 'lengua': return lenguaKinds(p)
     case 'ingles': return englishKinds(p)
-    case 'ciencias': return [] // the exercises of Ciencias arrive with the science kinds (Task 4)
+    // The kinds of Ciencias are the ones with questions in the registered bank (the content registers it).
+    case 'ciencias': return [...new Set((scienceBank()[key] ?? []).map((q) => q.kind))]
   }
   /* c8 ignore next */
   return []
