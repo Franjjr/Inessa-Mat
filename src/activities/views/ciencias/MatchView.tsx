@@ -7,7 +7,7 @@ import type { ExerciseViewProps, SciMatchExercise } from '@/types'
 import { AnswerBar } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { statusOf } from '../ingles/sound'
-import { useT, Why } from './shared'
+import { FocusArt, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
 const NONE = -1
@@ -99,6 +99,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
         </div>
       </div>
       <Why ex={ex} flow={flow} />
+      <FocusArt ex={ex} flow={flow} />
       <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
     </section>
   )

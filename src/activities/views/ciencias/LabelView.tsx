@@ -11,6 +11,7 @@ import type { ExerciseViewProps, SciLabelExercise } from '@/types'
 import { AnswerBar } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { statusOf } from '../ingles/sound'
+import { normalizeScienceText } from '@/engine/ciencias/text'
 import { hasArt, labelZonesOf, ScienceArt } from './ScienceArt'
 import { focusOf, useT, Why } from './shared'
 import s from './Ciencias.module.css'
@@ -49,6 +50,10 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
   const full = facts.every((f) => f.trim() !== '')
   const inArt = hasArt(ex.topic) && ex.zones.every((z) => labelZonesOf(ex.topic).includes(z))
 
+  // After a mistake the drawing shows the right names and each gap says whether it was right.
+  const shownRight = flow.result !== null && !flow.result.correct
+  const rightAt = (i: number) => normalizeScienceText(facts[i]) === normalizeScienceText(ex.answer[i])
+
   const setAt = (i: number, value: string) => setFacts(facts.map((f, j) => (j === i ? value : f)))
 
   const tapHole = (i: number) => {
@@ -75,7 +80,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
     <button
       key={i}
       type="button"
-      className={clsx(s.hole, facts[i] && s.holeFilled, !frozen && active === i && (!bank || !facts[i]) && s.holeActive)}
+      className={clsx(s.hole, facts[i] && s.holeFilled, shownRight && (rightAt(i) ? s.holeRight : s.holeWrong), !frozen && active === i && (!bank || !facts[i]) && s.holeActive)}
       aria-label={facts[i] ? `Hueco ${i + 1}: ${facts[i]}` : `Hueco ${i + 1}`}
       onClick={() => tapHole(i)}
     >
@@ -89,6 +94,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
       <ScienceArt
         topic={ex.topic}
         focus={focusOf(ex, flow)}
+        labels={shownRight && inArt ? Object.fromEntries(ex.zones.map((z, i) => [z, ex.answer[i]])) : undefined}
         slot={inArt ? (zone) => { const i = ex.zones.indexOf(zone); return i >= 0 ? hole(i) : null } : undefined}
       />
       {!inArt && (
@@ -97,6 +103,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints }: {
             <li key={i} className={s.holeRow}>
               <span className={s.holeHint}>{positionHint(ex, i)}</span>
               {hole(i)}
+              {shownRight && !rightAt(i) && <span className={s.holeRightTerm}>{ex.answer[i]}</span>}
             </li>
           ))}
         </ol>

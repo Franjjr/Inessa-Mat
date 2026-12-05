@@ -1,5 +1,5 @@
 /* Ciencias, ordenar (sci-order): tarjetas que se tocan en orden; cada una se numera al tocarla y tocarla de nuevo la quita.
-   Con el dibujo del tema apagado encima como apoyo. Answer: numbers (los índices de las tarjetas en el orden elegido). */
+   Sin dibujo antes de contestar; tras un fallo, el dibujo del tema con los nombres de sus zonas. Answer: numbers (los índices de las tarjetas en el orden elegido). */
 import clsx from 'clsx'
 import { useState } from 'react'
 import { celebrate } from '@/fx'
@@ -7,7 +7,7 @@ import type { ExerciseViewProps, SciOrderExercise } from '@/types'
 import { AnswerBar } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { statusOf } from '../ingles/sound'
-import { ScienceArt } from './ScienceArt'
+import { hasArt, labelZonesOf, ScienceArt, ZONE_NAMES } from './ScienceArt'
 import { focusOf, useT, Why } from './shared'
 import s from './Ciencias.module.css'
 
@@ -42,7 +42,6 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
   return (
     <section className={s.view} aria-label="Ordenar las tarjetas" data-kind={ex.kind} data-status={statusOf(flow.result)}>
       <p className={s.prompt}>{t(ex.prompt)}</p>
-      <ScienceArt topic={ex.topic} show={[]} focus={focusOf(ex, flow)} maxWidth={360} />
       <div className={s.cards} role="group" aria-label="Tarjetas">
         {ex.cards.map((card, i) => {
           const place = chosen.indexOf(i)
@@ -62,6 +61,16 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
         })}
       </div>
       <Why ex={ex} flow={flow} />
+      {/* The drawing is never shown before she answers (its numbered arrows would give the order away). After a mistake it
+          explains the topic, with the names of its zones. */}
+      {flow.result && !flow.result.correct && hasArt(ex.topic) && (
+        <ScienceArt
+          topic={ex.topic}
+          focus={focusOf(ex, flow)}
+          labels={Object.fromEntries(labelZonesOf(ex.topic).map((z) => [z, ZONE_NAMES[z]]))}
+          maxWidth={480}
+        />
+      )}
       <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
     </section>
   )

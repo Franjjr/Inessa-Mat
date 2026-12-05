@@ -76,13 +76,19 @@ describe('LabelView', () => {
     expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('sin banco: escribe en el hueco elegido y envía los textos', () => {
+  it('sin banco: escribe en cada hueco elegido y envía los textos (corregidos con checkScience)', () => {
     const onAnswered = vi.fn()
     render(<LabelView exercise={label(null)} onAnswered={onAnswered} showFeedback={false} />)
-    const field = () => screen.getByRole('textbox')
-    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
-    fireEvent.keyDown(field(), { key: 'x' })
-    expect(screen.getByRole('button', { name: /Hueco 1/ }).textContent).toContain('x')
+    const type = (hole: number, text: string) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Hueco ${hole}`) }))
+      for (const ch of text) fireEvent.keyDown(screen.getByRole('textbox'), { key: ch })
+    }
+    type(1, 'evaporacion')
+    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    type(2, 'condensación')
+    expect(screen.getByRole('button', { name: /Hueco 1/ }).textContent).toContain('evaporacion')
+    fireEvent.click(comprobar())
+    expect(answered(onAnswered).check.correct).toBe(true)
   })
 
   it('tras un fallo se ve el porqué', () => {
@@ -95,6 +101,34 @@ describe('LabelView', () => {
     fireEvent.click(comprobar())
     expect(screen.getAllByText('Arriba el vapor se enfría.').length).toBeGreaterThan(0)
     expect(document.querySelector('[data-ring="condensacion"]')).not.toBeNull()
+  })
+
+  it('tras un fallo el dibujo enseña los nombres correctos y cada hueco dice si estaba bien', () => {
+    render(<LabelView exercise={label(['condensación', 'evaporación'])} onAnswered={vi.fn()} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: 'condensación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'evaporación' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 2/ }))
+    fireEvent.click(comprobar())
+    const zone = (z: string) => document.querySelector(`[data-label-zone="${z}"]`)!
+    expect(zone('evaporacion').textContent).toContain('evaporación')
+    expect(zone('condensacion').textContent).toContain('condensación')
+    expect(zone('evaporacion').querySelector('button')!.className).toMatch(/holeWrong/)
+    expect(zone('condensacion').querySelector('button')!.className).toMatch(/holeWrong/)
+  })
+
+  it('en la lista (atmósfera) un fallo enseña el término correcto en la fila', () => {
+    const ex: SciLabelExercise = { ...label(['troposfera', 'estratosfera']), topic: 'atm', skill: 'cie:atm:orden', zones: ['troposfera', 'estratosfera'], answer: ['troposfera', 'estratosfera'], focus: undefined }
+    render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback />)
+    expect(screen.queryAllByText('troposfera').length).toBe(1) // solo el banco
+    fireEvent.click(screen.getByRole('button', { name: 'estratosfera' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 1/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'troposfera' }))
+    fireEvent.click(screen.getByRole('button', { name: /Hueco 2/ }))
+    fireEvent.click(comprobar())
+    const rows = screen.getAllByRole('listitem')
+    expect(rows[0].textContent).toContain('troposfera')
+    expect(rows[1].textContent).toContain('estratosfera')
   })
 
   it('en la atmósfera (sin dibujo todavía) los huecos son una lista con pistas de posición', () => {
@@ -123,6 +157,15 @@ describe('OrderView', () => {
     expect(answered(onAnswered).check.correct).toBe(true)
   })
 
+  it('antes de contestar no hay dibujo (sus flechas numeradas darían el orden); tras un fallo sí, con los nombres', () => {
+    const { container } = render(<OrderView exercise={order} onAnswered={vi.fn()} showFeedback />)
+    expect(container.querySelector('svg')).toBeNull()
+    for (const n of [/Llueve/, /Se evapora/, /Se forman nubes/]) fireEvent.click(screen.getByRole('button', { name: n }))
+    fireEvent.click(comprobar())
+    expect(container.querySelector('svg')).not.toBeNull()
+    expect(container.querySelector('[data-label-zone="evaporacion"]')!.textContent).toContain('Evaporación')
+  })
+
   it('un fallo dice el porqué', () => {
     render(<OrderView exercise={order} onAnswered={vi.fn()} showFeedback />)
     for (const n of [/Llueve/, /Se evapora/, /Se forman nubes/]) fireEvent.click(screen.getByRole('button', { name: n }))
@@ -141,6 +184,16 @@ describe('MatchView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lluvia/ }))
     fireEvent.click(comprobar())
     expect(answered(onAnswered).check.correct).toBe(true)
+  })
+
+  it('un fallo señala el dibujo cuando hay zona', () => {
+    render(<MatchView exercise={{ ...match, focus: 'sol' }} onAnswered={vi.fn()} showFeedback />)
+    fireEvent.click(screen.getByRole('button', { name: /Sube/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Lluvia/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Baja/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Vapor/ }))
+    fireEvent.click(comprobar())
+    expect(document.querySelector('[data-ring="sol"]')).not.toBeNull()
   })
 
   it('un fallo dice el porqué', () => {

@@ -8,6 +8,12 @@ import s from './Ciencias.module.css'
 
 const TITLE: Record<ScienceTopic, string> = { agua: 'El ciclo del agua', atm: 'Las capas de la atmósfera' }
 
+/** The names of the zones that carry a label, to explain a drawing after a mistake. */
+export const ZONE_NAMES: Record<string, string> = {
+  evaporacion: 'Evaporación', condensacion: 'Condensación', precipitacion: 'Precipitación', recogida: 'Recogida',
+  troposfera: 'Troposfera', estratosfera: 'Estratosfera', mesosfera: 'Mesosfera', termosfera: 'Termosfera', exosfera: 'Exosfera',
+}
+
 /** Does the topic have a drawing yet? */
 export const hasArt = (topic: ScienceTopic): boolean => topic === 'agua'
 

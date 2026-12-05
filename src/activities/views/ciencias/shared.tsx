@@ -12,11 +12,12 @@ export const useT = () => useActivityHost().t
 export const focusOf = (ex: ScienceExercise, flow: AnswerFlow): string | null =>
   flow.result && !flow.result.correct ? ex.focus ?? null : null
 
-/** After a mistake: why the answer is the answer. The bar already says it when it shows the feedback itself. */
+/** After a mistake: why the answer is the answer. Not when the result's own feedback already is that text (the bar or the
+    host says it: checkScience answers with `why`), so it never shows twice. */
 export function Why({ ex, flow }: { ex: ScienceExercise; flow: AnswerFlow }) {
   const t = useT()
   const r = flow.result
-  if (!r || r.correct || (flow.showFeedback && r.feedback === ex.why)) return null
+  if (!r || r.correct || r.feedback === ex.why) return null
   return <p className={s.why} role="note">{t(ex.why)}</p>
 }
 
