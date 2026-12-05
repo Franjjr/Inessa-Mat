@@ -15,6 +15,7 @@ const entries: GalleryEntry[] = [
   { title: 'WaterCycleArt · con huecos (slot)', width: 760, render: () => <WaterCycleArt title={TITLE} slot={(z) => (WATER_LABEL_ZONES.includes(z) ? hole(z) : null)} /> },
   { title: 'WaterCycleArt · cuento paso a paso (sol, mar, evaporación)', width: 760, render: () => <WaterCycleArt title={TITLE} show={['sol', 'mar', 'evaporacion']} labels={{ evaporacion: 'Evaporación' }} /> },
   { title: 'WaterCycleArt · foco en condensación (fallo)', width: 760, render: () => <WaterCycleArt title={TITLE} focus="condensacion" labels={NAMES} /> },
+  { title: 'WaterCycleArt · foco en recogida (fallo)', width: 760, render: () => <WaterCycleArt title={TITLE} focus="recogida" labels={NAMES} /> },
   { title: 'WaterCycleArt · pequeño (480 px)', width: 480, render: () => <WaterCycleArt title={TITLE} labels={NAMES} /> },
 ]
 

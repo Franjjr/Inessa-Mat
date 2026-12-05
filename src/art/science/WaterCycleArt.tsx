@@ -14,10 +14,10 @@ const ARROW = '#7c3aed'
 const RINGS: Record<WaterZone, { cx: number; cy: number; rx: number; ry: number }> = {
   sol: { cx: 120, cy: 90, rx: 80, ry: 80 },
   mar: { cx: 170, cy: 515, rx: 175, ry: 100 },
-  evaporacion: { cx: 310, cy: 285, rx: 120, ry: 140 },
-  condensacion: { cx: 590, cy: 118, rx: 125, ry: 75 },
-  precipitacion: { cx: 680, cy: 225, rx: 110, ry: 85 },
-  recogida: { cx: 505, cy: 372, rx: 105, ry: 30 },
+  evaporacion: { cx: 290, cy: 270, rx: 135, ry: 150 },
+  condensacion: { cx: 480, cy: 95, rx: 240, ry: 95 },
+  precipitacion: { cx: 720, cy: 160, rx: 170, ry: 125 },
+  recogida: { cx: 468, cy: 358, rx: 165, ry: 62 },
   montana: { cx: 770, cy: 330, rx: 150, ry: 120 },
   rio: { cx: 480, cy: 420, rx: 200, ry: 40 },
   subterranea: { cx: 600, cy: 530, rx: 330, ry: 50 },
@@ -43,7 +43,7 @@ function Arrow({ d, head, badge, n }: { d: string; head: { x: number; y: number;
       <g transform={`translate(${head.x} ${head.y}) rotate(${head.deg})`}>
         <path d="M17,0 L-7,-14 L-7,14 Z" fill={ARROW} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       </g>
-      <circle cx={badge.x} cy={badge.y} r={19} fill="#facc15" stroke={INK} strokeWidth={3.5} />
+      <circle data-badge={n} cx={badge.x} cy={badge.y} r={19} fill="#facc15" stroke={INK} strokeWidth={3.5} />
       <text x={badge.x} y={badge.y + 8} textAnchor="middle" fontFamily="var(--font-display), system-ui, sans-serif" fontWeight={800} fontSize={25} fill={INK}>{n}</text>
     </g>
   )
@@ -54,11 +54,9 @@ export function WaterCycleArt({ show = 'all', focus = null, labels, slot, title 
   const tid = 'wc' + raw.replace(/[^a-zA-Z0-9]/g, '')
   const on = (z: WaterZone) => show === 'all' || show.includes(z)
   const zone = (z: WaterZone, children: React.ReactNode) => {
-    const r = RINGS[z]
     return (
       <g key={z} className={s.zone} data-zone={z} data-on={on(z)} data-focus={focus === z ? 'true' : undefined}>
         {children}
-        {focus === z && <ellipse className={s.ring} cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} />}
       </g>
     )
   }
@@ -133,6 +131,7 @@ export function WaterCycleArt({ show = 'all', focus = null, labels, slot, title 
             <path d="M905,498 C810,520 710,490 610,525 S440,562 330,562 S300,564 318,566" fill="none" stroke={INK} strokeWidth={26} strokeLinecap="round" />
             <path d="M905,498 C810,520 710,490 610,525 S440,562 330,562 S300,564 318,566" fill="none" stroke="#7dd3fc" strokeWidth={17} strokeLinecap="round" />
             <path className={s.flow} d="M905,498 C810,520 710,490 610,525 S440,562 330,562 S300,564 318,566" />
+            <path d="M790,481 L790,507" fill="none" stroke="#60a5fa" strokeWidth={3.5} strokeLinecap="round" strokeDasharray="2 7" />
             {[[790, 445], [790, 470]].map(([x, y]) => (
               <path key={y} transform={`translate(${x} ${y})`} d="M0,-11 C7,-2 8,5 0,8 C-8,5 -7,-2 0,-11 Z" fill="#60a5fa" stroke={INK} strokeWidth={2.2} />
             ))}
@@ -144,7 +143,7 @@ export function WaterCycleArt({ show = 'all', focus = null, labels, slot, title 
             {[262, 300, 338].map((x, i) => (
               <path key={x} className={s.vapor} style={{ animationDelay: `${-i * 0.7}s` }} d={`M${x},398 q16,-22 0,-44 t0,-44 t0,-44 t0,-44 t0,-44`} />
             ))}
-            <Arrow d="M300,386 C348,332 360,262 392,208" head={{ x: 392, y: 208, deg: -59.7 }} badge={{ x: 351, y: 295 }} n={1} />
+            <Arrow d="M270,388 C330,332 355,262 392,208" head={{ x: 392, y: 208, deg: -55.6 }} badge={{ x: 340, y: 297 }} n={1} />
           </g>
         ))}
 
@@ -169,9 +168,13 @@ export function WaterCycleArt({ show = 'all', focus = null, labels, slot, title 
 
         {zone('recogida', (
           <g>
-            <Arrow d="M575,366 C530,366 480,374 436,380" head={{ x: 436, y: 380, deg: 172.2 }} badge={{ x: 505, y: 371 }} n={4} />
+            <Arrow d="M600,366 C530,378 440,386 335,392" head={{ x: 335, y: 392, deg: 176.7 }} badge={{ x: 481, y: 381 }} n={4} />
           </g>
         ))}
+        {/* El anillo de foco va fuera de los grupos de zona: no hereda su atenuación. */}
+        {focus && (
+          <ellipse className={s.ring} data-ring={focus} cx={RINGS[focus].cx} cy={RINGS[focus].cy} rx={RINGS[focus].rx} ry={RINGS[focus].ry} />
+        )}
       </svg>
 
       {WATER_LABEL_ZONES.map((z) => {

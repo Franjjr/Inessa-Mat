@@ -24,8 +24,8 @@ export const ATM_LABEL_ZONES: AtmZone[] = ['troposfera', 'estratosfera', 'mesosf
 
 /** Centro de cada etiqueta del ciclo del agua, en unidades del viewBox 1000×620. */
 export const WATER_ANCHORS: Partial<Record<WaterZone, { x: number; y: number }>> = {
-  evaporacion: { x: 125, y: 300 },
+  evaporacion: { x: 285, y: 160 },
   condensacion: { x: 330, y: 40 },
-  precipitacion: { x: 860, y: 55 },
-  recogida: { x: 170, y: 510 },
+  precipitacion: { x: 800, y: 62 },
+  recogida: { x: 450, y: 335 },
 }

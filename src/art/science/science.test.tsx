@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { AtmosphereArt, WaterCycleArt, ATM_LABEL_ZONES, WATER_LABEL_ZONES } from './index'
+import { AtmosphereArt, WaterCycleArt, ATM_LABEL_ZONES, WATER_ANCHORS, WATER_LABEL_ZONES } from './index'
 import * as art from '../index'
 
 describe('WaterCycleArt', () => {
@@ -43,6 +43,24 @@ describe('WaterCycleArt', () => {
     expect(svg).toHaveAttribute('viewBox', '0 0 1000 620')
     expect(svg.querySelector('title')).toHaveTextContent('El ciclo del agua')
     expect(screen.getByRole('img', { name: 'El ciclo del agua' })).toBeInTheDocument()
+  })
+})
+
+describe('etiquetas junto a su flecha', () => {
+  it('el ancla de cada etiqueta queda a menos de 200 unidades de la insignia de su número', () => {
+    const { container } = render(<WaterCycleArt title="t" />)
+    WATER_LABEL_ZONES.forEach((z, i) => {
+      const b = container.querySelector(`circle[data-badge="${i + 1}"]`)!
+      const a = WATER_ANCHORS[z]!
+      const d = Math.hypot(Number(b.getAttribute('cx')) - a.x, Number(b.getAttribute('cy')) - a.y)
+      expect(d).toBeLessThan(200)
+    })
+  })
+  it('el anillo de foco no está dentro de ninguna zona atenuable, ni con la zona apagada', () => {
+    const { container } = render(<WaterCycleArt title="t" show={['sol']} focus="recogida" />)
+    const ring = container.querySelector('[data-ring="recogida"]')!
+    expect(ring).toBeInTheDocument()
+    expect(ring.closest('g[data-on]')).toBeNull()
   })
 })
 
