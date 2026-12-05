@@ -6,9 +6,12 @@ import type { AttemptRecord, ISODate, MasteryMap, ProgressState, SessionRecord, 
 import { availableTopics, CIENCIAS_SYLLABUS, skillLevel, type SkillLevel } from '@/content/syllabus'
 import { describeSkill } from '../describe'
 import { SCIENCE_SKILLS } from '../skills'
+import { termsOf } from './exercises'
+import { normalizeScienceText } from './text'
 import { minutesOfSubject } from '../subjects'
 import { EXAM_LENGTH, examMark } from './exam'
-import { SCIENCE_STEPS, scienceTopicOf, stepFlag, type ScienceStep } from './skills'
+import { SCIENCE_SKILL_TEXT, SCIENCE_STEPS, scienceTopicOf, stepFlag, type ScienceStep } from './skills'
+import type { ScienceTopic } from '../skills'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const CONFUSION_DAYS = 30
@@ -18,12 +21,19 @@ export interface ScienceTopicReport {
   topicId: string
   title: string
   steps: Record<ScienceStep, boolean>
-  /** Every idea of the topic with how well it is known, the ones still being learnt first. */
-  ideas: { skill: SkillKey; text: string; level: SkillLevel }[]
-  /** Terms taken for another in the last 30 days (sci-confusion), most frequent first. */
+  /** Every idea of the topic with how well it is known: the ones that fail most first, then the ones still being learnt. */
+  ideas: { skill: SkillKey; text: string; level: SkillLevel; /** Wrong answers in the last 30 days. */ misses: number }[]
+  /** Terms of the topic (a step, a layer) taken for another in the last 30 days (sci-confusion), most frequent first. True or false, sentences, pairs and lists are left out. */
   confusions: { given: string; expected: string; times: number }[]
   /** The exam of the topic, newest first. */
   exams: { at: ISODate; mark: number }[]
+}
+
+/** The names of the steps or layers of a topic that the corrector knows (`termsOf`): the only terms worth saying «confunde X con Y» about. */
+function keyTerms(topic: ScienceTopic): Set<string> {
+  const known = termsOf(topic)
+  const names = SCIENCE_SKILLS.filter((k) => k.startsWith(`cie:${topic}:`) && !/:(orden|ideas)$/.test(k)).map((k) => normalizeScienceText(SCIENCE_SKILL_TEXT[k].short))
+  return new Set(names.filter((n) => known.has(n)))
 }
 
 const LEVEL_ORDER: Record<SkillLevel, number> = { learning: 0, unseen: 1, known: 2, memorised: 3 }
@@ -38,11 +48,15 @@ export function scienceReport(input: {
     if (!topic) return []
     const prefix = `cie:${topic}:`
 
+    const terms = keyTerms(topic)
+    const misses = new Map<SkillKey, number>()
     const counted = new Map<string, { given: string; expected: string; times: number }>()
     for (const a of attempts) {
-      if (a.errorType !== 'sci-confusion' || a.graded === false || !a.skill.startsWith(prefix)) continue
+      if (a.correct || a.graded === false || !a.skill.startsWith(prefix)) continue
       const at = Date.parse(a.createdAt)
       if (!(at >= t - CONFUSION_DAYS * DAY_MS && at <= t)) continue
+      misses.set(a.skill, (misses.get(a.skill) ?? 0) + 1)
+      if (a.errorType !== 'sci-confusion' || !terms.has(normalizeScienceText(a.given)) || !terms.has(normalizeScienceText(a.expected))) continue
       const key = `${a.given}\u0000${a.expected}`
       const c = counted.get(key) ?? { given: a.given, expected: a.expected, times: 0 }
       c.times += 1
@@ -55,8 +69,8 @@ export function scienceReport(input: {
       .map((s) => ({ at: s.startedAt, mark: examMark(Array.from({ length: s.summary!.attempts }, (_, i) => ({ correct: i < s.summary!.correct }))) }))
 
     const ideas = SCIENCE_SKILLS.filter((skill) => skill.startsWith(prefix))
-      .map((skill) => ({ skill, text: describeSkill(skill), level: skillLevel(mastery[skill]?.box) }))
-      .sort((x, y) => LEVEL_ORDER[x.level] - LEVEL_ORDER[y.level])
+      .map((skill) => ({ skill, text: describeSkill(skill), level: skillLevel(mastery[skill]?.box), misses: misses.get(skill) ?? 0 }))
+      .sort((x, y) => y.misses - x.misses || LEVEL_ORDER[x.level] - LEVEL_ORDER[y.level])
 
     return [{
       topicId: syllabusTopic.id,
@@ -76,11 +90,11 @@ export function scienceReport(input: {
 export function scienceAdvice(topic: ScienceTopicReport): string {
   const confusion = topic.confusions[0]
   if (confusion) {
-    return `Confunde «${confusion.given}» con «${confusion.expected}»: pídele que te explique con sus palabras qué pasa en cada una, mirando el dibujo del tema.`
+    return `Pídele que te explique la diferencia entre «${confusion.given}» y «${confusion.expected}», mirando el dibujo del tema.`
   }
   if (!topic.steps.cuento) return 'Que empiece por el cuento del tema: es corto y se lee con calma. Sentaos juntos si quiere.'
   if (!topic.steps.juegos) return 'Después del cuento, los juegos le ayudan a fijar los nombres. Con un ratito al día basta.'
-  if (!topic.steps.examen) return 'Cuando se sienta lista, que haga el examen de prueba: es para saber qué repasar, no para sacar nota.'
+  if (!topic.steps.examen) return 'Cuando se sienta con ganas, que haga el examen de prueba: es para saber qué repasar, no para sacar nota.'
   const last = topic.exams[0]
   const learning = topic.ideas.filter((i) => i.level === 'learning')
   if (learning.length > 0 || (last && last.mark < 7)) {

@@ -45,7 +45,7 @@ export interface LearningData {
   /** Every attempt but the handwriting ones, so a crowd of pen tries cannot push the placement tests out of the window. */
   attempts: AttemptRecord[]
   sessions: SessionRecord[]
-  /** Every Ciencias session ever (the exam marks go back further than the week). Optional: when missing, Ciencias reads `sessions`. */
+  /** Every Ciencias session ever (the exam marks go back further than the week; `sessions` is the last week). Optional: when missing, Ciencias reads `sessions`. */
   scienceSessions?: SessionRecord[]
   /** The handwriting (Caligrafía) attempts only. Optional: when missing, Caligrafía reads `attempts`. */
   handwriting?: AttemptRecord[]
@@ -75,13 +75,12 @@ export function useLearningData(childId: string, progressUpdatedAt?: string): { 
       .then(() => Promise.all([
         getMastery(childId),
         listAttempts(childId, { limit: ATTEMPT_LIMIT, skipHandwriting: true }),
-        listSessions(childId, { since }),
         listAttempts(childId, { limit: ATTEMPT_LIMIT }),
         listPlacementAttempts(childId, PLACEMENT_ACTIVITIES),
         listSessions(childId),
       ]))
-      .then(([mastery, recent, sessions, all, placed, everySession]) => {
-        if (alive) setData({ mastery, attempts: withPlacements(recent, placed), sessions, scienceSessions: everySession.filter((x) => x.summary?.subject === 'science'), handwriting: all.filter((a) => a.skill.startsWith('calig:')) })
+      .then(([mastery, recent, all, placed, everySession]) => {
+        if (alive) setData({ mastery, attempts: withPlacements(recent, placed), sessions: everySession.filter((x) => x.startedAt >= since), scienceSessions: everySession.filter((x) => x.summary?.subject === 'science'), handwriting: all.filter((a) => a.skill.startsWith('calig:')) })
       })
       .catch((e: unknown) => { if (alive) setError(errorMessage(e, 'No hemos podido leer lo que ha practicado.')) })
     return () => { alive = false }

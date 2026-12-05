@@ -33,10 +33,17 @@ describe('ScienceCard', () => {
     expect(screen.getByText(/Último examen de prueba/)).toHaveTextContent('7 sobre 10')
     expect(screen.getByText(/Su mejor nota: 9/)).toBeInTheDocument()
     const ideas = screen.getByRole('list', { name: 'Ideas de El ciclo del agua' })
-    expect(within(ideas).getByText('Aprendiendo')).toBeInTheDocument()
-    expect(within(ideas).getByText('De memoria')).toBeInTheDocument()
+    expect(within(ideas).getByText('Trabajando')).toBeInTheDocument()
+    expect(within(ideas).getByText('Dominado')).toBeInTheDocument()
     expect(screen.getByText('Confunde «condensación» con «evaporación» (3 veces)')).toBeInTheDocument()
     expect(screen.getByText(/Para casa:/)).toBeInTheDocument()
+  })
+
+  it('does not say «pendiente» and «no ha hecho» together: exam done with no mark saved', () => {
+    const r = scienceReport({ progress: { flags: { 'cie:agua:examen': true } } as unknown as ProgressState, mastery: {}, attempts: [], sessions: [], now: NOW })
+    render(<ScienceCard report={r} childName="Lía" />)
+    expect(screen.getByText('Ha hecho el examen de prueba, pero su nota no está guardada en este dispositivo.')).toBeInTheDocument()
+    expect(screen.queryByText(/Todavía no ha hecho el examen/)).not.toBeInTheDocument()
   })
 
   it('uses no jargon of the engine', () => {
@@ -67,6 +74,10 @@ describe('ScienceSection', () => {
   it('reads the exam marks from every Ciencias session, not only the week', () => {
     render(<ScienceSection childName="Lía" enabled progress={empty} data={{ ...data, scienceSessions: [exam('old', 40, 6)] }} loadError={null} />)
     expect(screen.getByText(/Último examen de prueba/)).toHaveTextContent('6 sobre 10')
+  })
+  it('shows the empty state when the data is read but the progress is not', () => {
+    render(<ScienceSection childName="Lía" enabled progress={null} data={data} loadError={null} />)
+    expect(screen.getAllByText(/Lía todavía no ha empezado este tema/)).toHaveLength(2)
   })
   it('shows the error inside the section while nothing is read', () => {
     render(<ScienceSection childName="Lía" enabled progress={empty} data={null} loadError="No se pudo" />)

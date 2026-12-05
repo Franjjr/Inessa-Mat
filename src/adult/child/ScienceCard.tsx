@@ -14,7 +14,8 @@ import adult from '../shared/adult.module.css'
 type Report = ReturnType<typeof scienceReport>
 
 const STEP_TEXT: Record<ScienceStep, string> = { cuento: 'El cuento', juegos: 'Los juegos', contado: 'Cuéntalo con sus palabras', examen: 'El examen de prueba' }
-const LEVEL_TEXT: Record<SkillLevel, string> = { unseen: 'Sin ver', learning: 'Aprendiendo', known: 'Lo sabe', memorised: 'De memoria' }
+/** The words the temario card uses (Dominado / Trabajando / Sin empezar). */
+const LEVEL_TEXT: Record<SkillLevel, string> = { unseen: 'Sin empezar', learning: 'Trabajando', known: 'Dominado', memorised: 'Dominado' }
 
 const markText = (mark: number) => String(mark).replace('.', ',')
 
@@ -54,7 +55,11 @@ function TopicBlock({ topic, childName }: { topic: ScienceTopicReport; childName
           {best && best.mark > last.mark && <> Su mejor nota: {markText(best.mark)} ({formatDate(best.at)}).</>}
         </p>
       ) : (
-        <p className={adult.muted}>Todavía no ha hecho el examen de prueba.</p>
+        <p className={adult.muted}>
+          {topic.steps.examen
+            ? 'Ha hecho el examen de prueba, pero su nota no está guardada en este dispositivo.'
+            : 'Todavía no ha hecho el examen de prueba.'}
+        </p>
       )}
 
       {seen.length > 0 && (
@@ -111,10 +116,10 @@ export function ScienceSection({ childName, enabled, progress, data, loadError }
   childName: string; enabled: boolean; progress: ProgressState | null; data: LearningData | null; loadError: string | null
 }) {
   const report = useMemo(() => {
-    if (!data || !progress) return null
+    if (!data) return null
     return {
       attempts: attemptsOf(data.attempts, 'science').length,
-      report: scienceReport({ progress, mastery: data.mastery, attempts: data.attempts, sessions: data.scienceSessions ?? data.sessions, now: new Date() }),
+      report: scienceReport({ progress: progress ?? { flags: {} } as ProgressState, mastery: data.mastery, attempts: data.attempts, sessions: data.scienceSessions ?? data.sessions, now: new Date() }),
     }
   }, [data, progress])
 

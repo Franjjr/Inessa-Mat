@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { newMastery } from '@/engine'
+import '@/content' // registers the real banks: the terms of a topic come from them
+import { examMark, newMastery } from '@/engine'
 import type { AttemptRecord, MasteryMap, ProgressState, SessionRecord } from '@/types'
 import { scienceAdvice, scienceReport } from '../report'
 
@@ -49,6 +50,19 @@ describe('scienceReport', () => {
     ])
   })
 
+  it('keeps only pairs of terms of the topic: no true/false, no sentences, no pairs, no lists of names', () => {
+    const r = run({
+      attempts: [
+        attempt({ id: 'tf', given: 'Falso', expected: 'Verdadero', kind: 'sci-choice' }),
+        attempt({ id: 'sentence', given: 'porque pesan demasiado', expected: 'porque el sol las empuja' }),
+        attempt({ id: 'match', kind: 'sci-match', given: 'Sol → condensación, nube → evaporación', expected: 'Sol → evaporación, nube → condensación' }),
+        attempt({ id: 'list', kind: 'sci-label', given: 'condensación, evaporación, recogida', expected: 'evaporación, condensación, precipitación' }),
+        attempt({ id: 'ok' }),
+      ],
+    })
+    expect(water(r).confusions).toEqual([{ given: 'condensación', expected: 'evaporación', times: 1 }])
+  })
+
   it('ignores confusions older than 30 days, retry rows and other topics', () => {
     const r = run({
       attempts: [
@@ -85,6 +99,26 @@ describe('scienceReport', () => {
     expect(ideas[0].text).toMatch(/^Recogida/)
     expect(ideas.find((i) => i.skill === 'cie:agua:orden')?.level).toBe('known')
     expect(ideas.find((i) => i.skill === 'cie:agua:ideas')?.level).toBe('unseen')
+  })
+
+  it('puts first the ideas that fail most in the last 30 days, then by level', () => {
+    const mastery: MasteryMap = { 'cie:agua:orden': { ...newMastery('cie:agua:orden'), box: 1 } }
+    const ideas = water(run({
+      mastery,
+      attempts: [
+        attempt({ id: 'm1', skill: 'cie:agua:recogida', errorType: 'other' }), attempt({ id: 'm2', skill: 'cie:agua:recogida', errorType: 'other' }),
+        attempt({ id: 'm3', skill: 'cie:agua:ideas', errorType: 'other' }),
+      ],
+    })).ideas
+    expect(ideas.map((i) => i.skill).slice(0, 3)).toEqual(['cie:agua:recogida', 'cie:agua:ideas', 'cie:agua:orden'])
+    expect(ideas[0].misses).toBe(2)
+  })
+
+  it('the mark is examMark of the exam: 10 answers with a «No lo sé» among the failures', () => {
+    const results = [...Array(8).fill(true), false, false].map((correct) => ({ correct }))
+    const r = run({ sessions: [session('e', '2026-12-04T10:00:00.000Z', 8)] })
+    expect(water(r).exams[0].mark).toBe(examMark(results))
+    expect(water(r).exams[0].mark).toBe(8)
   })
 
   it('adds the minutes of science of the last 7 days only', () => {

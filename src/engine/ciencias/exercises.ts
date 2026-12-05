@@ -73,7 +73,7 @@ export function buildScience(kind: ExerciseKind | null, skill: SkillKey, rng: Rn
 // ---------------------------------------------------------------- checking
 
 /** The terms of a topic the bank teaches (what a wrong answer can be taken for), normalized. */
-function termsOf(topic: ScienceTopic): Set<string> {
+export function termsOf(topic: ScienceTopic): Set<string> {
   const terms = new Set<string>()
   for (const [skill, questions] of Object.entries(scienceBank())) {
     if (!skill.startsWith(`cie:${topic}:`)) continue
