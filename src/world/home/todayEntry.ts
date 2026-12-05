@@ -4,6 +4,7 @@
 import { classForTopic, isClassDone } from '@/content/classes'
 import { syllabusFor, topicTitle, type Syllabus } from '@/content/syllabus'
 import { topicOfToday, masteryOf, subjectOffered, teachableCourse, teachableEnglishCourse, type LessonSubject } from '@/engine'
+import { nextScienceStep } from '@/world/ciencias/logic'
 import { sessionDoneKey } from '@/world/session/logic'
 import { SUBJECTS, type MasteryMap, type ProgressState, type SubjectId } from '@/types'
 
@@ -42,6 +43,8 @@ export function todayEntry({ grade, mastery, progress, subject = 'math', sound =
   sound?: boolean
   now?: Date
 }): TodayEntry {
+  // Ciencias has no class or session of the day: «Hoy» opens the step of its topic that is next (nextScienceStep).
+  if (subject === 'science') return { kind: 'sesion', ...nextScienceStep(progress, mastery, now) }
   const course = syllabusFor(subject, grade)
   // Lengua and English name the topic their planner teaches (the same teachable view); maths reads its whole temario. Every
   // subject keeps the topic of today's class (topicOfToday), as its session does.

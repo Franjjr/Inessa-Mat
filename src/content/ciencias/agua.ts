@@ -322,5 +322,6 @@ export const AGUA: ScienceTopicDef = {
   mnemonic: 'Sube, se junta, cae y vuelve',
   story: cuento,
   explain: explicacion,
+  retell: 'Cuéntale a {pet} el viaje de Gotita con tus palabras.',
   bank,
 }

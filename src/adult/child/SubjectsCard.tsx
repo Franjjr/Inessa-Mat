@@ -14,6 +14,7 @@ import s from './child.module.css'
 const DESCRIPTION: Partial<Record<SubjectId, string>> = {
   language: 'Gramática, ortografía, vocabulario y lectura.',
   english: 'Vocabulario, frases y números en inglés.',
+  science: 'El ciclo del agua: cuento, juegos, contarlo y un examen de prueba.',
 }
 
 /** Why a child outside 3.º cannot switch a subject on: Lengua and English are for 3.º (for now). */

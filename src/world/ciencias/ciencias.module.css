@@ -1,0 +1,100 @@
+/* Pantallas de Ciencias de la niña: solo lo que añaden a las hojas de la sesión (session.module.css). Tokens, sin colores sueltos. */
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelfCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 220px;
+  padding: var(--sp-4);
+  border: var(--sticker-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sticker-shadow);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shelfArt { display: block; width: 150px; }
+.shelfName { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); }
+.shelfDone { font-size: var(--fs-sm); color: var(--c-ink-soft); }
+
+.topic { gap: var(--sp-4); }
+.topicArt { width: 100%; display: flex; justify-content: center; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 132px;
+  padding: var(--sp-3);
+  box-sizing: border-box;
+  border: var(--sticker-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sticker-shadow);
+  font: inherit;
+  color: var(--c-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.stepOpen { background: var(--c-surface); }
+.stepDone { background: var(--c-surface); border-color: var(--c-success); }
+.stepClosed { background: var(--c-surface); opacity: 0.6; box-shadow: none; cursor: default; }
+
+.stepNum {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-md);
+  color: var(--c-ink-soft);
+}
+
+.stepDone .stepNum { color: var(--c-success); }
+.stepGlyph { font-size: 2rem; line-height: 1; }
+.stepName { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); }
+.stepNote { font-size: var(--fs-sm); color: var(--c-ink-soft); }
+
+.retell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .retell { grid-template-columns: minmax(0, 1fr); }
+}
+
+.retellSide { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); text-align: center; }
+.retellText { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); color: var(--c-ink); }

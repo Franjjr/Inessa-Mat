@@ -12,7 +12,7 @@ import {
   templateContext,
 } from '@/content'
 import { speech } from '@/audio'
-import { DAILY_MINUTES, dueSkills, ENGLISH_SESSION_MINUTES, masteryOf } from '@/engine'
+import { DAILY_MINUTES, dueSkills, ENGLISH_SESSION_MINUTES, masteryOf, scienceDueSkills } from '@/engine'
 import { listAssignmentsForChild, updateProgress, useActiveChild, useMastery, useProgress, useSyncStatus } from '@/data'
 import { Button, Pill, Screen, Spinner, toast } from '@/ui'
 import { SUBJECTS } from '@/types'
@@ -28,11 +28,13 @@ const SESSION_KICKER: Partial<Record<SubjectId, string>> = {
   math: `Mi sesión de hoy · ${DAILY_MINUTES} min`,
   language: `Ahora, Lengua · ${DAILY_MINUTES} min`,
   english: `Ahora, Inglés · ${ENGLISH_SESSION_MINUTES} min`,
+  science: 'Ahora, Ciencias',
 }
 const SESSION_TEXT: Partial<Record<SubjectId, string>> = {
   math: 'Calentamiento, lo nuevo, mezcla y un problema.',
   language: 'Lectura, ortografía y palabras.',
   english: 'Palabras, frases y números, y un juego al final.',
+  science: 'Un cuento, juegos, contarlo y un examen de prueba.',
 }
 
 const SYNC_LABEL: Record<SyncStatus['state'], string> = {
@@ -105,6 +107,7 @@ export default function ChildHomeScreen() {
   const nextWorld = next ? getWorld(next.worldId, season.id) : undefined
   const nextDef = next ? getNode(next.worldId, next.nodeId, season.id) : undefined
   const due = dueSkills(masteryOf(mastery, 'math'), new Date(), 50).length
+  const scienceDue = scienceDueSkills(mastery, new Date()).length
   const available = progress.stars - progress.starsSpent
   const unlockedWorlds = season.worlds.filter((w) => isWorldUnlocked(progress, w.id))
   const { subjects: subjectIds, chips: chipIds } = homeSubjects(child.settings.subjects, child.grade)
@@ -144,7 +147,7 @@ export default function ChildHomeScreen() {
   }
 
   return (
-    <Screen className={view === 'english' ? `${s.screen} ${s.english}` : s.screen}>
+    <Screen className={view === 'english' ? `${s.screen} ${s.english}` : view === 'science' ? `${s.screen} ${s.science}` : s.screen}>
       <WorldBackground id="home" vividness={0.45 + 0.55 * (crystalCount / season.worlds.length)} />
 
       <header className={s.top}>
@@ -234,6 +237,8 @@ export default function ChildHomeScreen() {
 
           <div className={`${s.tiles}${quiet}`}>
             {view === 'math' && due > 0 && <Tile label={`Repasar · ${due}`} tone="violet" onClick={() => navigate('/play/review')} />}
+            {view === 'science' && <Tile label="Mis temas" tone="green" onClick={() => navigate('/play/ciencias')} />}
+            {view === 'science' && scienceDue > 0 && <Tile label={`Repasar · ${scienceDue}`} tone="violet" onClick={() => navigate('/play/ciencias/repaso')} />}
             {view === 'english' && <Tile label="Isla de Inglés" tone="green" onClick={() => navigate(`/play/w/${ISLAND_ID}`)} />}
             <Tile label="Jugar" tone="blue" onClick={() => navigate('/play/free')} />
             <Tile label="Mis premios" tone="yellow" onClick={() => navigate('/play/premios')} />

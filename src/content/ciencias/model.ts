@@ -27,6 +27,8 @@ export interface ScienceTopicDef {
   story: StoryDef
   /** «Cuéntaselo a {pet}»: the model explanation, on the whole drawing. */
   explain: StoryDef
+  /** What the child is asked in «Cuéntalo» ({pet} is her companion); without it, a line made from the title. */
+  retell?: string
   bank: ScienceBank
 }
 

@@ -285,3 +285,18 @@ describe('todayEntry: maths and Lengua keep the topic of today\'s class', () => 
     }
   })
 })
+
+describe('todayEntry: Ciencias', () => {
+  it('«Hoy» usa el paso que toca del tema, sin clase', () => {
+    expect(todayEntry({ grade: 3, mastery: {}, progress: progress(), subject: 'science', now: new Date(NOW) })).toEqual({
+      kind: 'sesion', title: expect.stringContaining('El ciclo del agua'), to: '/play/ciencias/cie-agua/cuento',
+    })
+    const withStory = { ...progress(), flags: { 'cie:agua:cuento': true } }
+    expect(todayEntry({ grade: 3, mastery: {}, progress: withStory, subject: 'science', now: new Date(NOW) }).to).toBe('/play/ciencias/cie-agua/juegos')
+  })
+
+  it('con Matemáticas y Ciencias activadas, la casa ofrece Ciencias', () => {
+    expect(homeSubjects(['math', 'science'], 2).subjects).toContain('science')
+    expect(homeSubjects(['math', 'science'], 3).subjects).toContain('science')
+  })
+})

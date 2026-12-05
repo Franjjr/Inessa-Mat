@@ -16,6 +16,10 @@ const FreePlayScreen = lazy(() => import('@/world/free/FreePlayScreen'))
 const DailyReviewScreen = lazy(() => import('@/world/review/DailyReviewScreen'))
 const DailySessionScreen = lazy(() => import('@/world/session/DailySessionScreen'))
 const PlacementScreen = lazy(() => import('@/world/placement/PlacementScreen'))
+const ScienceShelfScreen = lazy(() => import('@/world/ciencias/ScienceShelfScreen'))
+const ScienceTopicScreen = lazy(() => import('@/world/ciencias/ScienceTopicScreen'))
+const ScienceStoryScreen = lazy(() => import('@/world/ciencias/ScienceStoryScreen'))
+const ScienceExplainScreen = lazy(() => import('@/world/ciencias/ScienceExplainScreen'))
 const ScienceExamScreen = lazy(() => import('@/world/ciencias/ScienceExamScreen'))
 const ClassLessonScreen = lazy(() => import('@/world/clase/ClassScreen'))
 const AlbumScreen = lazy(() => import('@/world/album/AlbumScreen'))
@@ -89,6 +93,10 @@ export function AppRoutes() {
         <Route path="/play/prueba" element={<RequireChild><PlacementScreen /></RequireChild>} />
         <Route path="/play/prueba-lengua" element={<RequireChild><PlacementScreen subject="language" /></RequireChild>} />
         <Route path="/play/ingles" element={<RequireChild><DailySessionScreen subject="english" /></RequireChild>} />
+        <Route path="/play/ciencias" element={<RequireChild><ScienceShelfScreen /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId" element={<RequireChild><ScienceTopicScreen /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/cuento" element={<RequireChild><ScienceStoryScreen /></RequireChild>} />
+        <Route path="/play/ciencias/:topicId/cuentalo" element={<RequireChild><ScienceExplainScreen /></RequireChild>} />
         <Route path="/play/ciencias/repaso" element={<RequireChild><DailySessionScreen subject="science" scienceMode="repaso" /></RequireChild>} />
         <Route path="/play/ciencias/:topicId/examen" element={<RequireChild><ScienceExamScreen /></RequireChild>} />
         <Route path="/play/ciencias/:topicId/juegos" element={<RequireChild><DailySessionScreen subject="science" scienceMode="juegos" /></RequireChild>} />
