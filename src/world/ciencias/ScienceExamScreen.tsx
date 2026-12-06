@@ -56,7 +56,11 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
   const results = useRef<{ correct: boolean }[]>([])
   const { mode } = useInputMode()
   const shownAt = useRef(performance.now())
-  useEffect(() => { shownAt.current = performance.now() }, [index])
+  useEffect(() => {
+    shownAt.current = performance.now()
+    // A new question starts at the top, with «No lo sé» in view: the last one may have left the page scrolled to «Siguiente».
+    if (window.scrollY > 0) window.scrollTo(0, 0)
+  }, [index])
 
   useEffect(() => {
     if (exs || !child) return
@@ -168,12 +172,16 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
       </div>
       <div className={`${s.stage} ${s.stageEnd}`}>
         <div className={s.card}>
-          <p className={s.blockChip}>{topicName} · {label}</p>
+          {/* «No lo sé» sits on the top row, beside the question number (as in the lessons): always in view when a question
+              opens, even when the question is too tall for a low tablet; under it, it fell below the window. */}
+          <div className={x.top}>
+            <p className={`${s.blockChip} ${x.chip}`}>{topicName} · {label}</p>
+            {!answered && <Button size="sm" disabled={closing} variant="secondary" onClick={dontKnow}>No lo sé</Button>}
+          </div>
           <FitToScreen>
             <ExerciseView key={index} exercise={current} allowHints={false} showFeedback={false} examMode onAnswered={onAnswered} />
           </FitToScreen>
         </div>
-        {!answered && <Button disabled={closing} variant="secondary" onClick={dontKnow}>No lo sé</Button>}
         {answered && (
           <Button size="lg" variant="success" disabled={closing} onClick={() => void next()}>{index + 1 < total ? 'Siguiente' : 'Terminar'}</Button>
         )}

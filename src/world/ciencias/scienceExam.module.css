@@ -1,4 +1,18 @@
 /* Examen de prueba de Ciencias: solo lo que añade a las hojas de la sesión (session.module.css). */
+
+/* Top row of a question: the chip, and «No lo sé» at the right (a finger-sized button, wraps under on a narrow phone). */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.top > button { min-height: 48px; min-width: 48px; }
+
+.chip { margin: 0; }
 .result {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);

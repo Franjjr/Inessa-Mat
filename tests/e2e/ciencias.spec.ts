@@ -284,6 +284,10 @@ for (const viewport of VIEWPORTS) {
         const view = page.locator('section[data-kind]').first()
         const kind = (await view.getAttribute('data-kind')) ?? ''
         const check = view.getByRole('button', { name: /Comprobar/ }).last()
+        // «No lo sé» in the window as the question opens, with no «Más abajo» (the question may not fit, it may).
+        const dontKnow = page.getByRole('button', { name: 'No lo sé' })
+        await settleRect(dontKnow)
+        expect(await inWindow(dontKnow), `«No lo sé» a la vista al abrir la pregunta ${q + 1} (${kind})`).toBe(true)
         if (kind === 'sci-label' && !(await view.getByRole('group', { name: 'Palabras' }).isVisible().catch(() => false))) {
           // Written: the first gap, then ✓ on the keyboard moves to the next empty one, which stays in view with the keys.
           written++
@@ -328,6 +332,25 @@ for (const viewport of VIEWPORTS) {
       expect(written).toBeGreaterThanOrEqual(1)
       await expect(page.getByLabel(/^Nota: .* sobre 10$/)).toBeVisible()
       await tapReachable(page, page.getByRole('button', { name: 'Volver' }), '«Volver» tras la nota', { click: false })
+    })
+
+    test('en el examen, «No lo sé» se pulsa sin bajar en cada pregunta y lleva a la nota', async ({ page }) => {
+      test.setTimeout(120_000)
+      await coarsePointer(page)
+      await seedDemo(page)
+      await devSettings(page, { subjects: ['math', 'science'], voice: false, storyVoice: false })
+      await devFlag(page, 'cie:agua:cuento')
+      await devFlag(page, 'cie:agua:juegos')
+      await page.goto('/play/ciencias/cie-agua/examen')
+      for (let q = 0; q < 10; q++) {
+        await expect(page.getByText(new RegExp(`Pregunta ${q + 1} de 10`))).toBeVisible()
+        const dontKnow = page.getByRole('button', { name: 'No lo sé' })
+        await settleRect(dontKnow)
+        expect(await inWindow(dontKnow), `«No lo sé» a la vista en la pregunta ${q + 1}`).toBe(true)
+        await tapReachableDown(page, dontKnow, `«No lo sé» (pregunta ${q + 1})`)
+        await tapReachable(page, page.getByRole('button', { name: q < 9 ? 'Siguiente' : 'Terminar' }), q < 9 ? '«Siguiente»' : '«Terminar»')
+      }
+      await expect(page.getByLabel('Nota: 0 sobre 10')).toBeVisible()
     })
   })
 }
