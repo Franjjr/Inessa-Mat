@@ -1,7 +1,7 @@
 /* Subjects: which school subject a skill key belongs to. Lengua skills start with `lng:`, English with `eng:`; every other key is maths.
    Maths readers filter first (masteryOf / attemptsOf), so Lengua and English rows never reach a maths plan, count or report.
    Flags are OR-merged forever (src/data/merge.ts), so the Lengua and English flags and keys never reuse a maths name. */
-import type { MasteryMap, SessionRecord, SessionSubject, SkillKey, SubjectId } from '@/types'
+import type { ChildSettings, MasteryMap, SessionRecord, SessionSubject, SkillKey, SubjectId } from '@/types'
 
 /** The subjects that have their own sessions and placement. */
 export type LessonSubject = Extract<SubjectId, 'math' | 'language' | 'english' | 'science'>
@@ -74,6 +74,15 @@ export function subjectOfSession(session: Pick<SessionRecord, 'summary'>): Sessi
 /** The grades a subject is offered to, for the subjects that are not for every course (every other one is offered to all). */
 const offeredFor3 = (grade?: number) => grade === undefined || grade === 3
 const OFFERED_TO: Partial<Record<SubjectId, (grade?: number) => boolean>> = { language: offeredFor3, english: offeredFor3 }
+
+/** The subjects the adult has on for a child. Ciencias came on for every child on 2026-12-09: until the adult chooses the
+    subjects again (subjectsChosen, saved by the adult area), Ciencias is on whatever the stored list says; afterwards the
+    list stands as saved, so turning Ciencias off sticks. A profile with no list has maths and Ciencias. */
+export function enabledSubjects(settings: Pick<ChildSettings, 'subjects' | 'subjectsChosen'> | undefined): SubjectId[] {
+  const saved = settings?.subjects ?? ['math']
+  if (settings?.subjectsChosen || saved.includes('science')) return saved
+  return [...saved, 'science']
+}
 
 /** Whether a child of this course is offered a subject. Lengua and English are the 3.º ones (a child without a course follows 3.º). */
 export function subjectOffered(subject: SubjectId, grade?: number): boolean {

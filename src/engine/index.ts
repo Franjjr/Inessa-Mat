@@ -156,7 +156,7 @@ export { calendarSkill, clockConvertSkill, clockReadSkill, clockSetSkill, timeDu
 
 /** Subjects: Lengua skills (lng:) apart from maths; maths readers filter with masteryOf / attemptsOf first. */
 export {
-  attemptsOf, ENGLISH_SESSION_MINUTES, handwritingAttempts, handwritingMastery, isHandwritingSkill, masteryOf, minutesOfSubject, placementFlags,
+  attemptsOf, enabledSubjects, ENGLISH_SESSION_MINUTES, handwritingAttempts, handwritingMastery, isHandwritingSkill, masteryOf, minutesOfSubject, placementFlags,
   subjectOffered, subjectOfSession, subjectOfSkill,
 } from './subjects'
 export type { LessonSubject } from './subjects'

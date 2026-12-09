@@ -58,6 +58,10 @@ export interface ChildSettings {
   bigCells: boolean
   /** Subjects the adult has enabled for this child (adult area). The child only sees these. */
   subjects: SubjectId[]
+  /** The adult has chosen the subjects since Ciencias came on for every child (2026-12-09). Absent = not yet: Ciencias is
+   *  on whatever `subjects` says (see enabledSubjects). Saved with every change of subjects, so turning Ciencias off sticks.
+   *  Never in DEFAULT_CHILD_SETTINGS: stored settings are spread over the defaults, and an old profile must read as absent. */
+  subjectsChosen?: boolean
   /** How the child's school subtracts (pedir prestado or me llevo una): every subtraction uses it. Only the grown-up
    *  chooses it (adult area). Old profiles may hold a retired method ('parts', 'line'): it is read as 'borrow'. */
   subMethod: SubMethod
@@ -85,7 +89,7 @@ export const DEFAULT_CHILD_SETTINGS: ChildSettings = {
   timedActivities: true,
   handedness: 'right',
   bigCells: false,
-  subjects: ['math'],
+  subjects: ['math', 'science'],
   subMethod: 'borrow',
   divMethod: 'galera',
   tableMethod: null,

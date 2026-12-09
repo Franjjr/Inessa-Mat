@@ -12,7 +12,7 @@ import {
   templateContext,
 } from '@/content'
 import { speech } from '@/audio'
-import { DAILY_MINUTES, dueSkills, ENGLISH_SESSION_MINUTES, masteryOf, scienceDueSkills } from '@/engine'
+import { DAILY_MINUTES, dueSkills, enabledSubjects, ENGLISH_SESSION_MINUTES, masteryOf, scienceDueSkills } from '@/engine'
 import { listAssignmentsForChild, updateProgress, useActiveChild, useMastery, useProgress, useSyncStatus } from '@/data'
 import { Button, Pill, Screen, Spinner, toast } from '@/ui'
 import { SUBJECTS } from '@/types'
@@ -110,7 +110,7 @@ export default function ChildHomeScreen() {
   const scienceDue = scienceDueSkills(mastery, new Date()).length
   const available = progress.stars - progress.starsSpent
   const unlockedWorlds = season.worlds.filter((w) => isWorldUnlocked(progress, w.id))
-  const { subjects: subjectIds, chips: chipIds } = homeSubjects(child.settings.subjects, child.grade)
+  const { subjects: subjectIds, chips: chipIds } = homeSubjects(enabledSubjects(child.settings), child.grade)
   const subjects = SUBJECTS.filter((sub) => subjectIds.includes(sub.id))
   const chips = SUBJECTS.filter((sub) => chipIds.includes(sub.id))
   const view = picked ?? homeSubject(subjectIds, progress)

@@ -1,7 +1,8 @@
-/* Subjects of one child. Maths and Lengua are switched on and off here; the other subjects are announced as «Próximamente».
-   Lengua is the 3.º course: a child of another course cannot switch it on. At least one subject is always active. */
+/* Subjects of one child, switched on and off here; the ones without content are announced as «Próximamente». Lengua and
+   English are the 3.º course: a child of another course cannot switch them on. At least one subject is always active.
+   Ciencias is on for every child until the adult saves a choice here (enabledSubjects, subjectsChosen). */
 import { useState } from 'react'
-import { subjectOffered } from '@/engine'
+import { enabledSubjects, subjectOffered } from '@/engine'
 import { updateChild } from '@/data'
 import { SUBJECTS, type ChildProfile, type SubjectId } from '@/types'
 import { toast } from '@/ui'
@@ -25,7 +26,7 @@ const NOT_OFFERED_HINT: Partial<Record<SubjectId, string>> = {
 
 export function SubjectsCard({ child }: { child: ChildProfile }) {
   const [error, setError] = useState<string | null>(null)
-  const active: SubjectId[] = child.settings.subjects ?? ['math']
+  const active: SubjectId[] = enabledSubjects(child.settings)
 
   const change = async (id: SubjectId, on: boolean) => {
     setError(null)
@@ -35,7 +36,7 @@ export function SubjectsCard({ child }: { child: ChildProfile }) {
       return
     }
     try {
-      await updateChild(child.id, { settings: { ...child.settings, subjects: next } })
+      await updateChild(child.id, { settings: { ...child.settings, subjects: next, subjectsChosen: true } })
       toast('Cambio guardado')
     } catch (e) {
       setError(errorMessage(e, 'No hemos podido guardar el cambio. Inténtalo otra vez.'))

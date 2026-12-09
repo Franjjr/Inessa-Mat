@@ -1,5 +1,5 @@
 /* Ciencias de 3.º, el ciclo del agua de principio a fin (y, al final, que la atmósfera está en la estantería y su cuento se
-   abre) con una pantalla táctil: el adulto activa Ciencias en su zona, la niña la
+   abre) con una pantalla táctil: el adulto ve Ciencias encendida en su zona, la niña la
    abre en la casa, ve el cuento entero tocando (con sus dos predicciones), juega los Juegos (al menos dos respuestas, y falla a
    propósito un «poner nombres» y un «ordenar» para ver que sus botones siguen al alcance), sale, recarga y ve sus pasos: el
    cuento hecho, los juegos y «Cuéntalo» abiertos. Corre a 1000 × 490 (una tablet baja) y a 1280 × 800 con una pantalla táctil
@@ -44,8 +44,9 @@ async function coarsePointer(page: Page): Promise<void> {
   })
 }
 
-/** The adult area: creates the PIN and switches Ciencias on for the first child, through the real screens. */
-async function adultTurnsScienceOn(page: Page): Promise<void> {
+/** The adult area: creates the PIN and finds Ciencias already on for the first child (on for every child since 2026-12-09,
+    the demo child included, saved with maths only); switching it off and on again saves the choice. Through the real screens. */
+async function adultFindsScienceOn(page: Page): Promise<void> {
   await seedDemo(page, '/adult')
   await expect(page.getByRole('heading', { name: 'Crea tu PIN' })).toBeVisible()
   const pad = page.getByRole('group', { name: 'Teclado numérico' })
@@ -59,6 +60,8 @@ async function adultTurnsScienceOn(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/adult\/child\//)
   const science = page.getByRole('switch', { name: 'Ciencias' })
   await science.scrollIntoViewIfNeeded()
+  await expect(science).toHaveAttribute('aria-checked', 'true')
+  await science.click()
   await expect(science).toHaveAttribute('aria-checked', 'false')
   await science.click()
   await expect(science).toHaveAttribute('aria-checked', 'true')
@@ -180,9 +183,9 @@ for (const viewport of VIEWPORTS) {
     test.use({ viewport, hasTouch: true })
     test.beforeEach(({}, testInfo) => { test.skip(testInfo.project.name !== 'ipad', 'el viewport lo fija el propio test') })
 
-    test('el adulto la activa, la niña ve el cuento, juega y los pasos quedan hechos tras recargar', async ({ page }) => {
+    test('el adulto la encuentra encendida, la niña ve el cuento, juega y los pasos quedan hechos tras recargar', async ({ page }) => {
       await coarsePointer(page)
-      await adultTurnsScienceOn(page)
+      await adultFindsScienceOn(page)
       await devSettings(page, { voice: false, storyVoice: false })
 
       // The child's home: the picker has Ciencias; «Hoy» offers the story.

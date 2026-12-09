@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { MasteryMap, SkillMastery } from '@/types'
+import { DEFAULT_CHILD_SETTINGS, type MasteryMap, type SkillMastery } from '@/types'
 import { newMastery } from '@/engine'
 import { activitySubjectOfSession, activitySubjectOfSkill } from '@/data/summary'
-import { masteryOf, minutesOfSubject, placementFlags, subjectOfSession, subjectOfSkill, subjectOffered } from '../subjects'
+import { enabledSubjects, masteryOf, minutesOfSubject, placementFlags, subjectOfSession, subjectOfSkill, subjectOffered } from '../subjects'
 
 const now = new Date('2026-12-05T10:00:00.000Z')
 const m = (skill: string): SkillMastery => ({ ...newMastery(skill, now), box: 2, attempts: 3, correct: 2 })
@@ -42,5 +42,27 @@ describe('Ciencias como asignatura', () => {
 
   it('placementFlags(science) solo completa el Record', () => {
     expect(placementFlags('science')).toEqual({ done: 'placementCiencias', requested: 'placementCienciasRequested' })
+  })
+})
+
+describe('Ciencias encendida para todos (enabledSubjects)', () => {
+  it('un perfil antiguo, sin elegir asignaturas desde entonces, tiene Ciencias además de lo suyo', () => {
+    expect(enabledSubjects({ subjects: ['math'] })).toEqual(['math', 'science'])
+    expect(enabledSubjects({ subjects: ['math', 'language'] })).toEqual(['math', 'language', 'science'])
+    expect(enabledSubjects(undefined)).toEqual(['math', 'science'])
+  })
+
+  it('no la repite si ya estaba', () => {
+    expect(enabledSubjects({ subjects: ['math', 'science'] })).toEqual(['math', 'science'])
+  })
+
+  it('si el adulto ya eligió las asignaturas, se respeta, también con Ciencias apagada', () => {
+    expect(enabledSubjects({ subjects: ['math'], subjectsChosen: true })).toEqual(['math'])
+    expect(enabledSubjects({ subjects: ['language'], subjectsChosen: true })).toEqual(['language'])
+  })
+
+  it('un niño nuevo empieza con Matemáticas y Ciencias', () => {
+    expect(enabledSubjects(DEFAULT_CHILD_SETTINGS)).toEqual(['math', 'science'])
+    expect(DEFAULT_CHILD_SETTINGS.subjectsChosen).toBeUndefined()
   })
 })

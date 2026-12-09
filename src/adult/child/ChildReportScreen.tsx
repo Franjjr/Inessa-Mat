@@ -9,7 +9,7 @@ import { CompanionArt } from '@/art'
 import { songStars, songTables } from '@/world/cancion/logic'
 import { clearInkSamples, eraseChild, exportChildData, getChildSummary, getProgress, useChildren } from '@/data'
 import { season1, seasonOf } from '@/content'
-import { subjectOffered } from '@/engine'
+import { enabledSubjects, subjectOffered } from '@/engine'
 import type { ChildSummary, CompanionSpecies, ProgressState } from '@/types'
 import { Button, toast } from '@/ui'
 import { AdultPage } from '../shared/AdultPage'
@@ -221,7 +221,7 @@ export default function ChildReportScreen() {
         childId={childId}
         childName={name}
         grade={child?.grade}
-        enabled={!!child && (child.settings.subjects ?? ['math']).includes('language') && subjectOffered('language', child.grade)}
+        enabled={!!child && enabledSubjects(child.settings).includes('language') && subjectOffered('language', child.grade)}
         progress={progress}
         data={learning.data}
         loadError={learning.error}
@@ -229,7 +229,7 @@ export default function ChildReportScreen() {
       <EnglishSection
         childId={childId}
         childName={name}
-        enabled={!!child && (child.settings.subjects ?? ['math']).includes('english') && subjectOffered('english', child.grade)}
+        enabled={!!child && enabledSubjects(child.settings).includes('english') && subjectOffered('english', child.grade)}
         speakingOn={child?.settings.speaking?.on === true}
         progress={progress}
         data={learning.data}
@@ -237,7 +237,7 @@ export default function ChildReportScreen() {
       />
       <ScienceSection
         childName={name}
-        enabled={!!child && (child.settings.subjects ?? ['math']).includes('science') && subjectOffered('science', child.grade)}
+        enabled={!!child && enabledSubjects(child.settings).includes('science') && subjectOffered('science', child.grade)}
         progress={progress}
         data={learning.data}
         loadError={learning.error}

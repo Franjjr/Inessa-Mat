@@ -1,9 +1,10 @@
 /* The subjects card of a child: English is on offer to 3.º (or a child with no course), with its description; a child of
    another course sees it disabled. */
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { ChildProfile } from '@/types'
 import { DEFAULT_CHILD_SETTINGS } from '@/types'
+import { updateChild } from '@/data'
 import { SubjectsCard } from './SubjectsCard'
 
 vi.mock('@/data', () => ({ updateChild: vi.fn(async () => undefined) }))
@@ -35,5 +36,20 @@ describe('SubjectsCard: English', () => {
     const row = within(rowOf('Inglés'))
     expect(row.getByRole('switch').hasAttribute('disabled')).toBe(true)
     expect(row.getByText(/Pronto/)).toBeTruthy()
+  })
+})
+
+describe('SubjectsCard: Ciencias encendida para todos', () => {
+  it('un perfil antiguo con solo Matemáticas ve Ciencias encendida', () => {
+    render(<SubjectsCard child={child(4, ['math'])} />)
+    expect(within(rowOf('Ciencias')).getByRole('switch').getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('al apagarla se guarda la elección (subjectsChosen), para que no vuelva a encenderse', async () => {
+    vi.mocked(updateChild).mockClear()
+    render(<SubjectsCard child={child(4, ['math'])} />)
+    fireEvent.click(within(rowOf('Ciencias')).getByRole('switch'))
+    await vi.waitFor(() => expect(updateChild).toHaveBeenCalled())
+    expect(vi.mocked(updateChild).mock.calls[0][1]).toMatchObject({ settings: { subjects: ['math'], subjectsChosen: true } })
   })
 })
