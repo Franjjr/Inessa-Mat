@@ -159,11 +159,20 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
   useEffect(() => {
     if (!beat) return
     if (line?.sfx) sfx.play(line.sfx as SfxName)
-    if (autoRead) speakLine()
     // Without automatic reading, a line the child asked for stops when the story moves on.
-    else if (talking) stopLine()
-    // Runs once per beat: the sound and the spoken line belong to that beat only.
+    if (!autoRead && talking) stopLine()
+    // Runs once per beat: the sound belongs to that beat only.
   }, [index])
+
+  /** The beat whose line was read automatically: each line is read once, when its beat opens or, for the first beat, as
+      soon as the child has loaded (useActiveChild has no child on its first render, so autoRead starts false). */
+  const autoReadBeat = useRef(-1)
+  useEffect(() => {
+    if (!beat || !autoRead || autoReadBeat.current === index) return
+    autoReadBeat.current = index
+    speakLine()
+    // speakLine reads the current line; it changes only with the beat.
+  }, [index, autoRead])
 
   // Leaving the story cuts the voice if it was the one speaking.
   useEffect(() => () => { if (reading.current > 0) speech.stop() }, [])

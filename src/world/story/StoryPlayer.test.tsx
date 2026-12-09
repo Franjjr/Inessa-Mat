@@ -11,10 +11,17 @@ vi.mock('@/audio', async (importOriginal) => {
 })
 
 const settings = { sound: true, voice: true, storyVoice: true }
+/** false: the child is still loading (useActiveChild's first render, before its database read). */
+const childState = { loaded: true }
 vi.mock('@/data', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data')>()
   const child = { id: 'c1', nickname: 'Inessa', gender: 'f', companion: { species: 'dragon', gender: 'm', name: 'Chispa' } }
-  return { ...actual, useActiveChild: () => ({ child: { ...child, settings } as unknown as ChildProfile, loading: false, setActiveChild: () => {} }) }
+  return {
+    ...actual,
+    useActiveChild: () => (childState.loaded
+      ? { child: { ...child, settings } as unknown as ChildProfile, loading: false, setActiveChild: () => {} }
+      : { child: null, loading: true, setActiveChild: () => {} }),
+  }
 })
 
 // The art is not under test.
@@ -39,9 +46,21 @@ beforeEach(() => {
   speechMock.stop.mockImplementation(() => finish())
   settings.voice = true
   settings.storyVoice = true
+  childState.loaded = true
 })
 
 describe('StoryPlayer · escuchar', () => {
+  it('reads the first line once the child has loaded (the first render has no child yet), and only once', () => {
+    childState.loaded = false
+    const { rerender } = render(<StoryPlayer story={story} onDone={() => undefined} />)
+    expect(speechMock.say).not.toHaveBeenCalled()
+    childState.loaded = true
+    rerender(<StoryPlayer story={story} onDone={() => undefined} />)
+    expect(speechMock.say).toHaveBeenCalledTimes(1)
+    rerender(<StoryPlayer story={story} onDone={() => undefined} />)
+    expect(speechMock.say).toHaveBeenCalledTimes(1)
+  })
+
   it('with automatic reading on, the line is read and «Escuchar otra vez» is there, with «Parar» while it speaks', async () => {
     render(<StoryPlayer story={story} onDone={() => undefined} />)
     expect(speechMock.say).toHaveBeenCalledTimes(1)

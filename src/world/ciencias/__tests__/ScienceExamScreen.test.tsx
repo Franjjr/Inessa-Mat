@@ -92,6 +92,8 @@ describe('ScienceExamScreen', () => {
     start()
     expect(await screen.findByText(/Pregunta 1 de 10/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
+    // The question can be heard, as in the Juegos.
+    expect(screen.getByRole('button', { name: /Escuchar/ })).toBeInTheDocument()
     expect(state.props[0]).toMatchObject({ allowHints: false, showFeedback: false, examMode: true })
     expect(host).toMatchObject({ subject: 'science' })
     await user.click(screen.getByRole('button', { name: 'Responder' }))

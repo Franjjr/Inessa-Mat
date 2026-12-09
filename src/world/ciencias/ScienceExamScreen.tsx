@@ -8,10 +8,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ExerciseView, useActivityHost } from '@/activities'
 import { FitToScreen } from '@/activities/shared/FitToScreen'
+import { ListenButton } from '@/activities/shared/ListenButton'
 import { StarIcon } from '@/art'
 import { CIENCIAS_SYLLABUS } from '@/content/syllabus'
 import { updateProgress, useActiveChild, useProgress } from '@/data'
 import { buildScienceExam, createRng, describeSkill, examMark, examRewardKey, examStars, examToReview, markText, scienceTopicOf, stepFlag } from '@/engine'
+import { statementFor } from '@/engine/statement'
 import { useInputMode } from '@/ink'
 import { BackButton, Button, Screen, Spinner } from '@/ui'
 import type { ExerciseOutcome, ScienceExercise, SkillKey } from '@/types'
@@ -172,11 +174,17 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
       </div>
       <div className={`${s.stage} ${s.stageEnd}`}>
         <div className={s.card}>
-          {/* «No lo sé» sits on the top row, beside the question number (as in the lessons): always in view when a question
-              opens, even when the question is too tall for a low tablet; under it, it fell below the window. */}
+          {/* «Escuchar» and «No lo sé» sit on the top row, beside the question number (as in the lessons): always in view when
+              a question opens, even when the question is too tall for a low tablet; under it, «No lo sé» fell below the window. */}
           <div className={x.top}>
             <p className={`${s.blockChip} ${x.chip}`}>{topicName} · {label}</p>
-            {!answered && <Button size="sm" disabled={closing} variant="secondary" onClick={dontKnow}>No lo sé</Button>}
+            {!answered && (
+              <div className={x.topActions}>
+                {/* «Escuchar» reads the question, as in the Juegos: reading it aloud is not a hint. */}
+                <ListenButton key={index} text={statementFor(current)} />
+                <Button size="sm" disabled={closing} variant="secondary" onClick={dontKnow}>No lo sé</Button>
+              </div>
+            )}
           </div>
           <FitToScreen>
             <ExerciseView key={index} exercise={current} allowHints={false} showFeedback={false} examMode onAnswered={onAnswered} />
