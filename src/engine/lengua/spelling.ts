@@ -1,4 +1,4 @@
-/* Ortografía de Lengua de 3.º: la letra que falta (c/qu, g/gu/gü, r/rr, mp/mb y la mayúscula inicial), los signos de una
+/* Ortografía de Lengua de 3.º: la letra que falta (c/qu, z/c, g/gu/gü, r/rr, mp/mb y la mayúscula inicial), los signos de una
    frase (. , ¿? ¡!) y el dictado (una palabra o una frase que dice la voz de la app). Los bancos son propios y están
    elegidos para que, cambiando el hueco por otra opción, no salga otra palabra real («pe_o» con pero o perro no sirve).
    Las pistas nunca dan la letra ni la palabra: el nivel 1 recuerda cómo escuchar, el 2 enseña otras palabras, el 3 manda
@@ -10,7 +10,7 @@ import { hashString, pick, shuffle } from '../rng'
 import { parseSkill } from '../skills'
 import { compareText, missingMark, normalizeAnswer } from './text'
 
-type Group = 'c-qu' | 'g-gu' | 'r-rr' | 'mp-mb' | 'mayusculas'
+type Group = 'c-qu' | 'z-c' | 'g-gu' | 'r-rr' | 'mp-mb' | 'mayusculas'
 
 /** A word and the letters of its gap: word.slice(from, to) is the right group, options[0] is that group. */
 interface GapItem { word: string; from: number; to: number; options: string[] }
@@ -31,6 +31,28 @@ const GAPS: Record<Group, GapItem[]> = {
     { word: 'saco', from: 2, to: 3, options: ['c', 'qu'] },
     { word: 'chocolate', from: 3, to: 4, options: ['c', 'qu'] },
     { word: 'chaqueta', from: 3, to: 5, options: ['qu', 'c'] },
+  ],
+  // za, zo, zu y la z final; ce, ci. Ninguna da otra palabra con la otra letra (zorro no: «corro» existe; pozo no: «poco»;
+  // plaza no: «placa»; taza no: «taca»).
+  'z-c': [
+    { word: 'zapato', from: 0, to: 1, options: ['z', 'c'] },
+    { word: 'zumo', from: 0, to: 1, options: ['z', 'c'] },
+    { word: 'zanahoria', from: 0, to: 1, options: ['z', 'c'] },
+    { word: 'azúcar', from: 1, to: 2, options: ['z', 'c'] },
+    { word: 'azul', from: 1, to: 2, options: ['z', 'c'] },
+    { word: 'erizo', from: 3, to: 4, options: ['z', 'c'] },
+    { word: 'corazón', from: 4, to: 5, options: ['z', 'c'] },
+    { word: 'lápiz', from: 4, to: 5, options: ['z', 'c'] },
+    { word: 'pez', from: 2, to: 3, options: ['z', 'c'] },
+    { word: 'cereza', from: 0, to: 1, options: ['c', 'z'] },
+    { word: 'cielo', from: 0, to: 1, options: ['c', 'z'] },
+    { word: 'cebolla', from: 0, to: 1, options: ['c', 'z'] },
+    { word: 'ciruela', from: 0, to: 1, options: ['c', 'z'] },
+    { word: 'cocina', from: 2, to: 3, options: ['c', 'z'] },
+    { word: 'lápices', from: 4, to: 5, options: ['c', 'z'] },
+    { word: 'peces', from: 2, to: 3, options: ['c', 'z'] },
+    { word: 'dulce', from: 3, to: 4, options: ['c', 'z'] },
+    { word: 'cien', from: 0, to: 1, options: ['c', 'z'] },
   ],
   'g-gu': [
     { word: 'guitarra', from: 0, to: 2, options: ['gu', 'g'] },
@@ -159,6 +181,8 @@ export const DICTATION_WORDS: string[] = [
   'escoba', 'lluvia', 'árbol', 'lápiz', 'ventana', 'camión', 'abeja', 'murciélago', 'pingüino', 'guitarra', 'cigarra',
   'carretera', 'lámpara', 'sombrero', 'corazón', 'cebolla', 'gallina', 'elefante', 'jabón', 'mariposa', 'ratón',
   'hueso', 'helado', 'yogur', 'llave', 'zorro', 'zanahoria', 'jamón', 'jardín', 'taxi', 'bombero', 'cuchillo', 'volcán',
+  // El sonido de la zeta: za, zo, zu y ce, ci, y el plural de -z en -ces.
+  'azúcar', 'cielo', 'zumo', 'ciruela', 'lápices', 'peces',
 ]
 
 /** Sentences for dictation: capitals and the final mark are part of what is written. */
@@ -273,6 +297,10 @@ const GAP_TEXT: Record<Group, [string, string]> = {
     'Este sonido «k» se puede escribir de dos formas. Di la palabra despacio y mira la vocal que viene justo después del hueco.',
     'Delante de e o de i se escribe «que» y «qui», y la u no suena. Delante de a, o, u se escribe «ca», «co», «cu». ¿Qué vocal viene después del hueco?',
   ],
+  'z-c': [
+    'Este sonido se puede escribir de dos formas. Di la palabra despacio y mira la vocal que viene justo después del hueco, o si el hueco está al final.',
+    'Delante de e o de i se escribe la ce: «ce», «ci». Delante de a, o, u se escribe la zeta: «za», «zo», «zu»; y al final de la palabra, también la zeta. ¿Qué viene después del hueco?',
+  ],
   'g-gu': [
     'Esta letra puede sonar fuerte o suave según la vocal que venga después. Fíjate si la u se oye o no se oye.',
     'Una u que se oye con la e o con la i lleva dos puntos encima. Prueba las dos formas. ¿Cuál es la correcta?',
@@ -299,7 +327,9 @@ export function hintsSpelling(ex: LngMissingLetterExercise | LngPunctuationExerc
       // Other words of the same group, as examples: never the one asked, and never one that starts with the answer's
       // letters (a capital item would otherwise show its letter on the card).
       const lead = ex.answer.toLocaleLowerCase('es')
-      const others = GAPS[group].filter((g) => g.word !== ex.word && !g.word.toLocaleLowerCase('es').startsWith(lead)).map((g) => g.word)
+      // Nor a word of the same stem (pez when the word is peces, lápiz for lápices): it shows the other spelling of the sound.
+      const kin = (a: string, b: string) => a.slice(0, 3) === b.slice(0, 3) || a.startsWith(b.slice(0, -1)) || b.startsWith(a.slice(0, -1))
+      const others = GAPS[group].filter((g) => g.word !== ex.word && !kin(g.word, ex.word) && !g.word.toLocaleLowerCase('es').startsWith(lead)).map((g) => g.word)
       const off = hashString(ex.id) % others.length
       const examples = [0, 1, 2].map((i) => others[(off + i) % others.length])
       return [hint(1, a), hint(2, 'Estas palabras tienen el mismo sonido o la misma duda:', 'words', { words: examples }), hint(3, c)]

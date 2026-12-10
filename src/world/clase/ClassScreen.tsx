@@ -4,7 +4,7 @@
    lesson. Leaving («Salir») marks nothing, so a class left half-way starts again next time. Exercises are drawn from
    the child, the topic and the moment the visit starts, so they stay the same during one visit but differ on the next. */
 import { useMemo, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LessonPlayer, useActivityHost } from '@/activities'
 import type { ExerciseOutcome, SubjectId } from '@/types'
 import { classForMethods, classForTopic, markClassDone, type ClassDef, type ClassFinish } from '@/content/classes'
@@ -39,8 +39,16 @@ export default function ClassScreen() {
   )
 }
 
+/** Where a class opened from elsewhere goes back to: only the preparation of a school exam (`{ back: '/play/examen/…' }`). */
+export function classBackOf(state: unknown): string | null {
+  const back = (state as { back?: unknown } | null)?.back
+  return typeof back === 'string' && /^\/play\/examen\/[^/]+$/.test(back) ? back : null
+}
+
 function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic: SyllabusTopic; cls: ClassDef; subject: SubjectId }) {
   const navigate = useNavigate()
+  // Opened from «Preparar el examen» («Aprender»): leaving and finishing go back there.
+  const examBack = classBackOf(useLocation().state)
   const host = useActivityHost()
   // The class as the child's school teaches it: her subtraction and division methods (chosen by the grown-up).
   const subMethod = methodFor('sub', host.prefs)
@@ -56,7 +64,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
   )
   const knowItAvailable = exercises.length >= KNOW_IT_COUNT
   const title = topicTitle(topic)
-  const leave = () => navigate('/play')
+  const leave = () => navigate(examBack ?? '/play')
 
   const finish = async (via: ClassFinish) => {
     try {
@@ -93,8 +101,14 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
             <div className={s.intro}>
               <h2 className={s.title}>¡Clase terminada!</h2>
               <div className={s.actions}>
-                <Button size="lg" variant="success" onClick={() => navigate(sessionRouteOf(subject))}>Seguir con la sesión</Button>
-                <Button variant="secondary" onClick={leave}>Volver al inicio</Button>
+                {examBack ? (
+                  <Button size="lg" variant="success" onClick={leave}>Volver a preparar el examen</Button>
+                ) : (
+                  <>
+                    <Button size="lg" variant="success" onClick={() => navigate(sessionRouteOf(subject))}>Seguir con la sesión</Button>
+                    <Button variant="secondary" onClick={leave}>Volver al inicio</Button>
+                  </>
+                )}
               </div>
             </div>
           </div>

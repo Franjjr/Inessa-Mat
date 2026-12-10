@@ -200,7 +200,7 @@ describe('clases de Lengua de 3.º', () => {
     const expected = LENGUA3_SYLLABUS.blocks
       .filter((b) => ['gramatica', 'ortografia', 'vocabulario'].includes(b.id))
       .flatMap((b) => b.topics.map((t) => t.id))
-    expect(expected.length).toBe(18)
+    expect(expected.length).toBe(22)
     for (const id of expected) expect(classForTopic(id, 3, 'language'), id).toBeDefined()
     expect(withClass.map((t) => t.id).sort()).toEqual(expected.slice().sort())
   })

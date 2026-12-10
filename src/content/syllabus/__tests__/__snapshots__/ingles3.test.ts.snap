@@ -42,6 +42,23 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
             "term": 1,
           },
           {
+            "id": "lng-clases-sustantivo",
+            "name": "Clases de sustantivos: individual y colectivo, concreto y abstracto",
+            "ordered": true,
+            "rungs": {
+              "concreto": "Una oveja y un rebaño de juguete; una piedra y un abrazo",
+              "dibujo": "Dos cajas: lo que es uno y lo que es un grupo",
+              "numeros": "Oveja → rebaño; mesa (se toca), alegría (se siente)",
+              "uso": "Los grupos y los sentimientos de una historia",
+            },
+            "skills": [
+              "lng:gram:sustantivo:colectivo",
+              "lng:gram:sustantivo:abstracto",
+            ],
+            "status": "disponible",
+            "term": 1,
+          },
+          {
             "id": "lng-articulo",
             "name": "Artículo: el, la, los, las, un, una",
             "rungs": {
@@ -67,6 +84,21 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
             },
             "skills": [
               "lng:gram:adjetivo",
+            ],
+            "status": "disponible",
+            "term": 1,
+          },
+          {
+            "id": "lng-concordancia",
+            "name": "Concordancia: sustantivo y adjetivo en género y número",
+            "rungs": {
+              "concreto": "Tarjetas de artículo, nombre y adjetivo que se juntan",
+              "dibujo": "Las tres palabras con la misma terminación marcada",
+              "numeros": "Las casas ___ (blanco) → blancas",
+              "uso": "Revisar los grupos de palabras de una descripción",
+            },
+            "skills": [
+              "lng:gram:concordancia",
             ],
             "status": "disponible",
             "term": 1,
@@ -138,6 +170,21 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
             },
             "skills": [
               "lng:orto:c-qu",
+            ],
+            "status": "disponible",
+            "term": 1,
+          },
+          {
+            "id": "lng-z-c",
+            "name": "z y c: za, zo, zu, ce, ci",
+            "rungs": {
+              "concreto": "Sonidos «za» y «ce» con fichas",
+              "dibujo": "Dibujos con la palabra escrita debajo",
+              "numeros": "La letra que falta: _apato, _ielo, lápi_",
+              "uso": "Palabras con z y c en un texto",
+            },
+            "skills": [
+              "lng:orto:z-c",
             ],
             "status": "disponible",
             "term": 1,
@@ -287,6 +334,23 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
             "skills": [
               "lng:voc:diminutivos",
               "lng:voc:aumentativos",
+            ],
+            "status": "disponible",
+            "term": 2,
+          },
+          {
+            "id": "lng-prefijos-sufijos",
+            "name": "Prefijos y sufijos",
+            "ordered": true,
+            "rungs": {
+              "concreto": "Fichas de trocitos que se pegan delante o detrás",
+              "dibujo": "La palabra partida: des + hacer, zapat + ero",
+              "numeros": "Formar la palabra nueva: zapato + -ero",
+              "uso": "Palabras con prefijo y sufijo en un texto",
+            },
+            "skills": [
+              "lng:voc:prefijos",
+              "lng:voc:sufijos",
             ],
             "status": "disponible",
             "term": 2,
@@ -484,6 +548,7 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
           "lng-sustantivo",
           "lng-articulo",
           "lng-c-qu",
+          "lng-z-c",
           "lng-rima",
         ],
       },
@@ -492,6 +557,8 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
         "term": 1,
         "topics": [
           "lng-adjetivo",
+          "lng-clases-sustantivo",
+          "lng-concordancia",
           "lng-g-gu",
           "lng-r-rr",
           "lng-idea-principal",
@@ -524,6 +591,7 @@ exports[`temario de Inglés de 3.º > the maths and Lengua temarios keep their c
         "topics": [
           "lng-adivinanzas-trabalenguas",
           "lng-aumentativos-diminutivos",
+          "lng-prefijos-sufijos",
           "lng-ordenar-sucesos",
         ],
       },

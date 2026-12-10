@@ -7,7 +7,7 @@ import { initialProgress } from '@/content'
 import { recordAttempt, updateProgress } from '@/data'
 import type { ProgressState } from '@/types'
 import { CHILD_ID, makeChild } from '@/world/rewards/testing'
-import ClassScreen from './ClassScreen'
+import ClassScreen, { classBackOf } from './ClassScreen'
 
 const TOPIC = 'resta-3d-prestando'
 
@@ -189,5 +189,26 @@ describe('ClassScreen', () => {
     state.grade = 4
     renderAt('mul-3x1')
     expect(await screen.findByText('HOME')).toBeInTheDocument()
+  })
+
+  it('opened from «Preparar el examen», it goes back there when finished or left', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={[{ pathname: `/play/clase/${TOPIC}`, state: { back: '/play/examen/abc' } }]}>
+        <Routes>
+          <Route path="/play/clase/:topicId" element={<ClassScreen />} />
+          <Route path="/play/examen/:examId" element={<div>PREPARAR</div>} />
+          <Route path="/play" element={<div>HOME</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await user.click(screen.getByRole('button', { name: '¡Empezar la clase!' }))
+    await user.click(screen.getByRole('button', { name: 'Terminar la lección' }))
+    await user.click(await screen.findByRole('button', { name: 'Volver a preparar el examen' }))
+    expect(await screen.findByText('PREPARAR')).toBeInTheDocument()
+    // Only an exam's preparation is a way back: anything else goes home as before.
+    expect(classBackOf({ back: '/play/examen/abc' })).toBe('/play/examen/abc')
+    expect(classBackOf({ back: 'https://ejemplo.com' })).toBeNull()
+    expect(classBackOf(null)).toBeNull()
   })
 })

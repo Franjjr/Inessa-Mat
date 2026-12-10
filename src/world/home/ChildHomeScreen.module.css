@@ -376,3 +376,39 @@
    opacity, so its contrast does not drop. */
 .quiet { filter: saturate(0.5); }
 .quiet:hover, .quiet:focus-within { filter: none; }
+
+/* «Exámenes del cole»: the nearest exam, a bar on top under the greeting (in view on a low tablet, 1000 × 490, without
+   scrolling). It leads to the preparation of the exam. */
+.examBars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.examBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1, 4px) var(--sp-4);
+  width: calc(100% - 2 * var(--page-gutter));
+  min-height: 56px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-5);
+  border: var(--sticker-border);
+  border-radius: var(--r-pill);
+  background: var(--c-pink-soft, #fce7f3);
+  box-shadow: var(--sticker-shadow-sm);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-md);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.examBar:focus-visible { outline: 4px solid var(--c-primary); outline-offset: 3px; }
+.examText { min-width: 0; }
+.examCta { white-space: nowrap; color: var(--c-primary-strong, var(--c-primary)); }
+@media (max-width: 420px) { .examBar { font-size: var(--fs-sm); border-radius: var(--r-lg, 18px); } }

@@ -72,3 +72,12 @@
 .stepDone { color: #14532d; }
 .stepTodo { color: var(--c-ink-mute); }
 .scienceTopic { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* «Exámenes del cole» (SchoolExamsCard): the form (topics by block, with checkboxes) and the list. */
+.examForm { padding: var(--sp-4); border: 2px solid var(--c-surface-2); border-radius: var(--r-lg, 18px); background: var(--c-surface); }
+.examBlock { margin: 0; padding: var(--sp-2) var(--sp-3) var(--sp-3); border: 2px solid var(--c-surface-2); border-radius: var(--r-md); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.examBlock legend { padding: 0 var(--sp-2); font-family: var(--font-display); }
+.examTopic { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap-min); font-size: var(--fs-sm); color: var(--c-ink); cursor: pointer; }
+.examTopic input { width: 22px; height: 22px; flex: none; }
+.examItem { align-items: flex-start; }
+.examPill { display: inline-block; margin-left: var(--sp-2); padding: 2px 10px; border-radius: var(--r-pill); font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); }

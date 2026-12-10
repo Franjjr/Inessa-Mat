@@ -76,6 +76,33 @@ const sustantivo = clase({
   cierre: show('lng-sentence', sen('Lucía compra pan para el perro.', 'Lucía', 'noun'), 'Los sustantivos nombran cosas y personas; los propios llevan mayúscula, y todos tienen género y número.'),
 })
 
+const clasesSustantivo = clase({
+  id: 'lng3-clases-sustantivo',
+  topicId: 'lng-clases-sustantivo',
+  title: 'Clases de sustantivos: individual y colectivo, concreto y abstracto',
+  para: [
+    show('lng-sentence', sen('Una oveja, dos ovejas, tres ovejas…'), 'Hoy {pet} cuenta ovejas para dormirse: una, dos, tres… ¡y aparecen cien! No termina nunca de contarlas.'),
+    show('lng-sentence', sen('Muchas ovejas juntas: un rebaño.', 'rebaño', 'noun'), 'Lumi le da una palabra que vale por todas: rebaño. Es una sola palabra, en singular, y nombra a todo el grupo.'),
+  ],
+  ejemplo: [
+    show('lng-sentence', sen('La oveja come hierba.', 'oveja', 'noun'), 'Oveja es un sustantivo individual: nombra a un solo animal.'),
+    show('lng-sentence', sen('El rebaño come hierba.', 'rebaño', 'noun'), 'Rebaño es un sustantivo colectivo: en singular, nombra a un grupo de ovejas.'),
+    show('lng-sentence', sen('El enjambre vuela hacia la flor.', 'enjambre', 'noun'), 'Con abejas pasa lo mismo: muchas abejas forman un enjambre. Enjambre es colectivo.'),
+    show('lng-sentence', sen('La mesa es de madera.', 'mesa', 'noun'), 'Ahora otra forma de mirar los nombres: la mesa se puede ver y tocar. Es un sustantivo concreto.'),
+    show('lng-sentence', sen('Siento mucha alegría.', 'alegría', 'noun'), 'La alegría no se puede tocar: se siente por dentro. Es un sustantivo abstracto, como el miedo o la amistad.'),
+  ],
+  guiada: [
+    tryIt('lng-sentence', rule('Individual: uno · Colectivo: un grupo'), '¡Te toca! ¿La palabra nombra a uno solo o a un grupo?', { skills: [lenguaSkill('gram', 'sustantivo', 'colectivo')], kinds: ['lng-classify'] }),
+    tryIt('lng-sentence', rule('Individual: uno · Colectivo: un grupo'), '¡Otra! Busca la palabra que nombra a todo el grupo.', { skills: [lenguaSkill('gram', 'sustantivo', 'colectivo')], kinds: ['lng-pair-words'] }),
+  ],
+  sola: [
+    tryIt('lng-sentence', rule('Individual: uno · Colectivo: un grupo'), '¡Tu turno! Empareja a cada uno con su grupo.', { skills: [lenguaSkill('gram', 'sustantivo', 'colectivo')], kinds: ['lng-pair-words'] }),
+    tryIt('lng-sentence', rule('Concreto: se toca · Abstracto: se siente o se piensa'), '¡Tu turno! ¿Lo puedes tocar o solo lo sientes?', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-classify'] }),
+    tryIt('lng-sentence', rule('Concreto: se toca · Abstracto: se siente o se piensa'), '¡Tu turno! Sin pistas: busca la palabra de la clase que te piden.', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-pair-words'] }),
+  ],
+  cierre: show('lng-sentence', sen('oveja → rebaño · mesa · alegría'), 'La regla: individual es uno y colectivo es un grupo; concreto se puede tocar y abstracto solo se siente o se piensa.'),
+})
+
 const articulo = clase({
   id: 'lng3-articulo',
   topicId: 'lng-articulo',
@@ -125,6 +152,33 @@ const adjetivo = clase({
     tryIt('lng-sentence', rule('Dice cómo es: color, tamaño, forma'), '¡Tu turno! Fíjate si el nombre es de uno o de varios.', { skills: [lenguaSkill('gram', 'adjetivo')], kinds: ['lng-transform'] }),
   ],
   cierre: show('lng-sentence', sen('Las casas son grandes y blancas.', 'grandes', 'adj'), 'El adjetivo dice cómo es el nombre, y concuerda con él en género y en número.'),
+})
+
+const concordancia = clase({
+  id: 'lng3-concordancia',
+  topicId: 'lng-concordancia',
+  title: 'Concordancia: sustantivo y adjetivo',
+  para: [
+    show('lng-sentence', sen('Se venden las casas blanco.'), 'Hoy {pet} escribe un cartel para la feria: «Se venden las casas blanco». A Lumi le chirrían los oídos.'),
+    show('lng-sentence', sen('Se venden las casas blancas.', 'blancas', 'adj'), 'Lumi lo arregla: casas es femenino y plural, así que el adjetivo también: blancas. Eso es la concordancia.'),
+  ],
+  ejemplo: [
+    show('lng-sentence', sen('La casa blanca.', 'blanca', 'adj'), 'Casa es femenino y singular: la y blanca van igual que ella.'),
+    show('lng-sentence', sen('Las casas blancas.', 'blancas', 'adj'), 'Si hay muchas casas, todo va en plural: las casas blancas.'),
+    show('lng-sentence', sen('El gato blanco.', 'blanco', 'adj'), 'Gato es masculino: el gato blanco. El adjetivo cambia con el sustantivo.'),
+    show('lng-sentence', sen('La niña es feliz. El niño es feliz.', 'feliz', 'adj'), 'Algunos adjetivos no cambian en género: feliz, grande, verde y alegre valen para los dos.'),
+    show('lng-sentence', sen('Los niños felices.', 'felices', 'adj'), 'Pero sí cambian en número. Y si acaban en z, el plural se escribe con c: feliz, felices.'),
+  ],
+  guiada: [
+    tryIt('lng-sentence', rule('Artículo, sustantivo y adjetivo: mismo género y mismo número'), '¡Te toca! Elige la forma que va con el sustantivo.', { skills: [lenguaSkill('gram', 'concordancia')] }),
+    tryIt('lng-sentence', rule('Artículo, sustantivo y adjetivo: mismo género y mismo número'), '¡Otra! Mira si el sustantivo es masculino o femenino, y si es uno o son varios.', { skills: [lenguaSkill('gram', 'concordancia')] }),
+  ],
+  sola: [
+    tryIt('lng-sentence', rule('Artículo, sustantivo y adjetivo: mismo género y mismo número'), '¡Tu turno! Busca las palabras que van a juego.', { skills: [lenguaSkill('gram', 'concordancia')] }),
+    tryIt('lng-sentence', rule('Artículo, sustantivo y adjetivo: mismo género y mismo número'), '¡Tu turno! Lee cada grupo en voz alta: ¿suena bien?', { skills: [lenguaSkill('gram', 'concordancia')] }),
+    tryIt('lng-sentence', rule('Artículo, sustantivo y adjetivo: mismo género y mismo número'), '¡Tu turno! Sin pistas: mira cómo termina cada palabra.', { skills: [lenguaSkill('gram', 'concordancia')] }),
+  ],
+  cierre: show('lng-sentence', sen('las casas blancas · los niños felices'), 'La regla: el artículo, el sustantivo y el adjetivo van siempre a juego, en género y en número.'),
 })
 
 const verbo = clase({
@@ -229,6 +283,32 @@ const cqu = clase({
     tryIt('lng-sentence', rule('Mira la vocal que viene después de la letra que falta.'), '¡Tu turno! Sin pistas: mira la vocal que viene después.', { skills: [lenguaSkill('orto', 'c-qu')] }),
   ],
   cierre: show('lng-word', wd('queso', 'que-so', 'que'), 'Delante de a, o y u se escribe c, y delante de e e i se escribe qu.'),
+})
+
+const zC = clase({
+  id: 'lng3-z-c',
+  topicId: 'lng-z-c',
+  title: 'z y c',
+  para: [
+    show('lng-word', wd('zapato', 'za-pa-to', 'za'), 'Hoy {pet} escribe «zapato» y «cielo», y las dos empiezan con el mismo sonido. ¿Con zeta o con ce?'),
+    show('lng-sentence', sen('za · zo · zu  ·  ce · ci'), 'Lumi tiene la clave: con a, o y u se escribe z; con e y con i se escribe c.'),
+  ],
+  ejemplo: [
+    show('lng-word', wd('zapato', 'za-pa-to', 'za'), 'Delante de a, o y u, el sonido se escribe con z: za-pa-to.'),
+    show('lng-word', wd('cielo', 'cie-lo', 'cie'), 'Delante de e o de i, el mismo sonido se escribe con c: cie-lo.'),
+    show('lng-word', wd('lápiz', 'lá-piz', 'piz'), 'Al final de la palabra va la z: lá-piz.'),
+    show('lng-word', wd('lápices', 'lá-pi-ces', 'ces'), 'En plural, la z cambia a c, porque detrás viene la e: lá-pi-ces.'),
+  ],
+  guiada: [
+    tryIt('lng-sentence', rule('za, zo, zu · ce, ci · y al final, z'), '¡Te toca! Mira la vocal que viene después de la letra que falta.', { skills: [lenguaSkill('orto', 'z-c')] }),
+    tryIt('lng-sentence', rule('za, zo, zu · ce, ci · y al final, z'), '¡Otra! ¿Viene una a, una o, una u, o viene una e, una i?', { skills: [lenguaSkill('orto', 'z-c')] }),
+  ],
+  sola: [
+    tryIt('lng-sentence', rule('za, zo, zu · ce, ci · y al final, z'), '¡Tu turno! Completa la palabra: ¿qué letra va?', { skills: [lenguaSkill('orto', 'z-c')] }),
+    tryIt('lng-sentence', rule('za, zo, zu · ce, ci · y al final, z'), '¡Tu turno! Cuidado con el final de la palabra.', { skills: [lenguaSkill('orto', 'z-c')] }),
+    tryIt('lng-sentence', rule('za, zo, zu · ce, ci · y al final, z'), '¡Tu turno! Sin pistas: mira lo que viene después.', { skills: [lenguaSkill('orto', 'z-c')] }),
+  ],
+  cierre: show('lng-word', wd('lápices', 'lá-pi-ces', 'ces'), 'La regla: za, zo, zu y ce, ci; y la z del final cambia a c en el plural: lápiz, lápices.'),
 })
 
 const gGu = clase({
@@ -462,6 +542,34 @@ const aumentativosDiminutivos = clase({
   cierre: show('lng-sentence', sen('casa · casita · casona'), 'Cambia la última vocal: -ito o -ita para lo pequeño; -ona, -ote, -ota o -azo para lo grande.'),
 })
 
+const prefijosSufijos = clase({
+  id: 'lng3-prefijos-sufijos',
+  topicId: 'lng-prefijos-sufijos',
+  title: 'Prefijos y sufijos',
+  para: [
+    show('lng-sentence', sen('Hago la cama. ¡Uy! La deshago.'), 'Hoy {pet} hace la cama con mucho cuidado… y salta encima. Lumi se ríe: «¡La has deshecho!».'),
+    show('lng-word', wd('deshacer', 'des+hacer', 'des'), 'Lumi le enseña el truco: «des» es un trocito que se pega delante y da la vuelta al significado. Se llama prefijo.'),
+  ],
+  ejemplo: [
+    show('lng-word', wd('deshacer', 'des+hacer', 'des'), 'El prefijo va delante de la palabra. Des- quiere decir lo contrario: deshacer es lo contrario de hacer.'),
+    show('lng-word', wd('rehacer', 're+hacer', 're'), 'Misma palabra, otro prefijo: re- quiere decir otra vez. Rehacer es hacer otra vez.'),
+    show('lng-word', wd('imposible', 'im+posible', 'im'), 'In- también dice lo contrario. Delante de p y de b se escribe im-: imposible, como en campana.'),
+    show('lng-word', wd('zapatero', 'zapat+ero', 'ero'), 'Los sufijos van al final. Zapato pierde su última vocal y toma -ero: el zapatero arregla zapatos.'),
+    show('lng-word', wd('zapatería', 'zapat+ería', 'ería'), 'Misma palabra, otro sufijo: con -ería es la tienda donde se venden zapatos.'),
+    show('lng-word', wd('miedoso', 'mied+oso', 'oso'), 'Con -oso, la palabra dice que alguien tiene mucho de algo: un miedoso tiene mucho miedo.'),
+  ],
+  guiada: [
+    tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Te toca! Busca el trocito que va delante de la palabra.', { skills: [lenguaSkill('voc', 'prefijos')] }),
+    tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Otra! Piensa en lo que cambia el prefijo.', { skills: [lenguaSkill('voc', 'prefijos')] }),
+  ],
+  sola: [
+    tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Tu turno! Sin pistas: ¿qué prefijo es?', { skills: [lenguaSkill('voc', 'prefijos')] }),
+    tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Tu turno! Ahora el trocito va al final: busca el sufijo.', { skills: [lenguaSkill('voc', 'sufijos')] }),
+    tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Tu turno! Sin pistas: ¿qué nombra la palabra con su sufijo?', { skills: [lenguaSkill('voc', 'sufijos')] }),
+  ],
+  cierre: show('lng-sentence', sen('des + hacer · zapat + ero'), 'La regla: el prefijo va delante y el sufijo, detrás, y los dos cambian lo que quiere decir la palabra.'),
+})
+
 const compuestas = clase({
   id: 'lng3-compuestas',
   topicId: 'lng-compuestas',
@@ -489,7 +597,7 @@ const compuestas = clase({
 
 /** One class for every grammar, spelling and vocabulary topic of the Lengua syllabus (reading and writing have none). */
 export const LENGUA_CLASSES: ClassDef[] = [
-  silabas, sustantivo, articulo, adjetivo, verbo, oracion,
-  mayusculas, cqu, gGu, rRr, mpMb, tonica, signos,
-  abecedario, sinonimosAntonimos, familias, aumentativosDiminutivos, compuestas,
+  silabas, sustantivo, clasesSustantivo, articulo, adjetivo, concordancia, verbo, oracion,
+  mayusculas, cqu, zC, gGu, rRr, mpMb, tonica, signos,
+  abecedario, sinonimosAntonimos, familias, aumentativosDiminutivos, prefijosSufijos, compuestas,
 ]

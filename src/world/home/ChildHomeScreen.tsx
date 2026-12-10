@@ -21,7 +21,11 @@ import type { SyncStatus } from '@/data'
 import { Tile } from './Tile'
 import { homeSubject, homeSubjects, placementBannerOf, todayEntry } from './todayEntry'
 import { currentMission, missionKicker } from '@/world/mision/logic'
+import { examNotice, upcomingExams } from '@/world/examen/logic'
 import s from './ChildHomeScreen.module.css'
+
+/** The school exams on the home at most (the nearest ones): more would push «Hoy» out of a low tablet. */
+const HOME_EXAMS = 3
 
 /** The «Hoy» session card of each subject: its kicker (the subject and its minutes) and what the session holds. */
 const SESSION_KICKER: Partial<Record<SubjectId, string>> = {
@@ -120,6 +124,9 @@ export default function ChildHomeScreen() {
   const mathPlacementPending = !progress.flags?.placement || !!progress.flags?.placementRequested
   const lenguaPlacementPending = !progress.flags?.placementLengua || !!progress.flags?.placementLenguaRequested
   const inglesPlacementPending = !progress.flags?.placementIngles || !!progress.flags?.placementInglesRequested
+  // The school exams from today on (the adult notes them), the nearest first: a bar each on top, before anything else, leading
+  // to its preparation. Not only the nearest: a minitest on Tuesday and an exam on Wednesday are both prepared on Monday.
+  const exams = upcomingExams(child.settings, new Date()).slice(0, HOME_EXAMS)
   const banner = placementBannerOf(view, { math: mathPlacementPending, language: lenguaPlacementPending, english: inglesPlacementPending }, subjectIds)
 
   // The first day has ONE main action: the placement test while it is pending. «Hoy», the adventure and the tiles wait, quieter.
@@ -162,6 +169,17 @@ export default function ChildHomeScreen() {
           <Button variant="secondary" size="sm" className={`${s.touch} ${s.chipBtn} ${s.family}`} onClick={() => navigate('/adult')}>Familia</Button>
         </div>
       </header>
+
+      {exams.length > 0 && (
+        <div className={s.examBars}>
+          {exams.map((exam) => (
+            <button key={exam.id} type="button" className={s.examBar} onClick={() => navigate(`/play/examen/${exam.id}`)}>
+              <span className={s.examText}>{examNotice(exam, new Date())}</span>
+              <span className={s.examCta}>Preparar ›</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {chips.length > 1 && <SubjectPicker chips={chips} enabled={subjects} view={view} onPick={setPicked} />}
 

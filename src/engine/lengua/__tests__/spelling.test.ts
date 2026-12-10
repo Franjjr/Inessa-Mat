@@ -5,7 +5,7 @@ import { check, createRng, generate, hintsFor, kindsForSkill, lenguaStatement, s
 import type { LngDictationExercise, LngMissingLetterExercise, LngPunctuationExercise } from '@/types'
 import { DICTATION_SENTENCES, DICTATION_WORDS, PUNCTUATION_SENTENCES, dictationRule } from '../spelling'
 
-const GAP_SKILLS = ['lng:orto:c-qu', 'lng:orto:g-gu', 'lng:orto:r-rr', 'lng:orto:mp-mb', 'lng:orto:mayusculas']
+const GAP_SKILLS = ['lng:orto:c-qu', 'lng:orto:z-c', 'lng:orto:g-gu', 'lng:orto:r-rr', 'lng:orto:mp-mb', 'lng:orto:mayusculas']
 const SIGN_SKILLS = ['lng:orto:signos:punto', 'lng:orto:signos:coma', 'lng:orto:signos:pregunta', 'lng:orto:signos:exclamacion']
 
 function sample<K extends 'lng-missing-letter' | 'lng-punctuation' | 'lng-dictation'>(skill: string, kind: K, box = 0, n = 40) {
@@ -45,6 +45,31 @@ describe('letter that is missing (c/qu, g/gu/gü, r/rr, mp/mb, mayúscula)', () 
       }
     }
     expect(seen.size).toBeGreaterThanOrEqual(5)
+  })
+
+  it('z/c: the letter follows the rule (za, zo, zu and a final z; ce, ci), and the other letter never makes a word of the bank', () => {
+    const items = sample('lng:orto:z-c', 'lng-missing-letter') as LngMissingLetterExercise[]
+    expect(new Set(items.map((e) => e.word)).size).toBeGreaterThanOrEqual(12)
+    for (const ex of items) {
+      const after = ex.word[ex.shown.indexOf('_') + 1] ?? ''
+      const soft = /^[eiéí]$/.test(after)
+      expect(ex.answer, ex.id).toBe(soft ? 'c' : 'z')
+      expect(ex.options.slice().sort(), ex.id).toEqual(['c', 'z'])
+    }
+    // Words that would turn into another real word with the other letter are not in the bank.
+    for (const w of ['zorro', 'pozo', 'plaza', 'taza', 'cazo']) expect(items.some((e) => e.word === w), w).toBe(false)
+  })
+
+  it('z/c hints: three levels, the examples never start with the answer letter, no letter on its own', () => {
+    for (const ex of sample('lng:orto:z-c', 'lng-missing-letter', 0, 20) as LngMissingLetterExercise[]) {
+      const hs = hintsFor(ex)
+      expect(hs.map((h) => h.level), ex.id).toEqual([1, 2, 3])
+      for (const w of (hs[1].params!.words as string[])) {
+        expect(w, ex.id).not.toBe(ex.word)
+        expect(w.startsWith(ex.answer), `${ex.id} ${w}`).toBe(false)
+      }
+      for (const h of hs) expect(h.text, ex.id).not.toMatch(/(?<![\p{L}«])[cz](?![\p{L}])/u)
+    }
   })
 
   it('from box 2 the child writes the whole word; below it the child chooses the letters', () => {

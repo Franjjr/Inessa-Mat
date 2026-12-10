@@ -10,6 +10,7 @@ import { hashString, pick, range, shuffle } from '../rng'
 import { parseSkill, type ParsedSkill } from '../skills'
 import { compareText, missingMark, normalizeAnswer } from './text'
 import { ADJECTIVES, NOUNS, PROPER_NAMES, SENTENCES, VERBS, wordClass, type Noun, type Tense, type Verb } from './words'
+import { classifyNoun, hintsClassifyNoun } from './nounClasses'
 
 /** The grammar kinds of this file (the other Lengua kinds are in spelling.ts, syllables.ts and vocabulary.ts). */
 export type GrammarExercise = Extract<LenguaExercise, { kind: 'lng-tap-words' | 'lng-sentence-parts' | 'lng-classify' | 'lng-transform' }>
@@ -80,6 +81,12 @@ function genClassify(item: Item, skill: SkillKey, rng: Rng): LngClassifyExercise
     const word = proper ? pick(rng, PROPER_NAMES) : pick(rng, NOUNS).sg
     const { options, answer } = choice(rng, ['común', 'propio'], proper ? 'propio' : 'común')
     return { ...base, id: `lng-classify:${skill}:${word}`, word, question: '¿Es un nombre común o un nombre propio?', options, answer }
+  }
+  if (item.level === 'colectivo' || item.level === 'abstracto') {
+    // Individual o colectivo, concreto o abstracto: the banks of nounClasses.ts.
+    const c = classifyNoun(skill, rng)
+    const { options, answer } = choice(rng, c.options, c.correct)
+    return { ...base, id: `lng-classify:${skill}:${c.word}`, word: c.word, question: c.question, options, answer }
   }
   if (item.level === 'genero') {
     const n = pick(rng, NOUNS)
@@ -388,6 +395,7 @@ export function hintsGrammar(ex: GrammarExercise): Hint[] {
       return [hint(1, a), hint(2, b, 'words', { words: chips }), hint(3, c)]
     }
     case 'lng-classify': {
+      if (ex.options.includes('colectivo') || ex.options.includes('abstracto')) return hintsClassifyNoun(ex)
       const [a, b, c] = CLASSIFY_TEXT[classifyTopic(ex)]
       return [hint(1, a), hint(2, b, 'words', { words: classifyChips(ex) }), hint(3, c)]
     }

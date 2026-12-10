@@ -30,11 +30,19 @@ const BLOCKS: SyllabusBlock[] = [
       ], {
         concreto: 'Objetos de la clase y nombres propios de personas', dibujo: 'Dos cajas: nombres de cosas y nombres propios', numeros: 'El niño y la niña, el gato y los gatos', uso: 'Los sustantivos de una historia',
       }, true),
+      topic('clases-sustantivo', 'Clases de sustantivos: individual y colectivo, concreto y abstracto', [
+        lenguaSkill('gram', 'sustantivo', 'colectivo'), lenguaSkill('gram', 'sustantivo', 'abstracto'),
+      ], {
+        concreto: 'Una oveja y un rebaño de juguete; una piedra y un abrazo', dibujo: 'Dos cajas: lo que es uno y lo que es un grupo', numeros: 'Oveja → rebaño; mesa (se toca), alegría (se siente)', uso: 'Los grupos y los sentimientos de una historia',
+      }, true),
       topic('articulo', 'Artículo: el, la, los, las, un, una', [lenguaSkill('gram', 'articulo')], {
         concreto: 'Objetos con su artículo delante', dibujo: 'Tarjetas de artículo con el sustantivo', numeros: 'El artículo que cambia con el género y el número', uso: 'Artículo y sustantivo en una frase',
       }),
       topic('adjetivo', 'Adjetivo: cómo es', [lenguaSkill('gram', 'adjetivo')], {
         concreto: 'Objetos que se describen: grande, rojo', dibujo: 'Dibujos con una cualidad escrita al lado', numeros: 'El adjetivo que concuerda con el sustantivo', uso: 'Describir a un personaje de la historia',
+      }),
+      topic('concordancia', 'Concordancia: sustantivo y adjetivo en género y número', [lenguaSkill('gram', 'concordancia')], {
+        concreto: 'Tarjetas de artículo, nombre y adjetivo que se juntan', dibujo: 'Las tres palabras con la misma terminación marcada', numeros: 'Las casas ___ (blanco) → blancas', uso: 'Revisar los grupos de palabras de una descripción',
       }),
       topic('verbo', 'Verbo: presente, pasado y futuro', [
         lenguaSkill('gram', 'verbo', 'presente'), lenguaSkill('gram', 'verbo', 'pasado'), lenguaSkill('gram', 'verbo', 'futuro'),
@@ -55,6 +63,9 @@ const BLOCKS: SyllabusBlock[] = [
       }),
       topic('c-qu', 'c y qu: ca, co, cu, que, qui', [lenguaSkill('orto', 'c-qu')], {
         concreto: 'Sonidos «ca» y «que» con fichas', dibujo: 'Dibujos con la palabra escrita debajo', numeros: 'La letra que falta: _asa', uso: 'Palabras con c y qu en un texto',
+      }),
+      topic('z-c', 'z y c: za, zo, zu, ce, ci', [lenguaSkill('orto', 'z-c')], {
+        concreto: 'Sonidos «za» y «ce» con fichas', dibujo: 'Dibujos con la palabra escrita debajo', numeros: 'La letra que falta: _apato, _ielo, lápi_', uso: 'Palabras con z y c en un texto',
       }),
       topic('g-gu', 'g, gu y gü: ga, gue, gui, güe', [lenguaSkill('orto', 'g-gu')], {
         concreto: 'Sonidos «ga» y «gue» con fichas', dibujo: 'Dibujos con la palabra escrita debajo', numeros: 'La letra que falta: _uitarra, pin_üino', uso: 'Palabras con g, gu y gü en un texto',
@@ -90,6 +101,9 @@ const BLOCKS: SyllabusBlock[] = [
       }),
       topic('aumentativos-diminutivos', 'Diminutivos y aumentativos', [lenguaSkill('voc', 'diminutivos'), lenguaSkill('voc', 'aumentativos')], {
         concreto: 'Un objeto grande y otro pequeño', dibujo: 'Dibujos de tamaños distintos con su palabra', numeros: 'Casa, casita, casona', uso: 'Diminutivos y aumentativos en una historia',
+      }, true),
+      topic('prefijos-sufijos', 'Prefijos y sufijos', [lenguaSkill('voc', 'prefijos'), lenguaSkill('voc', 'sufijos')], {
+        concreto: 'Fichas de trocitos que se pegan delante o detrás', dibujo: 'La palabra partida: des + hacer, zapat + ero', numeros: 'Formar la palabra nueva: zapato + -ero', uso: 'Palabras con prefijo y sufijo en un texto',
       }, true),
       topic('compuestas', 'Palabras compuestas', [lenguaSkill('voc', 'compuestas')], {
         concreto: 'Dos piezas que se unen: sacapuntas', dibujo: 'Dos dibujos que forman una palabra nueva', numeros: 'Unir dos palabras: lava + platos', uso: 'Palabras compuestas en una frase',
@@ -147,12 +161,12 @@ const BLOCKS: SyllabusBlock[] = [
 export const LENGUA3_STAGES: SyllabusStage[] = [
   // 1.er trimestre
   { id: 'etapa-1', term: 1, topics: ['lng-silabas', 'lng-mayusculas', 'lng-abecedario', 'lng-copia'] },
-  { id: 'etapa-2', term: 1, topics: ['lng-sustantivo', 'lng-articulo', 'lng-c-qu', 'lng-rima'] },
-  { id: 'etapa-3', term: 1, topics: ['lng-adjetivo', 'lng-g-gu', 'lng-r-rr', 'lng-idea-principal'] },
+  { id: 'etapa-2', term: 1, topics: ['lng-sustantivo', 'lng-articulo', 'lng-c-qu', 'lng-z-c', 'lng-rima'] },
+  { id: 'etapa-3', term: 1, topics: ['lng-adjetivo', 'lng-clases-sustantivo', 'lng-concordancia', 'lng-g-gu', 'lng-r-rr', 'lng-idea-principal'] },
   // 2.º trimestre
   { id: 'etapa-4', term: 2, topics: ['lng-verbo', 'lng-mp-mb', 'lng-tonica-atona', 'lng-sinonimos-antonimos', 'lng-dictado'] },
   { id: 'etapa-5', term: 2, topics: ['lng-oracion', 'lng-signos', 'lng-familias', 'lng-preguntas'] },
-  { id: 'etapa-6', term: 2, topics: ['lng-adivinanzas-trabalenguas', 'lng-aumentativos-diminutivos', 'lng-ordenar-sucesos'] },
+  { id: 'etapa-6', term: 2, topics: ['lng-adivinanzas-trabalenguas', 'lng-aumentativos-diminutivos', 'lng-prefijos-sufijos', 'lng-ordenar-sucesos'] },
   // 3.er trimestre
   { id: 'etapa-7', term: 3, topics: ['lng-fabula', 'lng-compuestas'] },
   { id: 'etapa-8', term: 3, topics: ['lng-escritura-guiada'] },

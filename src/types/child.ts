@@ -77,6 +77,18 @@ export interface ChildSettings {
   handwriting: boolean
   /** Pronunciation with the microphone (English). Off when absent; only an adult turns it on, after confirming (consentAt). */
   speaking?: { on: boolean; consentAt?: ISODate }
+  /** «Exámenes del cole»: the school exams the adult has noted (adult area). Absent in older profiles = no exams. Travels
+   *  with the rest of the settings (one JSON column, last writer wins). Never in DEFAULT_CHILD_SETTINGS. */
+  exams?: SchoolExam[]
+}
+
+/** A school exam noted by the adult: its subject, its day and the syllabus topics it covers (ids of the child's temario). */
+export interface SchoolExam {
+  id: string
+  subject: 'math' | 'language'
+  /** The day of the exam, as a local calendar day «2026-12-15» (no time). */
+  date: ISODate
+  topicIds: string[]
 }
 
 export const DEFAULT_CHILD_SETTINGS: ChildSettings = {

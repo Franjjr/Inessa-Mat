@@ -28,7 +28,7 @@ export function buildLengua(kind: ExerciseKind, skill: SkillKey, rng: Rng, box =
     case 'lng-syllables': return buildSyllables(skill, rng, box >= 2 ? 'split' : 'count')
     case 'lng-dictation': return buildDictation(skill, rng, box)
     case 'lng-alphabet': return buildAlphabet(skill, rng, box)
-    case 'lng-pair-words': return buildPair(skill, rng)
+    case 'lng-pair-words': return buildPair(skill, rng, box)
     case 'lng-read-choice':
     case 'lng-read-text':
     case 'lng-read-order': return buildReading(kind, skill, rng)

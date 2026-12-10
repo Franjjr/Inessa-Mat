@@ -27,6 +27,7 @@ import { CaligrafiaSection, EnglishSection, LearningSection, LenguaSection, useL
 import { ScienceSection } from './ScienceCard'
 import { RewardCard } from './RewardCard'
 import { SubjectsCard } from './SubjectsCard'
+import { SchoolExamsCard } from './SchoolExamsCard'
 import { SpeakingCard } from './SpeakingCard'
 import { renderSummaryPng, shareSummaryPng } from './shareSummary'
 import s from './child.module.css'
@@ -298,6 +299,7 @@ export default function ChildReportScreen() {
         <h2 id="settings-group-title" className={adult.heading} style={{ fontSize: 'var(--fs-lg)' }}>Ajustes de {name}</h2>
         <p className={adult.muted}>Cambian cómo se usa Repasitos con {name}. No cambian lo que ya sabe.</p>
         {child && <SubjectsCard child={child} />}
+        {child && <SchoolExamsCard child={child} progress={progress} />}
         {child && <SpeakingCard child={child} />}
         {child && <ChildSettingsCard child={child} />}
       </section>

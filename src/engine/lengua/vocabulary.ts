@@ -1,11 +1,16 @@
 /* Vocabulario de Lengua de 3.º: ordenar palabras por el abecedario (voc:abecedario) y las preguntas de pares (voc:sinonimos,
    antonimos, familias, diminutivos, aumentativos, compuestas). Las opciones que no sirven son palabras que no cumplen la
    relación: ningún distractor es sinónimo, antónimo ni de la familia que se pregunta. Los diminutivos y aumentativos
-   que se escriben tienen una sola forma corriente. Las pistas no dan la palabra. */
-import type { Answer, CheckResult, Hint, LngAlphabetExercise, LngPairWordsExercise, Rng, SkillKey } from '@/types'
+   que se escriben tienen una sola forma corriente. Las pistas no dan la palabra.
+   El mismo tipo de pares lleva también los prefijos y sufijos (affixes.ts), las parejas de individual y colectivo y de
+   concreto y abstracto (nounClasses.ts) y la concordancia (agreement.ts): cada uno con sus bancos, sus pistas y sus avisos. */
+import type { Answer, CheckResult, ErrorType, Hint, LngAlphabetExercise, LngPairWordsExercise, Rng, SkillKey } from '@/types'
 import { hashString, pick, shuffle } from '../rng'
 import { parseSkill } from '../skills'
 import { compareText, missingMark, normalizeAnswer } from './text'
+import { affixFeedback, buildAffix, hintsAffix } from './affixes'
+import { agreementFeedback, buildAgreement, hintsAgreement } from './agreement'
+import { buildNounPair, hintsNounPair } from './nounClasses'
 
 /** Sets of words for the alphabet exercise (3 to 4 words, initial letters or second letters that differ). */
 export const ALPHABET_SETS: string[][] = [
@@ -130,7 +135,24 @@ const pairArea = (skill: SkillKey): string => {
   return p.item
 }
 
-export function buildPair(skill: SkillKey, rng: Rng): LngPairWordsExercise {
+/** Who makes the pair questions of a skill: the bank of this file, or the affixes, the noun classes or the agreement. */
+type PairSource = 'bank' | 'affix' | 'noun' | 'agreement'
+function sourceOf(skill: SkillKey): PairSource {
+  const p = parseSkill(skill)
+  if (p?.type === 'lengua' && p.area === 'voc' && (p.item === 'prefijos' || p.item === 'sufijos')) return 'affix'
+  if (p?.type === 'lengua' && p.area === 'gram' && p.item === 'sustantivo' && (p.level === 'colectivo' || p.level === 'abstracto')) return 'noun'
+  if (p?.type === 'lengua' && p.area === 'gram' && p.item === 'concordancia') return 'agreement'
+  return 'bank'
+}
+
+/** A pair question of a skill. box is the child's box of the skill: from box 2 some affix and agreement answers are written. */
+export function buildPair(skill: SkillKey, rng: Rng, box = 0): LngPairWordsExercise {
+  switch (sourceOf(skill)) {
+    case 'affix': return buildAffix(skill.endsWith(':prefijos') ? 'prefijos' : 'sufijos', skill, rng, box)
+    case 'noun': return buildNounPair(skill, rng)
+    case 'agreement': return buildAgreement(skill, rng, box)
+    case 'bank': break
+  }
   const area = pairArea(skill)
   const item = pick(rng, BANK[area])
   const text = item.options === undefined
@@ -154,12 +176,25 @@ export function checkAlphabet(ex: LngAlphabetExercise, answer: Answer): CheckRes
   return { correct: false, given, expected, errorType: 'alphabet', feedback: 'Mira la primera letra de cada palabra. Si empiezan igual, mira la segunda.' }
 }
 
+/** The error type and the feedback of a wrong pair answer: a noun class is a word-class slip, an agreement a word-form one. */
+function wrongPair(ex: LngPairWordsExercise, typed: boolean): { errorType: ErrorType; feedback: string } {
+  switch (sourceOf(ex.skill)) {
+    case 'affix': return { errorType: 'word-pair', feedback: affixFeedback(ex) }
+    case 'noun': return { errorType: 'word-class', feedback: 'Piensa en lo que nombra cada palabra y vuelve a mirar las opciones.' }
+    case 'agreement': return { errorType: 'word-form', feedback: agreementFeedback(ex) }
+    case 'bank': return {
+      errorType: 'word-pair',
+      feedback: typed ? 'Piensa si la palabra se hace más pequeña o más grande, y cómo termina.' : 'Piensa en lo que quiere decir la palabra y vuelve a mirar las opciones.',
+    }
+  }
+}
+
 export function checkPair(ex: LngPairWordsExercise, answer: Answer): CheckResult {
   if (ex.mode === 'choice') {
-    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Elige una palabra.' }
+    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
     const given = ex.options[answer.index] ?? ''
     if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: CHILD }
-    return { correct: false, given, expected: ex.answer, errorType: 'word-pair', feedback: 'Piensa en lo que quiere decir la palabra y vuelve a mirar las opciones.' }
+    return { correct: false, given, expected: ex.answer, ...wrongPair(ex, false) }
   }
   if (answer.type !== 'text') return { correct: false, given: '', expected: ex.answer, errorType: 'other', feedback: 'Escribe la palabra.' }
   const value = normalizeAnswer(answer.value ?? '')
@@ -168,9 +203,9 @@ export function checkPair(ex: LngPairWordsExercise, answer: Answer): CheckResult
   if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
   if (r.accentOnly) {
     const feedback = missingMark(value, ex.answer) === 'diéresis' ? '¡Casi! Mira la diéresis: las dos puntos de la ü.' : '¡Casi! Mira la tilde.'
-    return { correct: false, given: value, expected: ex.answer, errorType: 'word-pair', feedback }
+    return { correct: false, given: value, expected: ex.answer, errorType: wrongPair(ex, true).errorType, feedback }
   }
-  return { correct: false, given: value, expected: ex.answer, errorType: 'word-pair', feedback: 'Piensa si la palabra se hace más pequeña o más grande, y cómo termina.' }
+  return { correct: false, given: value, expected: ex.answer, ...wrongPair(ex, true) }
 }
 
 // ---------------------------------------------------------------- hints
@@ -201,6 +236,12 @@ export function hintsVocabulary(ex: LngAlphabetExercise | LngPairWordsExercise):
       hint(2, 'Este es el orden de las letras. Mira en él cuál va antes.', 'words', { words: ['a b c d e f g h i j k l m n ñ o p q r s t u v w x y z'] }),
       hint(3, 'Compara las palabras de dos en dos: ¿qué letra va antes en el abecedario?'),
     ]
+  }
+  switch (sourceOf(ex.skill)) {
+    case 'affix': return hintsAffix(ex)
+    case 'noun': return hintsNounPair(ex)
+    case 'agreement': return hintsAgreement(ex)
+    case 'bank': break
   }
   const area = pairArea(ex.skill)
   const [a, c] = PAIR_TEXT[area]

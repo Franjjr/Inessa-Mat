@@ -560,22 +560,26 @@ function lenguaKinds(p: Extract<ParsedSkill, { type: 'lengua' }>): ExerciseKind[
       switch (p.item) {
         case 'sustantivo':
           if (p.level === 'clase') return ['lng-classify', 'lng-tap-words']
+          // Individual o colectivo, concreto o abstracto (src/engine/lengua/nounClasses.ts): clasificar y emparejar.
+          if (p.level === 'colectivo' || p.level === 'abstracto') return ['lng-classify', 'lng-pair-words']
           return ['lng-classify', 'lng-transform', 'lng-tap-words']
         case 'articulo': return ['lng-tap-words']
         case 'adjetivo': return ['lng-tap-words', 'lng-transform']
         case 'verbo': return ['lng-tap-words', 'lng-classify', 'lng-transform']
         case 'oracion': return ['lng-sentence-parts']
         case 'silabas': return ['lng-syllables']
+        // Concordancia de sustantivo, artículo y adjetivo (src/engine/lengua/agreement.ts): elegir, escribir y detectar.
+        case 'concordancia': return ['lng-pair-words']
         default: return []
       }
     case 'orto':
       if (p.item === 'tonica') return ['lng-stress']
       if (p.item === 'signos') return ['lng-punctuation']
-      if (['c-qu', 'g-gu', 'r-rr', 'mp-mb', 'mayusculas'].includes(p.item)) return ['lng-missing-letter']
+      if (['c-qu', 'z-c', 'g-gu', 'r-rr', 'mp-mb', 'mayusculas'].includes(p.item)) return ['lng-missing-letter']
       return []
     case 'voc':
       if (p.item === 'abecedario') return ['lng-alphabet']
-      if (['sinonimos', 'antonimos', 'familias', 'diminutivos', 'aumentativos', 'compuestas'].includes(p.item)) return ['lng-pair-words']
+      if (['sinonimos', 'antonimos', 'familias', 'diminutivos', 'aumentativos', 'compuestas', 'prefijos', 'sufijos'].includes(p.item)) return ['lng-pair-words']
       return []
     case 'lect':
       if (p.item === 'idea-principal') return ['lng-read-choice']
@@ -596,13 +600,14 @@ function lenguaKinds(p: Extract<ParsedSkill, { type: 'lengua' }>): ExerciseKind[
 
 /** Every Lengua skill of the syllabus that has an exercise kind, for the skill universe of a kind. */
 export const LENGUA_SKILLS: SkillKey[] = [
-  'lng:gram:sustantivo:clase', 'lng:gram:sustantivo:genero', 'lng:gram:sustantivo:numero', 'lng:gram:articulo',
-  'lng:gram:adjetivo', 'lng:gram:verbo:presente', 'lng:gram:verbo:pasado', 'lng:gram:verbo:futuro',
+  'lng:gram:sustantivo:clase', 'lng:gram:sustantivo:genero', 'lng:gram:sustantivo:numero',
+  'lng:gram:sustantivo:colectivo', 'lng:gram:sustantivo:abstracto', 'lng:gram:articulo',
+  'lng:gram:adjetivo', 'lng:gram:concordancia', 'lng:gram:verbo:presente', 'lng:gram:verbo:pasado', 'lng:gram:verbo:futuro',
   'lng:gram:oracion:sujeto', 'lng:gram:oracion:predicado', 'lng:gram:silabas',
-  'lng:orto:mayusculas', 'lng:orto:c-qu', 'lng:orto:g-gu', 'lng:orto:r-rr', 'lng:orto:mp-mb', 'lng:orto:tonica',
+  'lng:orto:mayusculas', 'lng:orto:c-qu', 'lng:orto:z-c', 'lng:orto:g-gu', 'lng:orto:r-rr', 'lng:orto:mp-mb', 'lng:orto:tonica',
   'lng:orto:signos:punto', 'lng:orto:signos:coma', 'lng:orto:signos:pregunta', 'lng:orto:signos:exclamacion',
   'lng:voc:abecedario', 'lng:voc:sinonimos', 'lng:voc:antonimos', 'lng:voc:familias', 'lng:voc:diminutivos',
-  'lng:voc:aumentativos', 'lng:voc:compuestas', 'lng:escr:copia', 'lng:escr:dictado', 'lng:escr:guiada',
+  'lng:voc:aumentativos', 'lng:voc:compuestas', 'lng:voc:prefijos', 'lng:voc:sufijos', 'lng:escr:copia', 'lng:escr:dictado', 'lng:escr:guiada',
   'lng:lect:idea-principal', 'lng:lect:preguntas', 'lng:lect:ordenar',
   'lng:lit:rima', 'lng:lit:fabula', 'lng:lit:adivinanzas', 'lng:lit:trabalenguas',
 ]
