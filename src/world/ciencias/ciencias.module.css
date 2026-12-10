@@ -98,3 +98,12 @@
 
 .retellSide { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); text-align: center; }
 .retellText { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); color: var(--c-ink); }
+
+/* Under the steps: how far the child is from mastering the topic (two exams with 9 or more). */
+.mastery {
+  margin: var(--sp-2) 0 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--c-ink-soft);
+}
+.mastery[data-mastered] { color: var(--c-success); }

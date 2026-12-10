@@ -1,9 +1,11 @@
 /* Examen de prueba de Ciencias (route /play/ciencias/:topicId/examen): diez preguntas del tema, sin pistas, sin corrección
    y sin reloj; «No lo sé» cuenta como fallo. Al terminar el examen entero (no si se sale a mitad) muestra la nota sobre 10,
    las estrellas (una vez al día por tema), lo que toca repasar y la lleva a los Juegos; y pone la bandera `cie:<tema>:examen`.
+   Se repite sin límite: «Otro examen» empieza uno nuevo (otra sesión) con preguntas distintas de las del anterior. Un 9 o más
+   es un sobresaliente; con dos, el tema queda dominado (examMasteryFlags) y la pantalla final lo dice.
    La nota se guarda al pulsar «Terminar» (host.saveExam marca la sesión con el tema), no al salir de la pantalla: salir a
    mitad, o tras la última pregunta sin pulsar «Terminar», no da estrellas ni nota. La ruta solo llega aquí con un tema
-   disponible (ScienceStepGuard). */
+   disponible (ScienceStepGuard); el examen está siempre abierto. */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ExerciseView, useActivityHost } from '@/activities'
@@ -12,7 +14,7 @@ import { ListenButton } from '@/activities/shared/ListenButton'
 import { StarIcon } from '@/art'
 import { CIENCIAS_SYLLABUS } from '@/content/syllabus'
 import { updateProgress, useActiveChild, useProgress } from '@/data'
-import { buildScienceExam, createRng, describeSkill, examMark, examRewardKey, examStars, examToReview, markText, scienceTopicOf, stepFlag } from '@/engine'
+import { buildScienceExam, createRng, describeSkill, EXAM_EXCELLENT, examMark, examMasteryFlags, examRewardKey, examStars, examToReview, markText, scienceTopicOf, stepFlag } from '@/engine'
 import { statementFor } from '@/engine/statement'
 import { useInputMode } from '@/ink'
 import { BackButton, Button, Screen, Spinner } from '@/ui'
@@ -35,16 +37,35 @@ export default function ScienceExamScreen() {
   const navigate = useNavigate()
   const topicName = CIENCIAS_SYLLABUS.blocks.flatMap((b) => b.topics).find((t) => t.id === topicId)?.name ?? ''
   const back = () => navigate(`/play/ciencias/${topicId}`)
+  // «Otro examen»: a new round mounts a new host (a new play session, so each exam keeps its own mark) and passes on the
+  // questions of the last one, so the next exam asks others.
+  const [round, setRound] = useState(0)
+  const [lastIds, setLastIds] = useState<ReadonlySet<string>>(new Set())
+  const again = (ids: string[]) => {
+    setLastIds(new Set(ids))
+    setRound((r) => r + 1)
+  }
   return (
-    <GameHostProvider activity="examen-ciencias" subject="science">
-      <ExamRunner topicId={topicId} topicName={topicName} onExit={back} onBack={() => navigate('/play')} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} />
+    <GameHostProvider key={round} activity="examen-ciencias" subject="science">
+      <ExamRunner topicId={topicId} topicName={topicName} avoid={lastIds} onExit={back} onBack={() => navigate('/play')} onGames={() => navigate(`/play/ciencias/${topicId}/juegos`)} onAgain={again} />
     </GameHostProvider>
   )
 }
 
-interface Finished { mark: number; stars: number; already: boolean; saved: boolean; toReview: SkillKey[] }
+/** `excellent`: the «sobresalientes» of the topic after this exam (0, 1 or 2 = mastered). */
+interface Finished { mark: number; stars: number; already: boolean; saved: boolean; toReview: SkillKey[]; excellent: number }
 
-function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: string; topicName: string; onExit: () => void; onGames: () => void; onBack: () => void }) {
+/** The line about mastering the topic under the mark. */
+export function masteryText(mark: number, excellent: number): string {
+  if (excellent >= 2) return '🏆 ¡Tema dominado! Has sacado un 9 o más en dos exámenes.'
+  if (mark >= EXAM_EXCELLENT) return '¡Primer sobresaliente! Saca otro 9 o más en otro examen y el tema quedará dominado.'
+  if (excellent === 1) return 'Ya tienes un sobresaliente. Saca otro 9 o más y el tema quedará dominado.'
+  return 'Para dominar el tema, saca 9 o más en dos exámenes. ¡Puedes hacer todos los que quieras!'
+}
+
+function ExamRunner({ topicId, topicName, avoid, onExit, onGames, onBack, onAgain }: {
+  topicId: string; topicName: string; avoid: ReadonlySet<string>; onExit: () => void; onGames: () => void; onBack: () => void; onAgain: (ids: string[]) => void
+}) {
   const host = useActivityHost()
   const { child, loading } = useActiveChild()
   const progress = useProgress(child?.id)
@@ -66,8 +87,8 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
 
   useEffect(() => {
     if (exs || !child) return
-    setExs(buildScienceExam(topicId, createRng(Date.now() % 2147483647)))
-  }, [child, exs, topicId])
+    setExs(buildScienceExam(topicId, createRng(Date.now() % 2147483647), avoid))
+  }, [child, exs, topicId, avoid])
 
   if (loading || !child || !progress || !exs) return <Spinner label="Preparando el examen…" />
   if (exs.length === 0) return <NotReady onBack={onBack} />
@@ -103,18 +124,24 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
     const stars = examStars(mark)
     const already = !!progress.flags?.[key]
     let saved = true
+    // The «sobresalientes» after this exam, from the flags on screen (the saved ones are worked out again from the stored flags).
+    const before = short ? (progress.flags?.[`cie:${short}:dominado`] ? 2 : progress.flags?.[`cie:${short}:sobresaliente`] ? 1 : 0) : 0
+    const excellent = mark >= EXAM_EXCELLENT ? Math.min(2, before + 1) : before
     try {
       await updateProgress(child.id, (p) => ({
         ...p,
         stars: p.flags?.[key] ? p.stars : p.stars + stars,
-        flags: { ...p.flags, ...(flag ? { [flag]: true } : {}), ...(stars > 0 ? { [key]: true } : {}) },
+        flags: {
+          ...p.flags, ...(flag ? { [flag]: true } : {}), ...(stars > 0 ? { [key]: true } : {}),
+          ...(short ? examMasteryFlags(p.flags, short, mark) : {}),
+        },
         updatedAt: new Date().toISOString(),
       }))
     } catch (e) {
       saved = false
       if (import.meta.env.DEV) console.warn('[science-exam] updateProgress', e)
     }
-    setFinished({ mark, stars, already, saved, toReview: examToReview(exs, results.current) })
+    setFinished({ mark, stars, already, saved, toReview: examToReview(exs, results.current), excellent })
   }
 
   const header = (
@@ -145,6 +172,7 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
                   {finished.already && finished.stars > 0 && ' Ya tenías las estrellas de hoy.'}
                   {!finished.saved && ' No hemos podido guardar las estrellas ahora; vuelve a intentarlo cuando haya conexión.'}
                 </p>
+                <p className={`${s.text} ${x.mastery}`} data-mastered={finished.excellent >= 2 || undefined}>{masteryText(finished.mark, finished.excellent)}</p>
               </div>
               {finished.toReview.length > 0 && (
                 <div>
@@ -156,7 +184,8 @@ function ExamRunner({ topicId, topicName, onExit, onGames, onBack }: { topicId: 
               )}
             </div>
             <div className={s.actions}>
-              <Button size="lg" variant="success" onClick={onGames}>Repasarlo</Button>
+              <Button size="lg" variant="success" onClick={() => onAgain(exs.map((e) => e.id))}>Otro examen</Button>
+              <Button size="lg" variant="secondary" onClick={onGames}>Repasarlo</Button>
               <Button size="lg" variant="secondary" onClick={onExit}>Volver</Button>
             </div>
           </div>

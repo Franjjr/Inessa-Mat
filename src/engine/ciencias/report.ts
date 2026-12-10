@@ -28,6 +28,9 @@ export interface ScienceTopicReport {
   confusions: { given: string; expected: string; times: number }[]
   /** The exam of the topic, newest first. */
   exams: { at: ISODate; mark: number }[]
+  /** Exams with 9 or more (flags `cie:<topic>:sobresaliente` / `:dominado`, up to 2) and whether that masters the topic. */
+  excellent: number
+  mastered: boolean
 }
 
 /** The names of the steps or layers of a topic that the corrector knows (`termsOf`): the only terms worth saying «confunde X con Y» about. */
@@ -80,6 +83,8 @@ export function scienceReport(input: {
       ideas,
       confusions: [...counted.values()].sort((x, y) => y.times - x.times),
       exams,
+      excellent: progress.flags?.[`${prefix}dominado`] ? 2 : progress.flags?.[`${prefix}sobresaliente`] ? 1 : 0,
+      mastered: !!progress.flags?.[`${prefix}dominado`],
     }]
   })
   const week = sessions.filter((s) => Date.parse(s.startedAt) >= t - MINUTES_DAYS * DAY_MS)
@@ -87,7 +92,7 @@ export function scienceReport(input: {
 }
 
 /** One short suggestion for home, in this order: a confusion to talk through, the next step not done, the ideas still
-    being learnt, a low exam mark, and otherwise a way to keep it fresh. */
+    being learnt, a low exam mark, a topic not mastered yet (more exams), and otherwise a way to keep it fresh. */
 export function scienceAdvice(topic: ScienceTopicReport): string {
   const confusion = topic.confusions[0]
   if (confusion) {
@@ -101,5 +106,8 @@ export function scienceAdvice(topic: ScienceTopicReport): string {
   if (learning.length > 0 || (last && last.mark < 7)) {
     return 'Que te cuente el tema como si fuera la maestra, y repasad juntos la idea que más le cuesta.'
   }
-  return 'Va muy bien. Para que no se le olvide, de vez en cuando pídele que te cuente el tema con sus palabras.'
+  if (!topic.mastered) {
+    return `Que repita el examen de prueba (cada vez salen preguntas nuevas) hasta sacar 9 o más en dos: así sabréis que lo domina.${topic.excellent === 1 ? ' Ya lleva uno.' : ''}`
+  }
+  return 'Domina el tema. Para que no se le olvide, de vez en cuando pídele que te cuente el tema con sus palabras.'
 }

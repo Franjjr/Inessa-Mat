@@ -57,7 +57,7 @@ function renderAt(path: string) {
 beforeEach(() => { state.flags = {}; state.saved = [] })
 
 describe('guardia de los pasos', () => {
-  it.each([['cuentalo', 'cuento'], ['juegos', 'cuento'], ['examen', 'juegos']])('/%s sin %s hecho vuelve al tema', (route) => {
+  it.each([['cuentalo', 'cuento'], ['juegos', 'cuento']])('/%s sin %s hecho vuelve al tema', (route) => {
     renderAt(`/play/ciencias/cie-agua/${route}`)
     expect(screen.getByTestId('where')).toHaveTextContent('/play/ciencias/cie-agua')
     expect(screen.getByTestId('where').textContent).not.toMatch(/\/(cuentalo|juegos|examen)$/)
@@ -71,8 +71,8 @@ describe('guardia de los pasos', () => {
     expect(screen.getByText(/Cuéntale a/)).toBeInTheDocument()
   })
 
-  it('el examen se abre con los juegos hechos', () => {
-    state.flags = { 'cie:agua:cuento': true, 'cie:agua:juegos': true }
+  it('el examen se abre siempre, sin nada hecho', () => {
+    state.flags = {}
     renderAt('/play/ciencias/cie-agua/examen')
     expect(screen.getByText('pantalla examen')).toBeInTheDocument()
   })

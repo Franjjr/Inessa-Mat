@@ -5,7 +5,7 @@
    The world bar is at the bottom. Shows the sync state quietly and lets a family switch child. A child in a class sees
    the teacher's current mission as a small bar under the tiles of the maths view (MissionBar): no date, no pressure. */
 import { useEffect, useState } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { Crystal, LumiHorn, StarIcon, WorldBackground, CompanionArt, Character } from '@/art'
 import {
   crystalsOf, ISLAND_ID, isWorldUnlocked, nextNode, getNode, getWorld, renderTemplate, seasonIdForGrade, seasonOf, switchSeason,
@@ -82,8 +82,10 @@ export default function ChildHomeScreen() {
   const { child, loading, setActiveChild } = useActiveChild()
   const progress = useProgress(child?.id)
   const mastery = useMastery(child?.id)
-  /** The subject the family-facing picker opened; null follows homeSubject. */
-  const [picked, setPicked] = useState<SubjectId | null>(null)
+  /** The subject the family-facing picker opened; null follows homeSubject. Coming back from a subject's own screens (the
+      Ciencias shelf passes `{ view: 'science' }`) opens that subject again, not the one of the day. */
+  const location = useLocation()
+  const [picked, setPicked] = useState<SubjectId | null>(() => (location.state as { view?: SubjectId } | null)?.view ?? null)
   const mission = useCurrentMission(child?.id)
 
   // The adventure follows the course: a 2.º child plays the 2.º season. switchSeason keeps a season half won.
@@ -113,7 +115,7 @@ export default function ChildHomeScreen() {
   const { subjects: subjectIds, chips: chipIds } = homeSubjects(enabledSubjects(child.settings), child.grade)
   const subjects = SUBJECTS.filter((sub) => subjectIds.includes(sub.id))
   const chips = SUBJECTS.filter((sub) => chipIds.includes(sub.id))
-  const view = picked ?? homeSubject(subjectIds, progress)
+  const view = picked && subjectIds.includes(picked) ? picked : homeSubject(subjectIds, progress)
   const today = todayEntry({ grade: child.grade, mastery, progress, subject: view, sound: child.settings.sound && speech.available() })
   const mathPlacementPending = !progress.flags?.placement || !!progress.flags?.placementRequested
   const lenguaPlacementPending = !progress.flags?.placementLengua || !!progress.flags?.placementLenguaRequested

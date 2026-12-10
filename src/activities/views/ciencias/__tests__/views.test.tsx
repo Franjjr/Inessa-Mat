@@ -91,6 +91,11 @@ describe('LabelView', () => {
     expect(answered(onAnswered).check.correct).toBe(true)
   })
 
+  it('sin banco y un solo hueco: sin número (no choca con el número de la flecha del dibujo)', () => {
+    render(<LabelView exercise={{ ...label(null), zones: ['condensacion'], answer: ['condensación'] }} onAnswered={vi.fn()} showFeedback={false} />)
+    expect(screen.getByRole('button', { name: 'Hueco 1' }).textContent).toBe('')
+  })
+
   it('sin banco: cada hueco vacío lleva su número, el mismo de «Hueco n: escribe aquí»', () => {
     render(<LabelView exercise={label(null)} onAnswered={vi.fn()} showFeedback={false} />)
     expect(screen.getByRole('button', { name: 'Hueco 1' }).textContent).toBe('1')

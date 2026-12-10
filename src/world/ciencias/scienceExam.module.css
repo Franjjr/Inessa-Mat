@@ -94,3 +94,7 @@
   }
   .reviewItem { font-size: 15px; line-height: 1.25; }
 }
+
+/* The line about mastering the topic; a mastered topic stands out. */
+.mastery { font-weight: 600; }
+.mastery[data-mastered] { color: var(--c-success); }

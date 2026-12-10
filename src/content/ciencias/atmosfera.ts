@@ -232,7 +232,7 @@ const bank: ScienceBank = {
     me.complete('me-9', 'La capa de la atmósfera donde se queman las estrellas fugaces se llama ___.', MES, null,
       'Las estrellas fugaces se queman en la mesosfera, la capa más fría.', { hint: 'Acuérdate del frío del tercer piso.' }),
     me.complete('me-10', 'La palabra «meso» quiere decir «en ___».', 'medio', null,
-      'Meso quiere decir «en medio»: la mesosfera es la tercera de las cinco capas, justo en medio.', { hint: 'Piensa en dónde está esa capa: ni abajo del todo ni arriba del todo.' }),
+      'Meso quiere decir «en medio»: la mesosfera es la tercera de las cinco capas, justo en medio.', { hint: 'Piensa en dónde está esa capa: ni abajo del todo ni arriba del todo.', alts: ['en medio'] }),
   ],
 
   [te.skill]: [
@@ -330,7 +330,7 @@ const bank: ScienceBank = {
     id.complete('id-10', 'La atmósfera nos da el ___ que respiramos.', 'aire', null,
       'Respiramos el aire de la atmósfera. Sin ella no podríamos vivir.', { hint: 'Piensa en lo que entra por tu nariz.', alts: ['oxígeno'] }),
     id.complete('id-11', 'Las cortinas de luz de colores que a veces se ven en el cielo de los países muy fríos se llaman ___.', 'auroras', null,
-      'Son las auroras. Se forman muy arriba, en la termosfera, y se ven cerca de los polos.', { hint: 'Acuérdate de las luces verdes y moradas del cuarto piso.', focus: 'termosfera', alts: ['aurora', 'auroras boreales', 'aurora boreal'] }),
+      'Son las auroras. Se forman muy arriba, en la termosfera, y se ven cerca de los polos.', { hint: 'Acuérdate de las luces verdes y moradas del cuarto piso.', focus: 'termosfera', alts: ['aurora', 'auroras boreales', 'aurora boreal', 'auroras australes', 'aurora austral', 'auroras polares', 'aurora polar'] }),
   ],
 }
 

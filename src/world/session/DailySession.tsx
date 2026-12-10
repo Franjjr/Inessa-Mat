@@ -15,7 +15,7 @@ import { GameHostProvider } from '@/world/host/GameHost'
 import { ExerciseStep } from '@/world/review/ExerciseStep'
 import { classForTopic, getNode, getWorld, nextNode, renderTemplate, templateContext } from '@/content'
 import { syllabusFor, syllabusForGrade, topicTitle, type SyllabusTopic } from '@/content/syllabus'
-import { markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, planScienceSession, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES, scienceTopicOf, stepFlag, storyFlag, type DailyBlockId, type DailyPlan, type LessonSubject, type ScienceRunMode } from '@/engine'
+import { createRng, markTopicPracticeDay, DAILY_BLOCK_LABEL, DAILY_MINUTES, ENGLISH_SESSION_MINUTES, methodFor, planDailySession, planEnglishSession, planLenguaSession, planScienceSession, SCIENCE_GAMES_MINUTES, SCIENCE_REVIEW_MINUTES, scienceTopicOf, stepFlag, storyFlag, type DailyBlockId, type DailyPlan, type LessonSubject, type ScienceRunMode } from '@/engine'
 import { listAttempts, updateProgress, useActiveChild, useMastery, useProgress } from '@/data'
 import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
 import type { AttemptRecord, ChildProfile, Hint, ProgressState, ReadingDef } from '@/types'
@@ -144,8 +144,11 @@ function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExi
   useEffect(() => {
     if (plan || !child || !mastery || !attempts || !progress) return
     const now = new Date()
+    // Ciencias games played again (their flag is on): a new draw, so «otra vez» brings other questions the same day.
+    const short = subject === 'science' && scienceMode === 'juegos' && topicId ? scienceTopicOf(topicId) : null
+    const replay = !!short && !!progress.flags?.[stepFlag(short, 'juegos')]
     const made = subject === 'science'
-      ? planScienceSession({ child, mastery, attempts, now, mode: scienceMode, topicId })
+      ? planScienceSession({ child, mastery, attempts, now, mode: scienceMode, topicId, ...(replay ? { rng: createRng(Date.now() % 2147483647) } : {}) })
       : subject === 'english'
       ? planEnglishSession({ child, mastery, attempts, syllabus: syllabusFor('english', child.grade), now, progress, sound: child.settings.sound && speech.available() })
       : subject === 'language'
@@ -241,7 +244,8 @@ function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExi
 
   const header = (title: string) => (
     <header className={s.header}>
-      <BackButton variant="exit" onClick={() => setPaused(true)} />
+      {/* The pause dialog exists only while playing: before (the intro) and on an empty run, «Salir» leaves at once. */}
+      <BackButton variant="exit" onClick={phase === 'play' ? () => setPaused(true) : onExit} />
       <h1 className={s.headerTitle}>{title}</h1>
       {phase === 'play' ? <span className={s.clock} aria-live="off">{clockText(seconds, setup.minutes)}</span> : <span />}
     </header>
@@ -255,7 +259,9 @@ function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExi
           <div className={s.calm}>
             <h2 className={s.title}>{childText(child, '¡Hoy no hay ejercicios, {child}!')}</h2>
             <p className={s.text}>
-              {subject === 'science' ? 'Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!' : 'Vuelve mañana o sigue tu aventura con Lumi.'}
+              {subject === 'science'
+                ? scienceMode === 'repaso' ? 'Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!' : 'Este tema todavía no tiene juegos. ¡Vuelve pronto!'
+                : 'Vuelve mañana o sigue tu aventura con Lumi.'}
             </p>
             <Button size="lg" onClick={onExit}>Volver</Button>
           </div>
@@ -298,6 +304,7 @@ function SessionRunner({ subject, scienceMode = 'juegos', topicId, onDone, onExi
         topicName={topic ? topicName : null}
         practisedTopic={topic && subject !== 'science' && newAnswered > 0 ? topic : null}
         gamesFlag={gamesFlag}
+        doneLabel={subject !== 'science' ? 'Volver al inicio' : scienceMode === 'repaso' ? 'Volver a mis temas' : 'Volver al tema'}
         rule={topicClass ? renderTemplate(topicClass.lesson.steps[topicClass.lesson.steps.length - 1].text, ctx) : null}
         finished={!endedByTime}
         onDone={onDone}
@@ -448,12 +455,14 @@ function PassageCard({ reading, paragraphs, soundOn, onNext }: {
   )
 }
 
-function Closing({ child, progress, subject, summary, missed, topicName, practisedTopic, gamesFlag, rule, finished, onDone, onGo, ctx }: {
+function Closing({ child, progress, subject, summary, missed, topicName, practisedTopic, gamesFlag, doneLabel, rule, finished, onDone, onGo, ctx }: {
   child: ChildProfile; progress: ProgressState; subject: LessonSubject; summary: RunSummary; missed: number | null; topicName: string | null
   /** Today's topic when the child answered at least one item of «Lo nuevo»: the day counts as a day of practice of it. */
   practisedTopic: SyllabusTopic | null
   /** Ciencias games: the flag (`cie:agua:juegos`) set when the run earns its stars. */
   gamesFlag: string | null
+  /** The button that leaves: home, or in Ciencias back to the topic or the shelf (where onDone goes). */
+  doneLabel: string
   /** The closing step of the topic's class (it starts with «La regla: …»), when the topic has a class: what the child takes home. */
   rule: string | null; finished: boolean
   onDone: () => void; onGo: (worldId: string, nodeId: string) => void; ctx: ReturnType<typeof templateContext>
@@ -541,7 +550,7 @@ function Closing({ child, progress, subject, summary, missed, topicName, practis
           ) : (
             <div className={s.actions}>
               {next && <Button size="lg" variant="secondary" onClick={() => onGo(next.worldId, next.nodeId)}>Seguir la aventura</Button>}
-              <Button size="lg" variant="success" onClick={onDone}>Volver al inicio</Button>
+              <Button size="lg" variant="success" onClick={onDone}>{doneLabel}</Button>
             </div>
           )}
         </div>

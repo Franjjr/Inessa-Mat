@@ -98,7 +98,7 @@ export { SCIENCE_STEPS, scienceTopicOf, stepFlag } from './ciencias/skills'
 export type { ScienceStep } from './ciencias/skills'
 export { scienceAdvice, scienceReport } from './ciencias/report'
 export type { ScienceTopicReport } from './ciencias/report'
-export { buildScienceExam, EXAM_LENGTH, examMark, examRewardKey, examStars, examToReview, markText } from './ciencias/exam'
+export { buildScienceExam, EXAM_EXCELLENT, EXAM_LENGTH, examMark, examMasteryFlags, examRewardKey, examStars, examToReview, markText } from './ciencias/exam'
 export type { SciencePlanInput, ScienceRunMode } from './ciencias/daily'
 export type { ScienceBank, ScienceQuestion } from './ciencias/bank'
 /** Subtraction methods: the registry (labels, per operation) and the written steps each method expects. */

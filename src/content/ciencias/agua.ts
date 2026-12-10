@@ -227,7 +227,7 @@ const bank: ScienceBank = {
     re.label('re-8', ['recogida'], null,
       'Esa flecha lleva el agua desde la tierra hasta el mar: es la recogida, el último paso.', { hint: BACK_HINT }),
     re.complete('re-9', 'El agua que viaja por debajo de la tierra forma las aguas ___.', 'subterráneas', null,
-      '«Subterráneo» quiere decir «debajo de la tierra». Por eso son aguas subterráneas.', { hint: 'Acuérdate del túnel secreto de Gotón.' }),
+      '«Subterráneo» quiere decir «debajo de la tierra». Por eso son aguas subterráneas.', { hint: 'Acuérdate del túnel secreto de Gotón.', alts: ['subterránea'] }),
   ],
 
   [or.skill]: [
@@ -257,7 +257,7 @@ const bank: ScienceBank = {
 
   [id.skill]: [
     id.choice('id-1', '¿Qué hace funcionar el ciclo del agua?', ['El Sol', 'El viento', 'Las nubes', 'La Luna'], 0,
-      'El calor del Sol hace subir el agua. El viento y las nubes mueven el agua, pero sin Sol no subiría y no habría nubes ni lluvia.', { hint: WHO_HINT, focus: 'sol' }),
+      'El calor del Sol hace subir el agua. El viento y las nubes mueven el agua, pero sin Sol no subiría y no habría nubes ni lluvia.', { hint: WHO_HINT }),
     id.tf('id-2', 'El agua del planeta se gasta y cada vez hay menos.', false,
       'El agua no se gasta ni se fabrica nueva. Es siempre la misma, dando vueltas por el ciclo.'),
     id.tf('id-3', 'Cuando el agua vuelve al mar, el ciclo empieza otra vez.', true,
@@ -267,13 +267,13 @@ const bank: ScienceBank = {
     id.choice('id-5', '¿Por qué decimos que es un ciclo?', ['Porque vuelve a empezar una y otra vez', 'Porque solo pasa una vez', 'Porque solo pasa en invierno'], 0,
       'Un ciclo es una vuelta que se repite. El agua sube, cae, vuelve al mar y empieza otra vez.'),
     id.complete('id-6', 'El ___ es el motor del ciclo del agua: calienta el agua y la hace subir.', 'Sol', ['Sol', 'viento', 'mar'],
-      'Sin el calor del Sol, el agua no se evaporaría. Por eso el Sol es el motor del ciclo.', { hint: WHO_HINT, focus: 'sol' }),
+      'Sin el calor del Sol, el agua no se evaporaría. Por eso el Sol es el motor del ciclo.', { hint: WHO_HINT }),
     id.complete('id-7', 'El vapor de agua no se ve porque es agua convertida en ___.', 'gas', ['gas', 'hielo', 'nube'],
       'El agua puede ser líquida, sólida como el hielo o gas como el vapor. El vapor es un gas y no se ve.'),
     id.complete('id-8', 'El agua sube, se junta, cae, vuelve al mar y empieza otra vez. Todo ese viaje se llama ___ del agua.', 'ciclo', ['ciclo', 'estado', 'vapor'],
       'Un ciclo es un viaje que da la vuelta y vuelve a empezar, como el de Gotita. El estado es cómo está el agua: líquida, gas o sólida.'),
     id.complete('id-9', 'Lo que calienta el agua y mueve todo el ciclo del agua es el ___.', 'Sol', null,
-      'El Sol calienta el agua y la hace subir. Sin él, el ciclo se pararía.', { hint: WHO_HINT, focus: 'sol', alts: ['calor del Sol'] }),
+      'El Sol calienta el agua y la hace subir. Sin él, el ciclo se pararía.', { hint: WHO_HINT, alts: ['calor del Sol'] }),
     id.complete('id-10', 'El agua sube, cae y vuelve a empezar sin parar: por eso decimos que es un ___.', 'ciclo', null,
       'Una vuelta que se repite una y otra vez se llama ciclo.', { hint: 'Acuérdate de lo que dijo Gotita al llegar al mar: «¿Otra vez? ¡Otra vez!».' }),
     id.complete('id-11', 'El agua del mar es líquida, y la nieve y el hielo son agua en estado ___.', 'sólido', null,

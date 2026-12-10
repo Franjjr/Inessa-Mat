@@ -17,7 +17,7 @@ export default function ScienceShelfScreen() {
   return (
     <Screen background="var(--c-bg)" className={s.root}>
       <header className={s.header}>
-        <BackButton variant="back" onClick={() => navigate('/play')} />
+        <BackButton variant="back" onClick={() => navigate('/play', { state: { view: 'science' } })} />
         <h1 className={s.headerTitle}>Mis temas de Ciencias</h1>
         <span />
       </header>

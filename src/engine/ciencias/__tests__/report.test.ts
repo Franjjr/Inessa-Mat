@@ -142,4 +142,15 @@ describe('scienceAdvice', () => {
     expect(scienceAdvice(water(r))).toMatch(/condensación/)
     expect(scienceAdvice(water(r))).toMatch(/evaporación/)
   })
+  const done = { ...PROGRESS, flags: { 'cie:agua:cuento': true, 'cie:agua:juegos': true, 'cie:agua:contado': true, 'cie:agua:examen': true } }
+  it('with every step done but the topic not mastered, asks for more exams until two of 9 or more', () => {
+    const t = water(run({ progress: done }))
+    expect(t).toMatchObject({ excellent: 0, mastered: false })
+    expect(scienceAdvice(t)).toMatch(/9 o más/)
+  })
+  it('a mastered topic says so', () => {
+    const t = water(run({ progress: { ...done, flags: { ...done.flags, 'cie:agua:sobresaliente': true, 'cie:agua:dominado': true } } }))
+    expect(t).toMatchObject({ excellent: 2, mastered: true })
+    expect(scienceAdvice(t)).toMatch(/^Domina el tema/)
+  })
 })

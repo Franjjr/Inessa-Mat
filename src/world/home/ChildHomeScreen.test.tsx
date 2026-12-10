@@ -42,3 +42,11 @@ describe('ChildHomeScreen: one main action on the first day', () => {
     expect(found[0]).toMatch(/Hoy aprendemos/)
   })
 })
+
+describe('ChildHomeScreen: coming back from Ciencias', () => {
+  it('the shelf passes { view: science } and the home opens on Ciencias, not on the subject of the day', () => {
+    state.flags = { placement: true }
+    render(<MemoryRouter initialEntries={[{ pathname: '/play', state: { view: 'science' } }]}><ChildHomeScreen /></MemoryRouter>)
+    expect(document.querySelector('[aria-current="page"]')?.textContent).toContain('Ciencias')
+  })
+})

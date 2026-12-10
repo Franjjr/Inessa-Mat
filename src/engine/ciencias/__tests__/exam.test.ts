@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import '@/content' // registers the real banks of the water cycle and the atmosphere
 import { createRng } from '@/engine'
 import { SCIENCE_SKILLS } from '@/engine/skills'
-import { buildScienceExam, examMark, examToReview } from '../exam'
+import { buildScienceExam, examMark, examMasteryFlags, examToReview } from '../exam'
 
 const WATER = SCIENCE_SKILLS.filter((s) => s.startsWith('cie:agua:'))
 const qidOf = (id: string) => id.split('#')[1]
@@ -45,6 +45,35 @@ describe('buildScienceExam', () => {
       expect(new Set(exs.map((e) => e.id)).size).toBe(10)
     })
   }
+})
+
+describe('«Otro examen»: preguntas nuevas', () => {
+  for (const topic of ['cie-agua', 'cie-atm']) {
+    for (const seed of [1, 5, 42]) {
+      it(`${topic}, seed ${seed}: the next exam repeats none of the last one and still has a written label and an order`, () => {
+        const first = buildScienceExam(topic, createRng(seed))
+        const second = buildScienceExam(topic, createRng(seed + 1000), new Set(first.map((e) => e.id)))
+        expect(second).toHaveLength(10)
+        expect(second.filter((e) => first.some((f) => f.id === e.id))).toEqual([])
+        expect(second.some((e) => e.kind === 'sci-label' && e.bank === null)).toBe(true)
+        expect(second.some((e) => e.kind === 'sci-order')).toBe(true)
+      })
+    }
+  }
+  it('with every question avoided it still gives a full exam (the bank repeats rather than fall short)', () => {
+    const all = new Set<string>()
+    for (let seed = 0; seed < 200; seed++) for (const e of buildScienceExam('cie-agua', createRng(seed))) all.add(e.id)
+    expect(buildScienceExam('cie-agua', createRng(3), all)).toHaveLength(10)
+  })
+})
+
+describe('examMasteryFlags', () => {
+  it('a 9 or more is a «sobresaliente»; the second one masters the topic; below 9 adds nothing', () => {
+    expect(examMasteryFlags({}, 'agua', 8.9)).toEqual({})
+    expect(examMasteryFlags({}, 'agua', 9)).toEqual({ 'cie:agua:sobresaliente': true })
+    expect(examMasteryFlags({ 'cie:agua:sobresaliente': true }, 'agua', 10)).toEqual({ 'cie:agua:dominado': true })
+    expect(examMasteryFlags({ 'cie:atm:sobresaliente': true }, 'agua', 9.5)).toEqual({ 'cie:agua:sobresaliente': true })
+  })
 })
 
 describe('examMark', () => {

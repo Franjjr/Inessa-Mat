@@ -46,6 +46,17 @@ describe('DailySession (Ciencias)', () => {
     expect(await screen.findByRole('heading', { name: 'Sesión terminada' })).toBeInTheDocument()
     const flagged = updates.calls.map((fn) => fn(initialProgress(CHILD_ID))).filter((p) => p.flags?.['cie:agua:juegos'])
     expect(flagged.length).toBe(1)
+    // The end goes back to the topic, and says so.
+    expect(screen.getByRole('button', { name: 'Volver al tema' })).toBeInTheDocument()
+  })
+
+  it('«Salir» on the intro leaves at once (the pause exists only while playing)', async () => {
+    const onExit = vi.fn()
+    render(<MemoryRouter><DailySession subject="science" scienceMode="juegos" topicId="cie-agua" onDone={() => {}} onExit={onExit} /></MemoryRouter>)
+    await screen.findByRole('button', { name: '¡Empezar!' })
+    await userEvent.setup().click(screen.getByRole('button', { name: /Salir/ }))
+    expect(onExit).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog', { name: 'Pausa' })).toBeNull()
   })
 
   it('a review with nothing due says so and does not fail', async () => {
@@ -55,7 +66,7 @@ describe('DailySession (Ciencias)', () => {
 
   it.each(['cie-nada', 'cie-otro'])('the games of the unknown topic %s show the empty phase', async (topicId) => {
     renderScience({ scienceMode: 'juegos', topicId })
-    expect(await screen.findByText('Hoy no te toca repasar nada de Ciencias. ¡Vuelve mañana!')).toBeInTheDocument()
+    expect(await screen.findByText('Este tema todavía no tiene juegos. ¡Vuelve pronto!')).toBeInTheDocument()
     expect(updates.calls).toHaveLength(0)
   })
 })

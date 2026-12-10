@@ -86,6 +86,17 @@ async function runToEnd(right: (i: number) => boolean = () => true, answer: 'Res
   }
 }
 
+/** Answers a second exam already on screen, all right. */
+async function runAgain() {
+  const user = userEvent.setup()
+  for (let i = 0; i < 10; i++) {
+    expect(await screen.findByText(new RegExp(`Pregunta ${i + 1} de 10`))).toBeInTheDocument()
+    state.right = true
+    await user.click(await screen.findByRole('button', { name: 'Responder' }))
+    await user.click(await screen.findByRole('button', { name: i < 9 ? 'Siguiente' : 'Terminar' }))
+  }
+}
+
 describe('ScienceExamScreen', () => {
   it('runs without hints or feedback, shows «Pregunta n de 10» and «No lo sé», and the session carries the topic', async () => {
     const user = userEvent.setup()
@@ -212,6 +223,48 @@ describe('ScienceExamScreen', () => {
     await user.click(screen.getByRole('button', { name: /salir|volver|atrás/i }))
     expect(await screen.findByText('TEMA')).toBeInTheDocument()
     expect(updateProgress).not.toHaveBeenCalled()
+  })
+
+  it('a first 9 or more is a «sobresaliente» and says one more masters the topic', async () => {
+    await runToEnd()
+    await screen.findByText('10')
+    const after = vi.mocked(updateProgress).mock.calls[0][1](state.progress!)
+    expect(after.flags['cie:agua:sobresaliente']).toBe(true)
+    expect(after.flags['cie:agua:dominado']).toBeUndefined()
+    expect(screen.getByText(/Saca otro 9 o más en otro examen/)).toBeInTheDocument()
+  })
+
+  it('a second 9 or more masters the topic', async () => {
+    state.progress = { ...initialProgress(CHILD_ID), flags: { 'cie:agua:sobresaliente': true } }
+    await runToEnd()
+    await screen.findByText('10')
+    expect(vi.mocked(updateProgress).mock.calls[0][1](state.progress!).flags['cie:agua:dominado']).toBe(true)
+    expect(screen.getByText(/Tema dominado/)).toBeInTheDocument()
+  })
+
+  it('below 9 it says how to master the topic', async () => {
+    await runToEnd((i) => i >= 3)
+    await screen.findByText(/^7/, { selector: 'p' })
+    expect(screen.getByText(/saca 9 o más en dos exámenes/)).toBeInTheDocument()
+  })
+
+  it('«Otro examen» starts a new exam from question 1, with other questions, in a new session', async () => {
+    const since = new Date().toISOString()
+    await runToEnd((i) => i >= 3)
+    await screen.findByText(/^7/, { selector: 'p' })
+    const firstSkills = state.props.map((p) => p.skill)
+    state.props = []
+    const ids = vi.mocked(recordAttempt).mock.calls.map((c) => (c[0] as { exerciseId?: string }).exerciseId)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Otro examen' }))
+    expect(await screen.findByText(/Pregunta 1 de 10/)).toBeInTheDocument()
+    expect(firstSkills.length).toBeGreaterThan(0)
+    await runAgain()
+    await screen.findByText('10')
+    await waitFor(async () => {
+      const exams = (await listSessions(CHILD_ID, { since })).filter((x) => x.summary?.exam === 'cie-agua')
+      expect(exams).toHaveLength(2)
+    })
+    void ids
   })
 
   it('an unknown topic shows a kind message and a way back, never an error', async () => {

@@ -190,7 +190,7 @@ export function hintsScience(ex: ScienceExercise): Hint[] {
   }
   return [
     hint(1, story),
-    hint(2, SCIENCE_MNEMONIC[ex.topic]),
+    hint(2, gives(SCIENCE_MNEMONIC[ex.topic], terms) ? READ_AGAIN_HINT : SCIENCE_MNEMONIC[ex.topic]),
     ex.focus ? hint(3, ZONE_HINT, { focus: ex.focus }) : hint(3, ex.kind === 'sci-label' ? DRAWING_HINT : READ_AGAIN_HINT),
   ]
 }

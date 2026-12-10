@@ -99,7 +99,8 @@ async function typeLetters(page: Page, box: Locator, text: string): Promise<void
   }
 }
 
-/** Dev-only: the water-cycle skills already known (box 2), so the games reach the harder rung: naming a drawing and putting in order. */
+/** Dev-only: the water-cycle skills already known (box 2), so the games reach the harder rung (naming a drawing, written);
+    the «orden» skill at box 1, whose rung (2) is the one with the cards to put in order, so every run brings some. */
 async function devKnowsWater(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const data = await import('/src/data/index.ts')
@@ -110,7 +111,7 @@ async function devKnowsWater(page: Page): Promise<void> {
     if (!child) throw new Error('no child on this device')
     const topic = syllabus.CIENCIAS_SYLLABUS.blocks.flatMap((b) => b.topics).find((x) => x.id === 'cie-agua')!
     const rows = topic.skills.map((skill) => ({
-      skill, box: 2 as const, attempts: 5, correct: 5, streak: 3, avgMs: null, lastSeenAt: null, dueAt: null, updatedAt: new Date().toISOString(),
+      skill, box: (skill === 'cie:agua:orden' ? 1 : 2) as 1 | 2, attempts: 5, correct: 5, streak: 3, avgMs: null, lastSeenAt: null, dueAt: null, updatedAt: new Date().toISOString(),
     }))
     await data.saveMastery(child.id, rows)
   })
@@ -124,7 +125,7 @@ interface GamesSeen { answered: number; wrongKinds: Set<string>; kinds: Set<stri
 async function playGames(page: Page, stopWhen: (seen: GamesSeen) => boolean, again = false): Promise<GamesSeen> {
   const seen: GamesSeen = { answered: 0, wrongKinds: new Set(), kinds: new Set(), sessions: 1 }
   for (let step = 0; step < 400 && !stopWhen(seen); step++) {
-    const back = page.getByRole('button', { name: 'Volver al inicio' })
+    const back = page.getByRole('button', { name: 'Volver al tema' })
     if (await back.isVisible().catch(() => false)) {
       if (!again) break
       seen.sessions++
@@ -204,13 +205,12 @@ for (const viewport of VIEWPORTS) {
       // The whole story, tapping, with its two predictions.
       expect(await playStory(page, /\/play\/ciencias\/cie-agua$/)).toBe(2)
 
-      // The topic: the story is done, the games and «Cuéntalo» are open, the exam waits for the games.
+      // The topic: the story is done, the games and «Cuéntalo» are open, and the exam is always open.
       const step = (name: string) => page.locator(`[data-step="${name}"]`)
       await expect(step('cuento')).toHaveAttribute('data-state', 'hecho')
       await expect(step('juegos')).toHaveAttribute('data-state', 'abierto')
       await expect(step('contado')).toHaveAttribute('data-state', 'abierto')
-      await expect(step('examen')).toBeDisabled()
-      await expect(step('examen')).toContainText('Primero, los juegos')
+      await expect(step('examen')).toBeEnabled()
 
       // «Cuéntalo»: the silent drawing and the big button can be reached; leaving without telling it marks nothing.
       await tapReachable(page, step('contado'), '«Cuéntalo»')
@@ -244,7 +244,7 @@ for (const viewport of VIEWPORTS) {
       await expect(step('cuento')).toHaveAttribute('data-state', 'hecho')
       await expect(step('juegos')).toHaveAttribute('data-state', 'abierto')
       await expect(step('contado')).toHaveAttribute('data-state', 'abierto')
-      await expect(step('examen')).toBeDisabled()
+      await expect(step('examen')).toBeEnabled()
 
       // The atmosphere is on the shelf too, with nothing done, and its story opens with its drawing.
       await page.goto('/play/ciencias')
@@ -271,6 +271,23 @@ for (const viewport of VIEWPORTS) {
       // Sessions are drawn at random: runs are played, and started anew, until each of the two kinds has been failed.
       const seen = await playGames(page, (s) => s.wrongKinds.has('sci-order') && s.wrongKinds.has('sci-label'), true)
       expect({ wrong: [...seen.wrongKinds].sort(), seen: [...seen.kinds].sort(), sessions: seen.sessions }).toMatchObject({ wrong: expect.arrayContaining(['sci-order', 'sci-label']) })
+    })
+
+    test('jugar los juegos hasta el final los deja hechos', async ({ page }) => {
+      test.setTimeout(480_000)
+      await coarsePointer(page)
+      await seedDemo(page)
+      await devSettings(page, { subjects: ['math', 'science'], voice: false, storyVoice: false })
+      await devFlag(page, 'cie:agua:cuento')
+      await page.goto('/play/ciencias/cie-agua/juegos')
+      await tapReachable(page, page.getByRole('button', { name: '¡Empezar!' }), '«¡Empezar!»')
+      const seen = await playGames(page, () => false)
+      expect(seen.answered).toBeGreaterThanOrEqual(5)
+      await expect(page.getByRole('button', { name: 'Volver al tema' })).toBeVisible()
+      await settle(page, 800)
+      await page.goto('/play/ciencias/cie-agua')
+      const step = (name: string) => page.locator(`[data-step="${name}"]`)
+      await expect(step('juegos')).toHaveAttribute('data-state', 'hecho')
     })
 
     test('el examen entero con el dedo, también el «poner nombres» escrito, hasta la nota', async ({ page }) => {
@@ -354,6 +371,37 @@ for (const viewport of VIEWPORTS) {
         await tapReachable(page, page.getByRole('button', { name: q < 9 ? 'Siguiente' : 'Terminar' }), q < 9 ? '«Siguiente»' : '«Terminar»')
       }
       await expect(page.getByLabel('Nota: 0 sobre 10')).toBeVisible()
+    })
+
+    test('sin hacer nada antes, el examen se abre desde el tema y «Otro examen» empieza otro con preguntas nuevas', async ({ page }) => {
+      test.setTimeout(180_000)
+      await coarsePointer(page)
+      await seedDemo(page)
+      await devSettings(page, { subjects: ['math', 'science'], voice: false, storyVoice: false })
+      await page.goto('/play/ciencias/cie-atm')
+      const exam = page.locator('[data-step="examen"]')
+      await expect(exam).toBeEnabled()
+      await expect(page.getByText(/saca 9 o más en dos exámenes/)).toBeVisible()
+      await tapReachable(page, exam, '«Examen»')
+      await expect(page).toHaveURL(/\/play\/ciencias\/cie-atm\/examen$/)
+      const ids: string[][] = []
+      for (let round = 0; round < 2; round++) {
+        const seen: string[] = []
+        for (let q = 0; q < 10; q++) {
+          await expect(page.getByText(new RegExp(`Pregunta ${q + 1} de 10`))).toBeVisible()
+          seen.push((await page.locator('section[data-kind]').first().textContent()) ?? '')
+          await tapReachableDown(page, page.getByRole('button', { name: 'No lo sé' }), `«No lo sé» (pregunta ${q + 1})`)
+          await tapReachable(page, page.getByRole('button', { name: q < 9 ? 'Siguiente' : 'Terminar' }), q < 9 ? '«Siguiente»' : '«Terminar»')
+        }
+        ids.push(seen)
+        await expect(page.getByLabel('Nota: 0 sobre 10')).toBeVisible()
+        await expect(page.getByText(/saca 9 o más en dos exámenes/)).toBeVisible()
+        if (round === 0) await tapReachable(page, page.getByRole('button', { name: 'Otro examen' }), '«Otro examen»')
+      }
+      // Most questions of the second exam are new (the bank gives other ones).
+      expect(ids[1].filter((t) => ids[0].includes(t)).length).toBeLessThanOrEqual(3)
+      await tapReachable(page, page.getByRole('button', { name: 'Volver' }), '«Volver»')
+      await expect(page.locator('[data-step="examen"]')).toContainText('Hecho · otro examen')
     })
   })
 }

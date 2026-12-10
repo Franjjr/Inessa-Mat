@@ -1,14 +1,14 @@
 /* Texto de las respuestas de Ciencias: normalización de lo que escribe la niña y las frases fijas de las pistas. */
 import type { ScienceTopic } from '@/types'
 
-/** Lower case, without accents, without spaces at the ends (nor doubled) and without a leading article «la»/«el». */
+/** Lower case, without accents, without spaces at the ends (nor doubled) and without a leading article («la», «los», «una»…). */
 export function normalizeScienceText(s: string): string {
   return s
     // Accents go, but the tilde of the ñ stays («montana» is not «montaña»).
     .normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]|(?<![nN])\u0303/gu, '').normalize('NFC')
     .replace(/^[\s.,;:!?¡¿]+|[\s.,;:!?¡¿]+$/g, '')
     .toLowerCase().replace(/\s+/g, ' ')
-    .replace(/^(la|el) /, '')
+    .replace(/^(el|la|los|las|un|una|unos|unas) /, '')
 }
 
 /** Hint of level 1 when the question brings none: the story of each topic. */
@@ -19,7 +19,7 @@ export const STORY_HINT: Record<ScienceTopic, string> = {
 
 /** Hint of level 2: the rhyme of each topic. It names no term, so it never gives an answer away. */
 export const SCIENCE_MNEMONIC: Record<ScienceTopic, string> = {
-  agua: 'Gotita sube con el Sol, se enfría arriba, vuelve a caer y siempre regresa a empezar.',
+  agua: 'Gotita sube con el calorcito, se enfría arriba, vuelve a caer y siempre regresa a empezar.',
   atm: 'Cuenta las capas desde el suelo donde vivimos, hacia arriba, hasta llegar al espacio.',
 }
 

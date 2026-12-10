@@ -1,7 +1,9 @@
 /* Ciencias: el examen de prueba de un tema. Puro: sin React ni I/O.
    Diez preguntas del banco registrado: al menos una de cada destreza del tema, un «poner nombre» escrito (sin banco de
    palabras) y un «ordenar», todas en el escalón 2 o 3 y con los tipos (`kind`) lo más variados que dé el banco.
-   La nota es sobre 10, con un decimal; «No lo sé» cuenta como fallo. */
+   La nota es sobre 10, con un decimal; «No lo sé» cuenta como fallo. Se puede repetir sin límite: «Otro examen» pasa las
+   preguntas del anterior (`avoid`) y salen otras mientras el banco las tenga. El tema queda dominado con un 9 o más en
+   dos exámenes (banderas `cie:<tema>:sobresaliente` y `cie:<tema>:dominado`, que se suman entre dispositivos). */
 import type { Rng, ScienceExercise, SkillKey } from '@/types'
 import { pick, shuffle } from '../rng'
 import { SCIENCE_SKILLS } from '../skills'
@@ -16,6 +18,15 @@ const EXAM_MIN_RUNG = 2
 /** The reward key of the exam: once a day per topic (`sesion-ciencias-examen:agua:2026-12-05`). */
 export function examRewardKey(now: Date, topicId: string): string {
   return `sesion-ciencias-examen:${scienceTopicOf(topicId) ?? topicId}:${now.toISOString().slice(0, 10)}`
+}
+
+/** A mark from this one up is a «sobresaliente»; two of them master the topic. */
+export const EXAM_EXCELLENT = 9
+
+/** The flags a finished exam adds: a first 9 or more puts `cie:<topic>:sobresaliente`, the next one `cie:<topic>:dominado`. */
+export function examMasteryFlags(flags: Readonly<Record<string, boolean>> | undefined, topic: string, mark: number): Record<string, boolean> {
+  if (mark < EXAM_EXCELLENT) return {}
+  return flags?.[`cie:${topic}:sobresaliente`] ? { [`cie:${topic}:dominado`]: true } : { [`cie:${topic}:sobresaliente`]: true }
 }
 
 /** The stars of a mark: 1 from 5, 2 from 7, 3 from 9. */
@@ -38,8 +49,9 @@ export function examToReview(exs: readonly { skill: SkillKey }[], results: reado
   return SCIENCE_SKILLS.filter((s) => failed.has(s))
 }
 
-/** The exam of a topic: [] when the topic is unknown or has no questions yet. */
-export function buildScienceExam(topicId: string, rng: Rng): ScienceExercise[] {
+/** The exam of a topic: [] when the topic is unknown or has no questions yet. `avoid`: the ids of the questions of the last
+    exam (`<skill>#<qid>`), asked again only when the bank has nothing else. */
+export function buildScienceExam(topicId: string, rng: Rng, avoid: ReadonlySet<string> = new Set()): ScienceExercise[] {
   const short = scienceTopicOf(topicId)
   if (!short) return []
   const bank = scienceBank()
@@ -49,12 +61,21 @@ export function buildScienceExam(topicId: string, rng: Rng): ScienceExercise[] {
   const exs: ScienceExercise[] = []
   const used = new Set<string>() // `${skill}#${qid}`
   const kindCount = new Map<string, number>()
+  /** Two sentences of one skill with the same word to fill: the one with options would show the answer of the written one. */
+  const twin = (skill: SkillKey, q: ScienceQuestion) =>
+    q.kind === 'sci-complete' && exs.some((e) => e.skill === skill && e.kind === 'sci-complete' && e.answer === q.answer)
 
-  /** The questions of the skill not asked yet that pass `want`, from the exam rungs when there are any. */
+  /** The questions of the skill not asked yet that pass `want`: new ones (not in `avoid`) first, then from the exam rungs when
+      there are any. */
   const candidates = (skill: SkillKey, want: (q: ScienceQuestion) => boolean = () => true) => {
-    const free = (bank[skill] ?? []).filter((q) => !used.has(`${skill}#${q.qid}`) && want(q))
-    const high = free.filter((q) => q.rung >= EXAM_MIN_RUNG)
-    return high.length ? high : free
+    const free = (bank[skill] ?? []).filter((q) => !used.has(`${skill}#${q.qid}`) && !twin(skill, q) && want(q))
+    const isNew = (q: ScienceQuestion) => !avoid.has(`${skill}#${q.qid}`)
+    const high = (q: ScienceQuestion) => q.rung >= EXAM_MIN_RUNG
+    for (const tier of [(q: ScienceQuestion) => isNew(q) && high(q), high, isNew]) {
+      const pool = free.filter(tier)
+      if (pool.length) return pool
+    }
+    return free
   }
   /** Asks one question of the skill: of the least used kind among the candidates. False when there is none. */
   const take = (skill: SkillKey, want?: (q: ScienceQuestion) => boolean): boolean => {
@@ -76,8 +97,11 @@ export function buildScienceExam(topicId: string, rng: Rng): ScienceExercise[] {
   const order = shuffle(rng, skills)
   const written = (q: ScienceQuestion) => q.kind === 'sci-label' && q.bank === null
   const ordering = (q: ScienceQuestion) => q.kind === 'sci-order'
+  // A new one (not in the last exam) from any skill before an old one.
+  const fresh = (skill: SkillKey, want: (q: ScienceQuestion) => boolean) => (q: ScienceQuestion) => want(q) && !avoid.has(`${skill}#${q.qid}`)
   for (const want of [written, ordering]) {
-    for (const skill of order.filter((s) => !covered(s))) if (take(skill, want)) break
+    const free = order.filter((s) => !covered(s))
+    if (!free.some((skill) => take(skill, fresh(skill, want)))) free.some((skill) => take(skill, want))
   }
   // Every skill at least once, then the rest round-robin until ten.
   for (const skill of order) if (!covered(skill)) take(skill)

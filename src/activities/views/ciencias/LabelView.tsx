@@ -99,7 +99,8 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
       aria-label={facts[i] ? `Hueco ${i + 1}: ${facts[i]}` : `Hueco ${i + 1}`}
       onClick={() => tapHole(i)}
     >
-      {facts[i] || (!bank && <span className={s.holeNum} aria-hidden="true">{i + 1}</span>)}
+      {/* One gap alone has no number: a «1» beside the arrow numbered 2, 3 or 4 of the drawing would mislead. */}
+      {facts[i] || (!bank && ex.zones.length > 1 && <span className={s.holeNum} aria-hidden="true">{i + 1}</span>)}
     </button>
   )
 
@@ -144,7 +145,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
               onSubmit={submitOrNext}
               maxLength={30}
               ariaLabel={`Escribe el nombre del hueco ${typing + 1}`}
-              placeholder={`Hueco ${typing + 1}: escribe aquí`}
+              placeholder={ex.zones.length > 1 ? `Hueco ${typing + 1}: escribe aquí` : 'Escribe aquí'}
               disabled={frozen}
             />
           </div>

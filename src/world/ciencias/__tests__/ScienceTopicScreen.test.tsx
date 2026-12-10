@@ -33,14 +33,15 @@ function renderAt(path: string) {
 }
 
 describe('ScienceTopicScreen', () => {
-  it('sin nada hecho: el cuento abierto y los demás cerrados, con su porqué, sin poder tocarse', async () => {
+  it('sin nada hecho: el cuento y el examen abiertos; los juegos y el cuéntalo cerrados, con su porqué', async () => {
     state.flags = {}
     renderAt('/play/ciencias/cie-agua')
     const [cuento, juegos, contado, examen] = ['cuento', 'juegos', 'contado', 'examen'].map((s) => document.querySelector(`[data-step="${s}"]`) as HTMLButtonElement)
     expect(cuento).toBeEnabled()
-    for (const b of [juegos, contado, examen]) expect(b).toBeDisabled()
+    expect(examen).toBeEnabled()
+    for (const b of [juegos, contado]) expect(b).toBeDisabled()
     expect(juegos).toHaveTextContent('Primero, el cuento')
-    expect(examen).toHaveTextContent('Primero, los juegos')
+    expect(screen.getByText(/saca 9 o más en dos exámenes/)).toBeInTheDocument()
     await userEvent.click(cuento)
     expect(screen.getByTestId('where')).toHaveTextContent('/play/ciencias/cie-agua/cuento')
   })
@@ -54,6 +55,13 @@ describe('ScienceTopicScreen', () => {
     expect(document.querySelector('[data-step="examen"]')).toBeEnabled()
     await userEvent.click(document.querySelector('[data-step="contado"]') as HTMLButtonElement)
     expect(screen.getByTestId('where')).toHaveTextContent('/play/ciencias/cie-agua/cuentalo')
+  })
+
+  it('el examen hecho se puede repetir, y con dos sobresalientes el tema sale dominado', () => {
+    state.flags = { 'cie:agua:examen': true, 'cie:agua:sobresaliente': true, 'cie:agua:dominado': true }
+    renderAt('/play/ciencias/cie-agua')
+    expect(document.querySelector('[data-step="examen"]')).toBeEnabled()
+    expect(screen.getByText(/Tema dominado/)).toBeInTheDocument()
   })
 
   it('un tema desconocido dice que aún no está listo', () => {

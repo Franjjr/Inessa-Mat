@@ -51,6 +51,7 @@ function TopicBlock({ topic, childName }: { topic: ScienceTopicReport; childName
         <p className={adult.lead}>
           Último examen de prueba: <strong className={adult.strong}>{markText(last.mark)} sobre 10</strong> ({formatDate(last.at)}).
           {best && best.mark > last.mark && <> Su mejor nota: {markText(best.mark)} ({formatDate(best.at)}).</>}
+          {topic.exams.length > 1 && <> Exámenes hechos: {topic.exams.length}.</>}
         </p>
       ) : (
         <p className={adult.muted}>
@@ -59,6 +60,12 @@ function TopicBlock({ topic, childName }: { topic: ScienceTopicReport; childName
             : 'Todavía no ha hecho el examen de prueba.'}
         </p>
       )}
+
+      <p className={adult.lead}>
+        {topic.mastered
+          ? <><strong className={adult.strong}>Tema dominado</strong>: ha sacado 9 o más en dos exámenes de prueba.</>
+          : <>Para dar el tema por dominado: 9 o más en dos exámenes de prueba (lleva {topic.excellent}).</>}
+      </p>
 
       {seen.length > 0 && (
         <>
