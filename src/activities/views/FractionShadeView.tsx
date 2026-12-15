@@ -38,7 +38,7 @@ function ShadeRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: F
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Colorear fracciones" data-kind={ex.kind} data-status={status} prompt={<>Colorea {fractionName(ex.numerator, ex.denominator)} de la figura.</>} sub={'Toca las partes para colorearlas. Si tocas otra vez, se quita el color.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={chosen.length > 0} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Colorear fracciones" data-kind={ex.kind} data-status={status} prompt={<>Colorea {fractionName(ex.numerator, ex.denominator)} de la figura.</>} sub={'Toca las partes para colorearlas. Si tocas otra vez, se quita el color.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={chosen.length > 0} missing="Toca las partes de la figura para colorearlas." />}>
       <div className={clsx(s.figureBox, figureMarked && RETRY_WRONG_CLASS)} data-retry-wrong={figureMarked || undefined}>
         <FigureSvg
           figure={ex.figure}

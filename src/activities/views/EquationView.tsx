@@ -57,7 +57,7 @@ function EqRound({ ex, onAnswered, showFeedback, allowHints, retry }: RoundProps
   )
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} prompt="¿Qué número falta?" sub="Los dos lados del = tienen que valer lo mismo." actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} prompt="¿Qué número falta?" sub="Los dos lados del = tienen que valer lo mismo." actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing="Escribe en la casilla el número que falta." />}>
       <div className={s.eq}>
         <span className={s.eqSide}>{sideNodes(ex.left, box)}</span>
         <span className={s.eqEq} aria-hidden>=</span>
@@ -85,7 +85,7 @@ function SameRound({ ex, onAnswered, showFeedback, allowHints, retry }: RoundPro
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} data-status={status} prompt="¿Valen lo mismo los dos lados?" sub="Toca = si valen lo mismo, o ≠ si no." actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} data-status={status} prompt="¿Valen lo mismo los dos lados?" sub="Toca = si valen lo mismo, o ≠ si no." actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca = o ≠." />}>
       <div className={s.eq}>
         <span className={s.eqSide}>{sideNodes(ex.left, null)}</span>
         <span className={s.sign} aria-hidden>{picked ?? '?'}</span>

@@ -116,6 +116,12 @@ function BarRound({ ex, onAnswered, guided, allowHints, showFeedback, compact, r
   const opsAll = ops.every((o) => o !== null)
   const resAll = res.every((r) => r !== null)
   const canCheck = placedAll && opsAll && resAll
+  // What a tap on Comprobar (on the last screen) says while something is missing: this screen's steps first.
+  const lastStep = ex.steps.length - 1
+  const missing = ops[lastStep] === null ? 'Toca la operación que hay que hacer.'
+    : res[lastStep] === null ? 'Escribe el resultado en la casilla.'
+      : !placedAll ? 'Vuelve atrás: falta poner algún número en la barra.'
+        : 'Vuelve atrás: falta un paso por hacer.'
 
   // The screens: the bar first (with the drawing), then one per step of the calculation.
   const screens: ('place' | number)[] = [...(ex.withBar ? ['place' as const] : []), ...ex.steps.map((_, k) => k)]
@@ -319,7 +325,7 @@ function BarRound({ ex, onAnswered, guided, allowHints, showFeedback, compact, r
             </div>
           )}
           {/* One «Comprobar», on the last screen; before it only the hint (selfChecking hides the check). */}
-          <AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} selfChecking={!last} />
+          <AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} selfChecking={!last} missing={missing} />
         </>
       )}
     >

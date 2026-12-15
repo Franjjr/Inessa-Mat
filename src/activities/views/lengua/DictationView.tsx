@@ -75,7 +75,7 @@ function DictationRound({ ex, onAnswered, showFeedback, allowHints }: {
           disabled={locked}
         />
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} missing="Escribe en la casilla lo que has oído." />
     </section>
   )
 }

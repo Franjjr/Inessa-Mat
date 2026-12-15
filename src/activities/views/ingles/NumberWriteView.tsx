@@ -48,7 +48,7 @@ function NumberWriteRound({ ex, onAnswered, showFeedback, allowHints }: {
           disabled={locked}
         />
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} missing="Escribe el número en inglés, con letras, en la casilla." />
     </section>
   )
 }

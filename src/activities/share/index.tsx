@@ -9,7 +9,7 @@ import { NumberInput } from '@/ink'
 import { useActivityHost } from '@/activities/host'
 import { sfx } from '@/audio'
 import { celebrate } from '@/fx'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import { NoRounds, OpsShell } from '../groups/OpsShell'
 import { useOpsRun } from '../groups/useOpsRun'
@@ -181,7 +181,7 @@ function ShareAnswer({ ex, onAnswered, plates, emoji, container }: { ex: FactDiv
           autoFocus
         />
       </div>
-      <AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />
+      <AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />
     </section>
   )
 }

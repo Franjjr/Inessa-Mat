@@ -25,6 +25,9 @@ export interface TextInputProps {
   className?: string
 }
 
+/** Said under the box when ✓ is tapped with nothing written: the ✓ never does nothing. */
+export const WRITE_FIRST_TEXT = 'Primero escribe tu respuesta aquí.'
+
 const isCharacter = (key: string) => [...key].length === 1
 
 export function TextInput({ value, onChange, onSubmit, maxLength, ariaLabel, placeholder, autoFocus, disabled, className }: TextInputProps) {
@@ -33,6 +36,9 @@ export function TextInput({ value, onChange, onSubmit, maxLength, ariaLabel, pla
   const boxRef = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(false)
   const [toggled, setToggled] = useState(false)
+  /** ✓ was tapped with the box empty: «Primero escribe tu respuesta aquí» until something is written. */
+  const [askedEmpty, setAskedEmpty] = useState(false)
+  if (askedEmpty && value.trim()) setAskedEmpty(false)
   const keyboardHere = useIsActivePad(uid)
   const palm = usePalmGuard()
   // The «show the keyboard» choice belongs to one input mode: when the mode changes, it starts again from the default.
@@ -61,7 +67,9 @@ export function TextInput({ value, onChange, onSubmit, maxLength, ariaLabel, pla
     onChange([...value].slice(0, -1).join(''))
   }
   const submit = () => {
-    if (disabled || !value.trim()) return
+    if (disabled) return
+    // Enter (or ✓) with nothing written: said, never a silent key.
+    if (!value.trim()) { if (onSubmit) setAskedEmpty(true); return }
     onSubmit?.()
   }
 
@@ -113,6 +121,7 @@ export function TextInput({ value, onChange, onSubmit, maxLength, ariaLabel, pla
           </button>
         </div>
       )}
+      {askedEmpty && !value.trim() && !disabled && <p className={s.note} role="status" data-falta="">{WRITE_FIRST_TEXT}</p>}
       {keyboardVisible && (
         <LetterKeyboard
           onKey={add}
@@ -120,6 +129,7 @@ export function TextInput({ value, onChange, onSubmit, maxLength, ariaLabel, pla
           onSubmit={onSubmit ? submit : undefined}
           disabled={disabled}
           submitDisabled={!value.trim()}
+          onSubmitBlocked={() => { setAskedEmpty(true); boxRef.current?.focus({ preventScroll: true }) }}
         />
       )}
     </div>

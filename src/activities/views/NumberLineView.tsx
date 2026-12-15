@@ -7,7 +7,7 @@ import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import { fmt } from '@/engine'
 import type { ExerciseViewProps, NumberLineExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useRetryFlow, useRetryNumber, type RetryProps } from '@/activities/lesson/TrySlotRetry'
 import s from './NumericViews.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -58,7 +58,7 @@ function LineRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Nu
       data-mode={ex.mode}
       prompt={isJump ? `Salta ${fmt(ex.step)} ${word}. ¿En qué número caes?` : '¿Qué número va en la marca del «?»?'}
       sub={isJump ? undefined : `Las marcas van de ${fmt(ex.step)} en ${fmt(ex.step)}.`}
-      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}
+      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}
     >
 
       {isJump && ex.start !== null && (

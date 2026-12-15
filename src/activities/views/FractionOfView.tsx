@@ -6,7 +6,7 @@ import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import { fmt, fractionName } from '@/engine'
 import type { ExerciseViewProps, FractionOfExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useRetryFlow, useRetryNumber, type RetryProps } from '@/activities/lesson/TrySlotRetry'
 import s from './FractionsGeometry.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -51,7 +51,7 @@ function OfRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Frac
 
   if (ex.mode === 'drawing') {
     return (
-      <ExerciseLayout workClassName={s.view} aria-label="Fracción de una cantidad" data-kind={ex.kind} data-mode="drawing" data-status={status} prompt={'¿Cuántos objetos hay en los grupos de color?'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+      <ExerciseLayout workClassName={s.view} aria-label="Fracción de una cantidad" data-kind={ex.kind} data-mode="drawing" data-status={status} prompt={'¿Cuántos objetos hay en los grupos de color?'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
         <p className={s.instructions}>
           Hay {fmt(ex.total)} objetos repartidos en {ex.denominator} grupos iguales. Los grupos de color son {name} del total.
         </p>
@@ -73,7 +73,7 @@ function OfRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Frac
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Fracción de una cantidad" data-kind={ex.kind} data-mode="numbers" data-status={status} prompt={<>{ex.story ?? `¿Cuánto es ${name} de ${fmt(ex.total)}?`}</>} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Fracción de una cantidad" data-kind={ex.kind} data-mode="numbers" data-status={status} prompt={<>{ex.story ?? `¿Cuánto es ${name} de ${fmt(ex.total)}?`}</>} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       <div className={s.fractionRow}>
         <div className={s.fractionEntry}>
           <span className={s.bigText}>{ex.numerator}</span>

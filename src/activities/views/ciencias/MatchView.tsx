@@ -31,6 +31,10 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   const [selected, setSelected] = useState<number | null>(null)
   const frozen = flow.submitted
   const full = marked.every((r) => r !== NONE)
+  // What a tap on Comprobar says while a pair is missing (a word tapped waits for its pair on the right).
+  const left = marked.filter((r) => r === NONE).length
+  const missing = selected !== null ? 'Ahora toca su pareja en la columna de la derecha.'
+    : `${left === 1 ? 'Te falta una pareja' : `Te faltan ${left} parejas`}: toca una cosa de la izquierda y luego su pareja.`
 
   const tapLeft = (i: number) => {
     if (frozen) return
@@ -101,7 +105,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
       </div>
       <Why ex={ex} flow={flow} />
       <FocusArt ex={ex} flow={flow} />
-      <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={full} missing={missing} />
     </section>
   )
 }

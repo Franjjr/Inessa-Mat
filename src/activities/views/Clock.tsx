@@ -185,6 +185,13 @@ const TIME_ORDER = ['h1', 'h0', 'm1', 'm0']
 /** The answer as hour and minutes, two digit cells each, like the other maths answers: written with the pencil or a
     finger, or typed with the number keypad. One keypad for both parts, under them (a keypad under the hour would push the
     minutes off a short tablet); the digits of each part fill like a calculator (numberId). */
+/** What a tap on Comprobar says while the hour or the minutes of <TimeFields> are empty. */
+export function timeMissing(hour: number | null, minute: number | null): string {
+  if (hour === null && minute === null) return 'Escribe la hora y los minutos en las casillas.'
+  if (hour === null) return 'Te falta la hora: escríbela en las casillas de «Hora».'
+  return 'Te faltan los minutos. Si es en punto, escribe 00.'
+}
+
 export function TimeFields({ hour, minute, onHour, onMinute, status, onSubmit, autoFocus, maxHour = 23 }: {
   hour: number | null
   minute: number | null

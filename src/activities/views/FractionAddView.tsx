@@ -47,7 +47,7 @@ function AddRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Fra
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label={add ? 'Sumar fracciones' : 'Restar fracciones'} data-kind={ex.kind} data-status={status} prompt={add ? 'Suma las fracciones' : 'Resta las fracciones'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={top !== null && bottom !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label={add ? 'Sumar fracciones' : 'Restar fracciones'} data-kind={ex.kind} data-status={status} prompt={add ? 'Suma las fracciones' : 'Resta las fracciones'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={top !== null && bottom !== null} missing={top === null ? 'Escribe el número de arriba del resultado.' : 'Te falta el número de abajo del resultado.'} />}>
       {ex.figures.length > 0 && (
         <div className={s.figureRow}>
           <FigureSvg figure={ex.figures[0]} label={`Barra con ${ex.a} partes de color`} className={`${s.figure} ${s.figureSmall}`} />

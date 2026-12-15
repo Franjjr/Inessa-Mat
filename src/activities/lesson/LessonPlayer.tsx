@@ -37,6 +37,11 @@ export function noBreakSigns(text: string): string {
   return text.replace(/(\d) ([×−+=:÷<>]) (?=\d)/g, '$1\u00A0$2\u00A0')
 }
 
+/** What «Siguiente» says when tapped before the try is settled: the exercise is above, and «No lo sé» is always there. */
+export const TRY_FIRST = 'Primero haz el ejercicio de arriba y pulsa Comprobar. Si no lo sabes, pulsa «No lo sé».'
+/** What «Siguiente» says when tapped before an option is chosen. */
+export const CHOOSE_FIRST = 'Primero elige una de las opciones de arriba.'
+
 const stillSpeaking = () => (typeof speech.speaking === 'function' ? speech.speaking() : false)
 
 export interface LessonPlayerProps {
@@ -79,6 +84,10 @@ function Player({ lesson, onDone, onExit }: LessonPlayerProps) {
   const [overflowAt, setOverflowAt] = useState<number | null>(null)
   const growing = isTry && overflowAt === current
   const canContinue = total === 0 || (!isTry && !isChoose) || outcome !== undefined
+  /** «Siguiente» tapped before the try is settled (or nothing chosen): the step where it happened. The button is never
+      silent: it says what is missing, in place of the progress dots, until the step is settled or left. */
+  const [nudgeAt, setNudgeAt] = useState<number | null>(null)
+  const nudging = nudgeAt === current && !canContinue
   const isLast = current >= total - 1
   const speaker = step?.speaker
   const voice = voiceFor(speaker)
@@ -118,7 +127,12 @@ function Player({ lesson, onDone, onExit }: LessonPlayerProps) {
   }, [total])
 
   const next = useCallback(() => {
-    if (!canContinue) return
+    if (!canContinue) {
+      setNudgeAt(current)
+      sfx.play('tap')
+      return
+    }
+    setNudgeAt(null)
     if (isLast) {
       onDone()
       return
@@ -261,13 +275,23 @@ function Player({ lesson, onDone, onExit }: LessonPlayerProps) {
         <Button variant="secondary" onClick={back} disabled={current === 0}>
           ‹ Atrás
         </Button>
-        <div className={styles.progress} role="progressbar" aria-label={`Paso ${current + 1} de ${total}`} aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1}>
-          {steps.map((_, i) => (
-            <span key={i} aria-hidden className={clsx(styles.dot, i === current && styles.dotActive, i < current && styles.dotDone)} />
-          ))}
-        </div>
+        {nudging ? (
+          <p key={`falta-${current}`} className={styles.nudge} role="status" data-falta="">
+            {isChoose && !isTry ? CHOOSE_FIRST : TRY_FIRST}
+          </p>
+        ) : (
+          <div className={styles.progress} role="progressbar" aria-label={`Paso ${current + 1} de ${total}`} aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1}>
+            {steps.map((_, i) => (
+              <span key={i} aria-hidden className={clsx(styles.dot, i === current && styles.dotActive, i < current && styles.dotDone)} />
+            ))}
+          </div>
+        )}
         {/* A try given up shows its solution: the lesson goes on with «Seguir», not with «¡Lo he entendido!». */}
-        <Button variant={isLast && !(isTry && outcome === false) ? 'gold' : 'primary'} onClick={next} disabled={!canContinue}>
+        {/* Never a dead button: before the try is settled a tap says what is missing (aria-disabled, not disabled). */}
+        <Button
+          variant={isLast && !(isTry && outcome === false) ? 'gold' : 'primary'} onClick={next}
+          aria-disabled={!canContinue || undefined} className={clsx(!canContinue && styles.waiting)}
+        >
           {isLast ? (isTry && outcome === false ? 'Seguir' : '¡Lo he entendido!') : 'Siguiente ›'}
         </Button>
       </footer>

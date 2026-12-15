@@ -75,3 +75,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 .toggleOn { background: var(--c-primary); color: var(--c-surface); }
+
+/* «Primero escribe tu respuesta aquí»: ✓ tapped with the box empty. */
+.note {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--c-ink);
+}

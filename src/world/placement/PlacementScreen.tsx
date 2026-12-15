@@ -23,6 +23,7 @@ import { BackButton, Button, Screen, Spinner } from '@/ui'
 import type { Exercise, ProgressState } from '@/types'
 import type { ExerciseOutcome } from '@/types'
 import s from '../session/session.module.css'
+import x from '../examen/examen.module.css'
 import { FitToScreen } from '@/activities/shared/FitToScreen'
 
 /** One item of any of the tests: the block is one of the subject's (the runner shows its label). */
@@ -78,9 +79,20 @@ function PlacementRunner({ subject, onDone, onExit }: { subject: LessonSubject; 
   const [finished, setFinished] = useState<{ known: boolean } | null>(null)
   /** This run's answers, in order (for the known topics at the end). */
   const answers = useRef<PlacementAnswer[]>([])
+  /** «Terminar» was pressed: the save is on its way (a second tap does nothing). */
+  const closing = useRef(false)
+  /** «¡Gracias!» and «Siguiente»: brought into view once the question is answered (the only thing left to do on it). */
+  const thanksRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (thanks) thanksRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [thanks])
   const { mode } = useInputMode()
   const shownAt = useRef(performance.now())
-  useEffect(() => { shownAt.current = performance.now() }, [index])
+  useEffect(() => {
+    shownAt.current = performance.now()
+    // A new question starts at the top, with «No lo sé» in view (the last one may have left the page scrolled to «Siguiente»).
+    if (window.scrollY > 0) window.scrollTo(0, 0)
+  }, [index])
 
   useEffect(() => {
     if (items || !child) return
@@ -121,13 +133,22 @@ function PlacementRunner({ subject, onDone, onExit }: { subject: LessonSubject; 
   }
 
   const next = async () => {
-    setThanks(false)
     if (index + 1 < total) {
+      setThanks(false)
       setIndex(index + 1)
       return
     }
+    // The last question stays answered while saving (its «No lo sé» does not come back), and a failed save still ends
+    // the test on its thanks screen: the child is never left on a question already answered.
+    if (closing.current) return
+    closing.current = true
     const known = placementKnownTopics(syllabusFor(subject, child.grade), answers.current)
-    const saved = await markDone(child.id, progress, subject, known)
+    let saved = false
+    try {
+      saved = await markDone(child.id, progress, subject, known)
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn('[placement] markDone', e)
+    }
     setFinished({ known: saved && known.length > 0 })
   }
 
@@ -167,7 +188,16 @@ function PlacementRunner({ subject, onDone, onExit }: { subject: LessonSubject; 
       </div>
       <div className={`${s.stage} ${s.stageEnd}`}>
         <div className={s.card}>
-          <p className={s.blockChip}>{blockLabel} · {index + 1} de {total}</p>
+          {/* «No lo sé» above the question, beside its number: in view as the question opens, also on a short tablet
+              (1000 × 490), where under the question it was out of the window in half of them (as in Ciencias). */}
+          <div className={x.top}>
+            <p className={`${s.blockChip} ${x.chip}`}>{blockLabel} · {index + 1} de {total}</p>
+            {!thanks && (
+              <div className={x.topActions}>
+                <Button size="sm" variant="secondary" onClick={dontKnow}>No lo sé</Button>
+              </div>
+            )}
+          </div>
           {/* Shrunk to fit the window: no scrolling to answer. */}
           <FitToScreen>
             <ExerciseView
@@ -179,11 +209,8 @@ function PlacementRunner({ subject, onDone, onExit }: { subject: LessonSubject; 
             />
           </FitToScreen>
         </div>
-        {!thanks && (
-          <Button variant="secondary" onClick={dontKnow}>No lo sé</Button>
-        )}
         {thanks && (
-          <div className={s.calm} role="status">
+          <div ref={thanksRef} className={s.calm} role="status">
             <p className={s.title}>¡Gracias!</p>
             <Button size="lg" variant="success" onClick={() => void next()}>
               {index + 1 < total ? 'Siguiente' : 'Terminar'}

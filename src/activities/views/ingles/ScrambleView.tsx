@@ -64,7 +64,7 @@ function ScrambleRound({ ex, onAnswered, showFeedback, allowHints }: {
           ⌫ Borrar
         </button>
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={built.length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={built.length > 0} missing="Toca las letras en orden para formar la palabra." />
     </section>
   )
 }

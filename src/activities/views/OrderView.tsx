@@ -25,6 +25,7 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: O
   // A box left empty on the last try is not marked: soft red means «está mal», not «te falta».
   const statusOf = (i: number) => (!flow.result && wrongBefore.has(i) && before?.[i] != null && cells[i] === before[i] ? 'wrong' as const : status)
   const asc = ex.direction === 'asc'
+  const left = cells.filter((c) => c === null).length
 
   const submit = () => {
     if (cells.some((c) => c === null)) return
@@ -33,7 +34,7 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: O
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Ordenar números" data-kind={ex.kind} data-direction={ex.direction} prompt={asc ? 'Escribe los números de menor a mayor.' : 'Escribe los números de mayor a menor.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={cells.every((c) => c !== null)} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Ordenar números" data-kind={ex.kind} data-direction={ex.direction} prompt={asc ? 'Escribe los números de menor a mayor.' : 'Escribe los números de mayor a menor.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={cells.every((c) => c !== null)} missing={left === 1 ? 'Te falta escribir un número.' : `Te faltan ${left} números por escribir.`} />}>
       <div className={s.row} aria-label="Números para ordenar">
         {ex.values.map((v) => (
           <span key={v} className={s.card}><span className={s.cardNumber}>{fmt(v)}</span></span>

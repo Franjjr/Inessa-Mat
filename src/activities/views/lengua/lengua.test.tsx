@@ -5,6 +5,7 @@ import { createRng, generate } from '@/engine'
 import type { LenguaExercise } from '@/types'
 import ClassifyView from './ClassifyView'
 import TapWordsView from './TapWordsView'
+import { expectCheckWaits } from '@/test/comprobar'
 import TransformWordView from './TransformWordView'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() }, haptics: { tap: vi.fn(), success: vi.fn(), error: vi.fn() } }))
@@ -49,7 +50,7 @@ describe('TapWordsView', () => {
     const ex = first('lng-sentence-parts', 'lng:gram:oracion:predicado')
     const onAnswered = vi.fn()
     render(<TapWordsView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
-    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    expect(expectCheckWaits(comprobar(), onAnswered)).toMatch(/Toca/)
     const words = screen.getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') !== null)
     const other = ex.words.findIndex((_, i) => !ex.targets.includes(i))
     fireEvent.click(words[other])

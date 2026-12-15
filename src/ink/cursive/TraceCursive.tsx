@@ -265,7 +265,11 @@ function TraceCursiveInner({ item, gender, onDone, onTry, className }: TraceCurs
                 <EraserIcon size={26} />
                 <span>Borrar</span>
               </button>
-              <button type="button" className={clsx(s.tool, s.done)} onPointerDown={palm.onPointerDown} onClick={palm.guard(evaluate)} disabled={!hasInk}>
+              {/* Never a dead button: with nothing written, a tap says to write with the pen (the hint above). */}
+              <button
+                type="button" className={clsx(s.tool, s.done, !hasInk && s.waiting)} onPointerDown={palm.onPointerDown}
+                onClick={palm.guard(() => (hasInk ? evaluate() : setPenHint(true)))} aria-disabled={!hasInk || undefined}
+              >
                 <CheckIcon size={30} strokeWidth={3.2} />
                 <span>¡Listo!</span>
               </button>

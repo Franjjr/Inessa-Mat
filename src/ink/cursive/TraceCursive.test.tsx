@@ -85,6 +85,17 @@ describe('TraceCursive', () => {
     expect(screen.queryAllByTestId('star-on')).toHaveLength(0)
   })
 
+  it('«¡Listo!» with nothing written is never silent: it asks for the pen and scores nothing', () => {
+    const { toWrite } = setup()
+    toWrite()
+    const done = screen.getByRole('button', { name: '¡Listo!' })
+    expect(done).not.toBeDisabled()
+    expect(done).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(done)
+    expect(screen.getByRole('status')).toHaveTextContent('¡Escribe con el lápiz!')
+    expect(screen.queryAllByTestId('star-on')).toHaveLength(0)
+  })
+
   it('the time of an attempt counts from the writing step, not from the model', () => {
     const now = vi.spyOn(Date, 'now')
     const { onDone, writeOnce } = setup()

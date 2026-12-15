@@ -74,6 +74,12 @@ function CheckRound({ ex, onAnswered, allowHints, showFeedback, compact, retry }
   }, [ex])
   const optional = useMemo(() => proofOptional(ex), [ex])
   const canCheck = verdict !== null && (value !== null || optional)
+  // What a tap on Comprobar says while something is missing. The proof may be written first: then the verdict is what
+  // is left, and its buttons call for the tap.
+  const missing = verdict === null
+    ? (value !== null ? 'Ya tienes la prueba. Ahora toca «Sí, está bien» o «No está bien».' : 'Toca «Sí, está bien» o «No está bien».')
+    : 'Escribe el resultado de la prueba en la casilla.'
+  const askVerdict = verdict === null && value !== null && !checked
 
   const submit = (v = value, vd = verdict) => {
     if (vd === null || (v === null && !optional)) return
@@ -87,16 +93,16 @@ function CheckRound({ ex, onAnswered, allowHints, showFeedback, compact, retry }
       aria-label="Comprobar"
       prompt={host.t('¿Está bien esta cuenta?')}
       sub={host.t('Compruébala con la operación contraria.')}
-      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} />}
+      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} missing={missing} />}
     >
       <p className={s.sign} data-cartel="">{host.t(CHECK_SIGN)}</p>
       <p className={s.claim} aria-label={`Cuenta: ${claim}`}>{claim}</p>
 
       <div className={s.verdicts} role="group" aria-label="¿Está bien?">
-        <Button size="lg" variant={verdict === true ? 'success' : 'secondary'} className={clsx(againVerdict.marked(true, verdict, checked) && RETRY_WRONG_CLASS)} aria-pressed={verdict === true} onClick={() => setVerdict(true)}>
+        <Button size="lg" variant={verdict === true ? 'success' : 'secondary'} className={clsx(askVerdict && s.pickMe, againVerdict.marked(true, verdict, checked) && RETRY_WRONG_CLASS)} aria-pressed={verdict === true} onClick={() => setVerdict(true)}>
           ✓ Sí, está bien
         </Button>
-        <Button size="lg" variant={verdict === false ? 'primary' : 'secondary'} className={clsx(againVerdict.marked(false, verdict, checked) && RETRY_WRONG_CLASS)} aria-pressed={verdict === false} onClick={() => setVerdict(false)}>
+        <Button size="lg" variant={verdict === false ? 'primary' : 'secondary'} className={clsx(askVerdict && s.pickMe, againVerdict.marked(false, verdict, checked) && RETRY_WRONG_CLASS)} aria-pressed={verdict === false} onClick={() => setVerdict(false)}>
           ✗ No está bien
         </Button>
       </div>

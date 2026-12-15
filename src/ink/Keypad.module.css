@@ -68,3 +68,6 @@
 @media (prefers-reduced-motion: reduce) {
   .key, .key:active:not(:disabled) { transition: none; transform: none; }
 }
+
+/* ✓ waiting for an answer: softer, but a tap still answers (it says what is missing). */
+.waiting { filter: grayscale(.5) opacity(.7); }

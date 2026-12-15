@@ -86,6 +86,14 @@ describe('PlacementScreen (the test places the child)', () => {
     expect(placedTopicIds(update(state.progress!)).size).toBe(0)
   })
 
+  it('a save that fails still ends on the thanks screen: the child is not left on the last question', async () => {
+    vi.mocked(updateProgress).mockRejectedValueOnce(new Error('IndexedDB'))
+    await runToEnd('No lo sé')
+    expect(await screen.findByText(/¡Gracias, /)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Volver al inicio' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'No lo sé' })).toBeNull()
+  })
+
   it('a new test asked by the adult replaces the old known topics of the subject (and keeps the other subjects\')', async () => {
     state.progress = {
       ...initialProgress(CHILD_ID),

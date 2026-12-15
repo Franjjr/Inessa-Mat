@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { makeColumnSub } from '@/engine'
+import { InkContext, LearningStore, type InkContextValue } from '@/ink/context'
+import { expectCheckReady, expectCheckWaits, faltaMessage } from '@/test/comprobar'
 import type { AnswerFlow } from './flow'
-import { AnswerBar } from './AnswerBar'
+import { AnswerBar, MISSING_DEFAULT, MISSING_UNREAD, READ_PAUSE_MS } from './AnswerBar'
 
 // A flow after a wrong check, with the first hint already revealed.
 function flowAfterWrongCheck(overrides: Partial<AnswerFlow> = {}): AnswerFlow {
@@ -85,5 +87,86 @@ describe('AnswerBar: the message is never squeezed between the buttons (P6)', ()
     const portrait = /@media \(orientation: portrait\) and \(min-width: 761px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? ''
     expect(portrait).toMatch(/grid-template-areas:\s*'msg msg'\s*'left right'/)
     expect(portrait).toMatch(/\.message \{ grid-area: msg; \}/)
+  })
+})
+
+describe('AnswerBar: Comprobar is never a dead button (a girl wrote the result and could not go on)', () => {
+  const fresh = () => flowAfterWrongCheck({ submitted: false, result: null, hintsShown: 0 })
+  const check = () => screen.getByRole('button', { name: /Comprobar/ })
+
+  it('a tap with the answer incomplete says what is missing and checks nothing', () => {
+    const onCheck = vi.fn()
+    render(<AnswerBar flow={fresh()} onCheck={onCheck} canCheck={false} missing="Toca la columna del error." />)
+    const msg = expectCheckWaits(check(), onCheck)
+    expect(msg).toBe('Toca la columna del error.')
+  })
+
+  it('without words of its own the view still answers the tap (MISSING_DEFAULT)', () => {
+    const onCheck = vi.fn()
+    render(<AnswerBar flow={fresh()} onCheck={onCheck} canCheck={false} />)
+    expect(expectCheckWaits(check(), onCheck)).toBe(MISSING_DEFAULT)
+  })
+
+  it('the message goes away once the answer is complete, and then Comprobar checks', () => {
+    const onCheck = vi.fn()
+    const flow = fresh()
+    const { rerender } = render(<AnswerBar flow={flow} onCheck={onCheck} canCheck={false} missing="Escribe el número." />)
+    expectCheckWaits(check(), onCheck)
+    rerender(<AnswerBar flow={flow} onCheck={onCheck} canCheck missing="Escribe el número." />)
+    expect(faltaMessage()).toBeNull()
+    expectCheckReady(check())
+    fireEvent.click(check())
+    expect(onCheck).toHaveBeenCalledTimes(1)
+  })
+
+  it('with ink still pending it reads it (no «falta» message) and then checks', () => {
+    vi.useFakeTimers()
+    try {
+      const learning = new LearningStore()
+      learning.registerSurface('pad', { flush: () => true, rewrite: () => {}, pick: () => {} })
+      learning.setBusy('pad', true)
+      const onCheck = vi.fn()
+      const ink = { learning, provided: true } as unknown as InkContextValue
+      render(
+        <InkContext.Provider value={ink}>
+          <AnswerBar flow={fresh()} onCheck={onCheck} canCheck={false} missing="Escribe el número." />
+        </InkContext.Provider>,
+      )
+      // Ink still being written counts as an answer: the button says «Leyendo…» and is not waiting.
+      const btn = screen.getByRole('button', { name: 'Leyendo…' })
+      expect(btn).not.toHaveAttribute('aria-disabled')
+      fireEvent.click(btn)
+      expect(faltaMessage()).toBeNull()
+      expect(btn).toHaveAttribute('aria-busy', 'true')
+      expect(onCheck).not.toHaveBeenCalled()
+      act(() => { vi.advanceTimersByTime(READ_PAUSE_MS) })
+      expect(onCheck).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('ink that could not be read is an answer too: a tap asks about it (never «write the number»), and nothing is checked', () => {
+    const learning = new LearningStore()
+    learning.registerSurface('pad', { flush: () => false, rewrite: () => {}, pick: () => {} })
+    learning.unknown('pad:1')
+    const unmountPrompt = learning.mountPrompt()
+    const onCheck = vi.fn()
+    const ink = { learning, provided: true } as unknown as InkContextValue
+    render(
+      <InkContext.Provider value={ink}>
+        <AnswerBar flow={fresh()} onCheck={onCheck} canCheck={false} missing="Escribe el número." />
+      </InkContext.Provider>,
+    )
+    expect(check()).not.toHaveAttribute('aria-disabled')
+    fireEvent.click(check())
+    expect(onCheck).not.toHaveBeenCalled()
+    expect(learning.currentQuestion()?.kind).toBe('unknown')
+    expect(faltaMessage()).toBeNull()
+    // With no question on screen, the bar itself says it.
+    unmountPrompt()
+    fireEvent.click(check())
+    expect(onCheck).not.toHaveBeenCalled()
+    expect(faltaMessage()?.textContent).toBe(MISSING_UNREAD)
   })
 })

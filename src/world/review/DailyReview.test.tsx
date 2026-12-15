@@ -59,4 +59,16 @@ describe('DailyReview screen', () => {
     expect(await screen.findByText(/Hoy no tienes repasos pendientes, Inessa/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument()
   })
+
+  it('a lost child is never left with only «Comprobar»: the review offers «No lo sé»', async () => {
+    state.mastery = {
+      'mul:6x7': { skill: 'mul:6x7', box: 1, attempts: 2, correct: 1, streak: 0, avgMs: null, lastSeenAt: '2026-10-01T10:00:00.000Z', dueAt: '2026-10-02T10:00:00.000Z', updatedAt: '2026-10-01T10:00:00.000Z' },
+    }
+    render(
+      <MemoryRouter>
+        <DailyReview onDone={() => {}} onExit={() => {}} />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
+  })
 })

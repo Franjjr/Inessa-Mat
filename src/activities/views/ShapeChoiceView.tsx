@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { celebrate } from '@/fx'
 import type { ExerciseViewProps, ShapeChoiceExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_CHOICE } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import { ExerciseLayout } from './ExerciseLayout'
 import { FigureSvg } from './FigureSvg'
@@ -34,7 +34,7 @@ function ChoiceRound({ ex, onAnswered, showFeedback, allowHints }: { ex: ShapeCh
       data-kind={ex.kind}
       data-status={status}
       prompt={ex.question}
-      actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}
+      actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing={MISSING_CHOICE} />}
     >
       {ex.figures.length > 0 && (
         <div className={s.figureRow}>

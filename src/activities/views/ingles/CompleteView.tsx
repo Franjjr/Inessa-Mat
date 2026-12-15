@@ -55,7 +55,7 @@ function CompleteRound({ ex, onAnswered, showFeedback, allowHints }: {
           </button>
         ))}
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca la palabra que completa la frase." />
     </section>
   )
 }

@@ -5,7 +5,7 @@ import { celebrate } from '@/fx'
 import { numberToEnglish } from '@/engine'
 import { NumberInput } from '@/ink'
 import type { EngOpListenExercise, ExerciseViewProps } from '@/types'
-import { AnswerBar } from '../../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { ListenControl } from './shared'
 import { statusOf, useListening, useSayRight } from './sound'
@@ -53,7 +53,7 @@ function OperationListenRound({ ex, onAnswered, showFeedback, allowHints }: {
           ariaLabel="Resultado de la operación"
         />
       </div>
-      <AnswerBar flow={flow} onCheck={() => submit(draft)} canCheck={draft !== null} />
+      <AnswerBar flow={flow} onCheck={() => submit(draft)} canCheck={draft !== null} missing={MISSING_NUMBER} />
     </section>
   )
 }

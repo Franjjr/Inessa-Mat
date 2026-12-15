@@ -79,6 +79,11 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
   const status = flow.result ? (flow.result.correct ? 'correct' : 'wrong') : 'idle'
   const canCheck = verdict === 'ok' || (verdict === 'error' && column !== null && value !== null)
 
+  // What a tap on Comprobar says while a step is missing: the steps go one at a time.
+  const missing = verdict === null ? 'Primero elige: «Está bien» o «Hay un error».'
+    : column === null ? 'Toca en la cuenta la columna donde está el error.'
+      : 'Escribe en la casilla el resultado bien hecho.'
+
   const submit = (v = value, c = column, vd = verdict) => {
     if (vd === null) return
     const ok = vd === 'ok'
@@ -91,7 +96,7 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
       workClassName={clsx(s.view, compact && s.compact)}
       aria-label="Encuentra el error"
       prompt={host.t('¿Está bien esta cuenta?')}
-      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} />}
+      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} missing={missing} />}
     >
       <p className={s.sign} data-cartel="">{host.t(HUNT_SIGN)}</p>
 
@@ -114,7 +119,7 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
             <button
               key={`r${i}`}
               type="button"
-              className={clsx(s.digit, s.hit, picked && s.picked, columnMarked(i) && RETRY_WRONG_CLASS)}
+              className={clsx(s.digit, s.hit, picked && s.picked, column === null && s.pickMe, columnMarked(i) && RETRY_WRONG_CLASS)}
               style={{ gridColumn: cols - i, gridRow: 4 }}
               aria-label={label}
               aria-pressed={picked}
@@ -151,10 +156,12 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
 
       {verdict === 'error' && (
         <div className={s.fix}>
-          <p className={s.hint}>
-            {column === null ? host.t('Toca la columna donde está el error.') : host.t(`Error en ${columnWithArticle(column)}. ¿Cuál es el resultado bien escrito?`)}
+          <p className={clsx(s.hint, column === null && s.stepNow)} data-paso={column === null ? 'columna' : 'resultado'}>
+            {column === null ? host.t('👆 Toca en la cuenta la columna donde está el error.') : host.t(`Error en ${columnWithArticle(column)}. ¿Cuál es el resultado bien escrito?`)}
           </p>
-          <div className={s.answer}>
+          {/* One step at a time: the result is asked for only once the column is chosen (a child wrote the result
+              first and found Comprobar off, with no way on). */}
+          {column !== null && <div className={s.answer}>
             <span className={s.answerLabel}>{host.t('Resultado bien:')}</span>
             <NumberInput
               value={value}
@@ -167,7 +174,7 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
               placeholder="?"
               autoFocus
             />
-          </div>
+          </div>}
         </div>
       )}
     </ExerciseLayout>

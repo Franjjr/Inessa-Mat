@@ -47,7 +47,7 @@ function PunctuationRound({ ex, onAnswered, showFeedback, allowHints }: {
           disabled={locked}
         />
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} missing="Escribe la frase con sus signos en la casilla." />
     </section>
   )
 }

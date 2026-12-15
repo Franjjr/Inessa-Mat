@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import type { ExerciseViewProps, MentalExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useRetryFlow, useRetryNumber, type RetryProps } from '@/activities/lesson/TrySlotRetry'
 import s from './NumericViews.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -33,7 +33,7 @@ function MentalRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: 
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Cálculo mental" data-kind={ex.kind} data-family={ex.family} prompt={mentalPrompt(ex)} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Cálculo mental" data-kind={ex.kind} data-family={ex.family} prompt={mentalPrompt(ex)} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       <p className={s.prompt}>{ex.prompt}</p>
       <div className={s.row}>
         <NumberInput

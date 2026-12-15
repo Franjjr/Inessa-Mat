@@ -58,7 +58,12 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints }: {
           )
         })}
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={order.length === ex.targets.length} />
+      <AnswerBar
+        flow={flow} onCheck={submit} canCheck={order.length === ex.targets.length}
+        missing={first ? 'Toca la palabra que sale antes.'
+          : order.length === 0 ? 'Toca las palabras en orden del abecedario.'
+            : ex.targets.length - order.length === 1 ? 'Te falta una palabra por tocar.' : `Te faltan ${ex.targets.length - order.length} palabras por tocar.`}
+      />
     </section>
   )
 }

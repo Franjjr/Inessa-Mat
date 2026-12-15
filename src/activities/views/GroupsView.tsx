@@ -4,7 +4,7 @@ import type { ExerciseViewProps, GroupsExercise } from '@/types'
 import { useActivityHost } from '@/activities/host'
 import { NumberInput } from '@/ink'
 import { sfx } from '@/audio'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import s from './GroupsView.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -76,7 +76,7 @@ function GroupsRound({ ex, onAnswered, guided, allowHints, showFeedback, compact
       workClassName={`${s.view} ${compact ? s.compact : ''}`}
       aria-label="Grupos"
       prompt={host.t(`Hay ${ex.groups} grupos de ${ex.perGroup}. ¿Cuántos ${ex.emoji} hay en total?`)}
-      actions={<AnswerBar flow={flow} onCheck={check} canCheck={value !== null} />}
+      actions={<AnswerBar flow={flow} onCheck={check} canCheck={value !== null} missing={MISSING_NUMBER} />}
     >
       {guided && <p className={s.guide}>{host.t('Toca cada dibujo para contarlo. Luego escribe el total.')}</p>}
 

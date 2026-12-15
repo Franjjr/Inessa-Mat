@@ -6,6 +6,7 @@ import { createRng, genCheckCalc, genErrorHunt } from '@/engine'
 import type { Answer, CheckCalcExercise, Exercise } from '@/types'
 import ErrorHuntView, { HUNT_SIGN } from './ErrorHuntView'
 import CheckCalcView, { CHECK_SIGN, proofOptional } from './CheckCalcView'
+import { expectCheckReady, expectCheckWaits } from '@/test/comprobar'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() }, haptics: { success: vi.fn(), error: vi.fn(), tap: vi.fn() } }))
 vi.mock('@/fx', () => ({ celebrate: vi.fn() }))
@@ -65,11 +66,13 @@ describe('comprobar: the proof box (p1n-02)', () => {
     engine.strict = true
     const ex = genCheckCalc('sub', createRng(9), false)
     expect(proofOptional(ex)).toBe(false)
-    const { unmount } = render(<CheckCalcView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
+    const onAnswered = vi.fn()
+    const { unmount } = render(<CheckCalcView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
     fireEvent.click(screen.getByRole('button', { name: /No está bien/ }))
-    expect(comprobar().disabled).toBe(true)
-    unmount()
     engine.strict = false
+    // A tap sends nothing and says which box is missing.
+    expect(expectCheckWaits(comprobar(), onAnswered)).toMatch(/prueba/i)
+    unmount()
   })
 
   it('when the engine grades a right verdict alone, «No está bien» without the proof can be checked, and it is right', () => {
@@ -79,7 +82,7 @@ describe('comprobar: the proof box (p1n-02)', () => {
     const onAnswered = vi.fn()
     render(<CheckCalcView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
     fireEvent.click(screen.getByRole('button', { name: /No está bien/ }))
-    expect(comprobar().disabled).toBe(false)
+    expectCheckReady(comprobar())
     fireEvent.click(comprobar())
     expect(onAnswered).toHaveBeenCalledTimes(1)
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)

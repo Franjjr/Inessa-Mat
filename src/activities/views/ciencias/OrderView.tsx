@@ -16,6 +16,12 @@ export default function OrderView({ exercise, onAnswered, showFeedback = true, a
   return <OrderRound key={exercise.id} ex={exercise} onAnswered={onAnswered} showFeedback={showFeedback} allowHints={allowHints} examMode={examMode} />
 }
 
+/** What a tap on Comprobar says while some cards have no number yet. */
+export function missingCards(left: number, total: number): string {
+  if (left === total) return 'Toca las tarjetas en orden: la primera, luego la segunda…'
+  return left === 1 ? 'Te falta una tarjeta: tócala para ponerle su número.' : `Te faltan ${left} tarjetas por numerar.`
+}
+
 function OrderRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   ex: SciOrderExercise
   onAnswered: ExerciseViewProps['onAnswered']
@@ -72,7 +78,7 @@ function OrderRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
           maxWidth={480}
         />
       )}
-      <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={full} missing={missingCards(ex.cards.length - chosen.length, ex.cards.length)} />
     </section>
   )
 }

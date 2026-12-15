@@ -3,9 +3,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeColumnAdd } from '@/engine'
+import { createRng, genErrorHunt, makeColumnAdd, makeSkipCount } from '@/engine'
 import type { ExerciseOutcome, FactMulExercise, WordProblemExercise } from '@/types'
 import ColumnView from '@/activities/views/ColumnView'
+import ErrorHuntView from '@/activities/views/ErrorHuntView'
+import SkipCountView from '@/activities/views/SkipCountView'
 import FactView from '@/activities/views/FactView'
 import WordProblemView from '@/activities/views/WordProblemView'
 import { READ_PAUSE_MS } from '@/activities/groups/AnswerBar'
@@ -306,5 +308,86 @@ describe('H5 · maxDigits también para la escritura a mano', () => {
     idle()
     expect(onChange).not.toHaveBeenCalledWith(54)
     expect(screen.getByText(tooManyDigitsText(1))).toHaveTextContent('Aquí solo cabe una cifra.')
+  })
+})
+
+describe('P2-09 · lo escrito en una casilla de la barra «Comprobar» cuenta (nunca un botón muerto)', () => {
+  /** Encuentra el error with «Hay un error» and a column already tapped: the box of the result is on screen. */
+  const huntAtResult = (onAnswered: (o: ExerciseOutcome) => void, answers: ScriptedAnswer[]) => {
+    const ex = genErrorHunt('add', createRng(4), true)
+    withInk(answers, <ErrorHuntView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
+    fireEvent.click(screen.getByRole('button', { name: /Hay un error/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: /columna de las/ })[0])
+    return ex
+  }
+
+  it('a mano: el número leído es la respuesta y «Comprobar» lo envía', () => {
+    const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
+    const ex = huntAtResult(onAnswered, String(huntAnswer()).split('').map((d) => ({ digit: Number(d) })))
+    writeNumber(surfaceOf('Resultado correcto'), String(ex.answer))
+    idle()
+    const check = screen.getByRole('button', { name: /Comprobar/ })
+    expect(check).not.toHaveAttribute('aria-disabled')
+    fireEvent.click(check)
+    expect(onAnswered).toHaveBeenCalledTimes(1)
+    expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
+  })
+
+  it('con el teclado de números en pantalla: las cifras tocadas son la respuesta y «Comprobar» la envía', () => {
+    const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
+    const ex = huntAtResult(onAnswered, [])
+    fireEvent.click(screen.getByRole('button', { name: 'Usar el teclado de números' }))
+    const keypad = screen.getByRole('group', { name: 'Teclado de números' })
+    // With the bar on screen the keypad has no ✓ of its own: the one «Comprobar» is the bar's.
+    expect(within(keypad).queryByRole('button', { name: 'Comprobar' })).toBeNull()
+    for (const d of String(ex.answer)) fireEvent.click(within(keypad).getByRole('button', { name: d }))
+    fireEvent.click(screen.getByRole('button', { name: /Comprobar/ }))
+    expect(onAnswered).toHaveBeenCalledTimes(1)
+    expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
+  })
+
+  it('una cifra que no se pudo leer («?»): «Comprobar» no está apagado; pregunta por ella y no envía nada', () => {
+    const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
+    huntAtResult(onAnswered, [{ digit: 4 }, { digit: null }])
+    writeNumber(surfaceOf('Resultado correcto'), '47')
+    idle()
+    const check = screen.getByRole('button', { name: /Comprobar/ })
+    expect(check).not.toHaveAttribute('aria-disabled')
+    fireEvent.click(check)
+    expect(onAnswered).not.toHaveBeenCalled()
+    expect(screen.getByTestId('ink-doubt-prompt')).toHaveTextContent('No he entendido este número.')
+    expect(document.querySelector('[data-falta]')).toBeNull()
+  })
+
+  it('más cifras de las que caben: «Comprobar» dice que no caben (no «escribe el número»)', () => {
+    const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
+    huntAtResult(onAnswered, [{ digit: 1 }, { digit: 2 }, { digit: 3 }, { digit: 4 }, { digit: 5 }])
+    writeNumber(surfaceOf('Resultado correcto'), '12345', 10, 7)
+    idle()
+    fireEvent.click(screen.getByRole('button', { name: /Comprobar/ }))
+    expect(onAnswered).not.toHaveBeenCalled()
+    expect(screen.getByTestId('ink-doubt-prompt')).toHaveTextContent(tooManyDigitsText(4))
+  })
+})
+
+/** The right result of the error hunt used above (seed 4, a sum with an error). */
+function huntAnswer(): number {
+  return genErrorHunt('add', createRng(4), true).answer
+}
+
+describe('P2-09 · la barra de las tablas (FactViewBar): tampoco hay un «Comprobar» muerto', () => {
+  it('sin nada escrito dice qué falta; con un «?» pregunta por él; nada se envía', () => {
+    const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
+    withInk([{ digit: 1 }, { digit: null }], <SkipCountView exercise={makeSkipCount(5, 1, 5, [2])} onAnswered={onAnswered} />)
+    const check = screen.getByRole('button', { name: /Comprobar/ })
+    expect(check).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(check)
+    expect(document.querySelector('[data-falta]')).toHaveTextContent('Escribe el número en la casilla.')
+    writeNumber(surfaceOf('Perla 3 del collar'), '15')
+    idle()
+    expect(check).not.toHaveAttribute('aria-disabled')
+    fireEvent.click(check)
+    expect(onAnswered).not.toHaveBeenCalled()
+    expect(screen.getByTestId('ink-doubt-prompt')).toHaveTextContent('No he entendido este número.')
   })
 })

@@ -171,6 +171,15 @@ describe('ClassScreen', () => {
     expect(updateProgress).not.toHaveBeenCalled()
   })
 
+  it('«Ya lo sé» and then not knowing: «No lo sé» shows the solution and leads to the class', async () => {
+    const user = userEvent.setup()
+    renderAt()
+    await user.click(screen.getByRole('button', { name: 'Ya lo sé' }))
+    await user.click(screen.getByRole('button', { name: 'No lo sé' }))
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(await screen.findByText('¡Vamos a verlo juntos!')).toBeInTheDocument()
+  })
+
   it('leaving half-way does not mark the class', async () => {
     const user = userEvent.setup()
     renderAt()

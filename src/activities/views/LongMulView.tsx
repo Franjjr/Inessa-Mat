@@ -68,6 +68,8 @@ function LongMulRound({ ex, onAnswered, showFeedback, allowHints, retry }: Round
     return list
   }, [ex, cols])
 
+  // Rows written (the grey 0s of the shifted places do not count) but no total: Comprobar says the last row is missing.
+  const rowsWritten = rows.some((r, j) => r.some((v, k) => k >= j && v !== null))
   const check = () => {
     if (!total.some((v) => v !== null)) return
     const answer: Answer = { type: 'long-mul', rows: rows.map((r) => r.slice()), total: total.slice() }
@@ -158,7 +160,7 @@ function LongMulRound({ ex, onAnswered, showFeedback, allowHints, retry }: Round
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Multiplicación en columna" data-kind="long-mul" data-status={status} prompt="Multiplica en columna, fila a fila." sub="Cada fila se escribe de derecha a izquierda. Al final, suma las filas." actions={<AnswerBar flow={flow} onCheck={check} canCheck={total.some((v) => v !== null)} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Multiplicación en columna" data-kind="long-mul" data-status={status} prompt="Multiplica en columna, fila a fila." sub="Cada fila se escribe de derecha a izquierda. Al final, suma las filas." actions={<AnswerBar flow={flow} onCheck={check} canCheck={total.some((v) => v !== null)} missing={rowsWritten ? 'Te falta la última fila: escribe el resultado, la suma de las filas.' : 'Escribe la cuenta fila a fila y el resultado en la última fila.'} />}>
       <CellGroup order={order} onSubmit={check} keypadPosition="below" keypadToggle typingOrder="column">
         <div className={s.grid} style={{ gridTemplateColumns: `auto minmax(1.1em, auto) repeat(${cols}, auto)` }}>
           {cells}

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { haptics, sfx } from '@/audio'
 import { BackspaceIcon, CheckIcon } from './icons'
 import { usePalmGuard } from './usePalmGuard'
+import { bringIntoWindow } from './bringIntoWindow'
 import s from './Keypad.module.css'
 
 export interface KeypadProps {
@@ -16,8 +17,10 @@ export interface KeypadProps {
   layout?: 'grid' | 'wide'
   size?: 'sm' | 'md' | 'lg'
   className?: string
-  /** Disable only the ✓ button (e.g. nothing written yet). */
+  /** The ✓ waits (e.g. nothing written yet): it stays tappable (aria-disabled) and a tap calls onSubmitBlocked. */
   submitDisabled?: boolean
+  /** ✓ tapped while it waits: say what is missing (a ✓ never does nothing). */
+  onSubmitBlocked?: () => void
 }
 
 const keepFocus = (e: MouseEvent) => e.preventDefault()
@@ -39,17 +42,14 @@ function useNarrow(): boolean {
   return narrow
 }
 
-export function Keypad({ onDigit, onDelete, onSubmit, disabled, layout: asked = 'grid', size = 'md', className, submitDisabled }: KeypadProps) {
+export function Keypad({ onDigit, onDelete, onSubmit, disabled, layout: asked = 'grid', size = 'md', className, submitDisabled, onSubmitBlocked }: KeypadProps) {
   const narrow = useNarrow()
   const layout = narrow ? 'wide' : asked
   // On a short screen (a phone with its browser bars) the keypad can land wholly under the bottom edge: bring it up,
   // as little as needed, so the child sees where to type. A keypad already (partly) in sight never moves the page: it
   // comes and goes as the child taps the pictures, and the page must not jump under the finger.
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (el && el.getBoundingClientRect().top >= window.innerHeight) el.scrollIntoView?.({ block: 'nearest' })
-  }, [])
+  useEffect(() => { if (ref.current) bringIntoWindow(ref.current) }, [])
   const palm = usePalmGuard()
   const press = (fn: () => void) => palm.guard(() => {
     if (disabled) return
@@ -68,7 +68,10 @@ export function Keypad({ onDigit, onDelete, onSubmit, disabled, layout: asked = 
     </button>
   )
   const ok = onSubmit ? (
-    <button key="ok" type="button" className={clsx(s.key, s.ok)} onMouseDown={keepFocus} onPointerDown={palm.onPointerDown} onClick={press(onSubmit)} disabled={disabled || submitDisabled} aria-label="Comprobar">
+    <button
+      key="ok" type="button" className={clsx(s.key, s.ok, submitDisabled && s.waiting)} onMouseDown={keepFocus} onPointerDown={palm.onPointerDown}
+      onClick={press(() => (submitDisabled ? onSubmitBlocked?.() : onSubmit()))} disabled={disabled} aria-disabled={submitDisabled || undefined} aria-label="Comprobar"
+    >
       <CheckIcon size={size === 'lg' ? 40 : 34} strokeWidth={3.2} />
     </button>
   ) : <span key="ok" aria-hidden className={s.spacer} />

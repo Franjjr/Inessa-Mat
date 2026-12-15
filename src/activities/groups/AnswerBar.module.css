@@ -76,3 +76,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Comprobar with the answer incomplete: softer, but it still answers a tap (it says what is missing). */
+.waiting { filter: grayscale(.5) opacity(.7); }

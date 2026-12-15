@@ -12,6 +12,7 @@ import MentalView from './MentalView'
 import NumberLineView from './NumberLineView'
 import OrderView from './OrderView'
 import PlaceValueView from './PlaceValueView'
+import { expectCheckReady, expectCheckWaits } from '@/test/comprobar'
 import RoundView from './RoundView'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() }, haptics: { tap: vi.fn(), success: vi.fn(), error: vi.fn() } }))
@@ -182,9 +183,10 @@ describe('PlaceValueView, expanded form (p1n-03/04)', () => {
     render(<PlaceValueView exercise={makePlaceValue(1509, 'expanded')} onAnswered={onAnswered} showFeedback={false} />)
     fireEvent.change(box(/Valor de los millares/), { target: { value: '1000' } })
     fireEvent.change(box(/Valor de las centenas/), { target: { value: '500' } })
-    expect(comprobar().hasAttribute('disabled')).toBe(true)
+    // The decenas (a 0) may stay empty; the units may not: a tap says so and sends nothing.
+    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta el valor de las unidades.')
     fireEvent.change(box(/Valor de las unidades/), { target: { value: '9' } })
-    expect(comprobar().hasAttribute('disabled')).toBe(false)
+    expectCheckReady(comprobar())
     fireEvent.click(comprobar())
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
   })

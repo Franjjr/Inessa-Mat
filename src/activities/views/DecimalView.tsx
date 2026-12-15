@@ -80,13 +80,19 @@ function WriteNumber({ ex, flow, status }: { ex: DecimalExercise; flow: AnswerFl
   const [hund, setHund] = useState<number | null>(before?.[2] ?? null)
   const boxStatus = (i: number, now: number | null) =>
     !flow.result && wrongBefore.has(i) && now === (before?.[i] ?? null) ? 'wrong' as const : status
+  // Money: as in the money exercises (P3PE-15), an empty box is 0 (2 € is «2» and nothing in the céntimos, 0,50 € is
+  // nothing in the euros and «50»): either box written can be checked. A number with a comma needs both sides.
+  const ready = (w: number | null, t: number | null) => (money ? w !== null || t !== null : w !== null && t !== null)
   const check = (w: number | null, t: number | null, h: number | null) => {
-    if (w === null || t === null) return
-    const c = flow.submit({ type: 'numbers', values: money ? [w, t] : [w, t, ex.places === 2 ? h : null] })
+    if (!ready(w, t)) return
+    const c = flow.submit({ type: 'numbers', values: money ? [w ?? 0, t ?? 0] : [w, t, ex.places === 2 ? h : null] })
     if (c.correct) celebrate('small')
   }
+  const missing = money ? 'Escribe la cantidad: los euros y los céntimos.'
+    : whole === null ? 'Escribe la parte entera, antes de la coma. Si no hay unidades, escribe 0.'
+      : 'Te faltan las décimas: escríbelas después de la coma.'
   return (
-    <ExerciseLayout className="ex-wide-work" workClassName={s.view} prompt={INSTRUCTION[ex.mode as 'shade' | 'read' | 'money']} actions={<AnswerBar flow={flow} onCheck={() => check(whole, tenths, hund)} canCheck={whole !== null && tenths !== null} />}>
+    <ExerciseLayout className="ex-wide-work" workClassName={s.view} prompt={INSTRUCTION[ex.mode as 'shade' | 'read' | 'money']} actions={<AnswerBar flow={flow} onCheck={() => check(whole, tenths, hund)} canCheck={ready(whole, tenths)} missing={missing} />}>
       {ex.mode === 'shade' && <Shade ex={ex} />}
       {ex.mode === 'read' && <p className={d.words}>{decimalWords(ex)}</p>}
       {money && (
@@ -182,7 +188,7 @@ function Compare({ ex, flow }: { ex: DecimalExercise; flow: AnswerFlow }) {
     if (c.correct) celebrate('small')
   }
   return (
-    <ExerciseLayout workClassName={s.view} prompt={'¿Qué signo va entre los dos números?'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}>
+    <ExerciseLayout workClassName={s.view} prompt={'¿Qué signo va entre los dos números?'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca el signo que va entre los dos números." />}>
       <div className={s.row}>
         <span className={s.card}><span className={s.cardNumber}>{fmtDecimal(ex.value, ex.places)}</span></span>
         <span className={s.sign} aria-hidden>{picked ?? '?'}</span>

@@ -53,7 +53,7 @@ function WriteWordRound({ ex, onAnswered, showFeedback, allowHints }: {
           disabled={locked}
         />
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} missing="Escribe la palabra en inglés en la casilla." />
     </section>
   )
 }

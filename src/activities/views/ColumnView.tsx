@@ -279,7 +279,7 @@ function ColumnRound({ ex, onAnswered, allowHints, showFeedback, compact, proof,
       workClassName={s.view}
       aria-label="Operación en columna"
       prompt={host.t(prompt)}
-      actions={<AnswerBar flow={flow} onCheck={check} canCheck={res.some((v) => v !== null)} />}
+      actions={<AnswerBar flow={flow} onCheck={check} canCheck={res.some((v) => v !== null)} missing="Escribe el resultado en las casillas de abajo, debajo de la raya." />}
     >
       {auxCaption && <p className={s.auxCaption} data-aux-caption="">{host.t(auxCaption)}</p>}
       <CellGroup order={order} onSubmit={check} keypadPosition="below" keypadToggle typingOrder="column">

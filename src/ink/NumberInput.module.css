@@ -245,3 +245,9 @@
   color: var(--c-gold);
   text-shadow: 0 0 0.12em color-mix(in srgb, var(--c-gold) 50%, transparent);
 }
+
+/* ✓ with nothing written: looks like it waits, but a tap still answers (it says to write first). */
+.check.waiting {
+  background: color-mix(in srgb, var(--c-success) 30%, var(--c-surface));
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c-success) 22%, var(--c-line));
+}

@@ -118,6 +118,12 @@ function GaleraRound({ ex, onAnswered, guided, allowHints, showFeedback, compact
   const open = (j: number) => j === 0 || qs[j - 1] !== null
   // The answer is the quotient and what is left over at the end: those are enough to check.
   const complete = qs.every((q) => q !== null) && rs[k - 1] !== null
+  // What a tap on Comprobar says while the answer is not complete: the digits of the quotient first, then the remainder
+  // (also when nothing is left over: a child who did not write the 0 found Comprobar off).
+  const qLeft = qs.filter((q) => q === null).length
+  const missing = qLeft > 0
+    ? (qLeft === 1 ? 'Te falta una cifra del cociente.' : `Te faltan ${qLeft} cifras del cociente.`)
+    : 'Te falta el resto, abajo del todo. Si no sobra nada, escribe 0.'
   const active = steps.findIndex((_, j) => open(j) && !filled(j))
   // The product the child's quotient digit gives (7 × 9 = 63): written only after the digit, never before.
   const productOf = (j: number) => (qs[j] === null ? null : ex.divisor * (qs[j] as number))
@@ -320,7 +326,7 @@ function GaleraRound({ ex, onAnswered, guided, allowHints, showFeedback, compact
       aria-label="División en galera"
       prompt={host.t(`Reparte ${ex.dividend} entre ${ex.divisor}.`)}
       sub={host.t(sub)}
-      actions={<AnswerBar flow={flow} onCheck={check} canCheck={complete} />}
+      actions={<AnswerBar flow={flow} onCheck={check} canCheck={complete} missing={missing} />}
     >
       <TermsLegend firstTime={firstTime} />
       <CellGroup order={order} onSubmit={check} keypadPosition="below" keypadToggle className={s.work}>

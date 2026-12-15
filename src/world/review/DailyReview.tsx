@@ -121,6 +121,8 @@ function ReviewSession({ onDone, onExit }: DailyReviewProps) {
             key={current.id}
             exercise={current}
             allowHints
+            // A child who is lost is never left with only «Comprobar»: «No lo sé» shows how it is done (a wrong answer).
+            allowDontKnow
             okLabel={index + 1 < total ? 'Siguiente' : 'Ver mi resultado'}
             wrongLabel={index + 1 < total ? 'Siguiente' : 'Ver mi resultado'}
             onContinue={(o) => {

@@ -7,6 +7,7 @@ import { makeAdd, makeBudget, makeChange, makeCompare, makeConvert as makeMoneyC
 import { makeConvert, makeEstimate, makeRuler, makeUnit, measureUnitQuestion } from '@/engine/measure'
 import MeasureView from './MeasureView'
 import MoneyView from './MoneyView'
+import { expectCheckReady, expectCheckWaits } from '@/test/comprobar'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() }, haptics: { tap: vi.fn(), success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/fx', () => ({ celebrate: vi.fn() }))
@@ -78,7 +79,7 @@ describe('MoneyView', () => {
     // P3PE-15: one question only (the story's), never a second «¿Cuánto cambio te dan?» under it.
     expect(screen.getAllByText(/¿Cuánto/)).toHaveLength(1)
     expect(screen.queryByText(/te dan/)).toBeNull()
-    expect(comprobar().hasAttribute('disabled')).toBe(true)
+    expect(expectCheckWaits(comprobar(), onAnswered)).toMatch(/euros/)
     fireEvent.change(box('Euros'), { target: { value: '1' } })
     fireEvent.change(box('Céntimos'), { target: { value: '60' } })
     fireEvent.click(comprobar())
@@ -90,7 +91,7 @@ describe('MoneyView', () => {
     // 3 € paid with 5 €: the change is 2 € exactly.
     render(<MoneyView exercise={makeChange(300, 500, 'un cuaderno')} onAnswered={onAnswered} showFeedback={false} />)
     fireEvent.change(box('Euros'), { target: { value: '2' } })
-    expect(comprobar().hasAttribute('disabled')).toBe(false)
+    expectCheckReady(comprobar())
     fireEvent.click(comprobar())
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
   })
@@ -107,12 +108,11 @@ describe('MoneyView', () => {
     const onAnswered = vi.fn()
     render(<MoneyView exercise={makeAdd([{ ...SHOP[0], price: 200 }, { ...SHOP[1], price: 300 }], false, true)} onAnswered={onAnswered} showFeedback={false} />)
     expect(screen.queryByRole('textbox', { name: 'Céntimos' })).toBeNull()
-    expect(comprobar().hasAttribute('disabled')).toBe(true)
-    fireEvent.click(comprobar())
+    expect(expectCheckWaits(comprobar(), onAnswered)).toMatch(/euros/)
     fireEvent.keyDown(box('Euros'), { key: 'Enter' })
     expect(onAnswered).not.toHaveBeenCalled()
     fireEvent.change(box('Euros'), { target: { value: '5' } })
-    expect(comprobar().hasAttribute('disabled')).toBe(false)
+    expectCheckReady(comprobar())
     fireEvent.click(comprobar())
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
   })
@@ -121,9 +121,9 @@ describe('MoneyView', () => {
     const onAnswered = vi.fn()
     // 4,40 € paid with 5 €: the change is 0,60 €.
     render(<MoneyView exercise={makeChange(440, 500, 'un cuaderno')} onAnswered={onAnswered} showFeedback={false} />)
-    expect(comprobar().hasAttribute('disabled')).toBe(true)
+    expectCheckWaits(comprobar(), onAnswered)
     fireEvent.change(box('Céntimos'), { target: { value: '60' } })
-    expect(comprobar().hasAttribute('disabled')).toBe(false)
+    expectCheckReady(comprobar())
     fireEvent.click(comprobar())
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
   })

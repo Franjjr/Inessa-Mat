@@ -91,6 +91,7 @@ function Recognise({ ex, flow }: { ex: MoneyRecogniseExercise; flow: AnswerFlow 
           flow={flow}
           onCheck={() => { if (picked !== null) submitWith(flow, { type: 'option', value: String(picked) }) }}
           canCheck={picked !== null}
+          missing="Toca lo que vale la moneda o el billete."
         />
       )}
     >
@@ -185,6 +186,7 @@ function Pay({ ex, flow }: { ex: MoneyPayExercise; flow: AnswerFlow }) {
           flow={flow}
           onCheck={() => { if (tray.length > 0) submitWith(flow, { type: 'pieces', pieces: tray }) }}
           canCheck={tray.length > 0}
+          missing="Pon en la bandeja las monedas y los billetes con los que pagas."
         />
       )}
     >
@@ -298,6 +300,7 @@ function Compare({ ex, flow }: { ex: MoneyCompareExercise; flow: AnswerFlow }) {
           flow={flow}
           onCheck={() => { if (picked !== null) submitWith(flow, { type: 'option', value: picked }) }}
           canCheck={picked !== null}
+          missing={ex.question === 'more' ? 'Toca lo que cuesta más.' : 'Toca lo que cuesta menos.'}
         />
       )}
     >
@@ -327,7 +330,7 @@ function ConvertToCents({ ex, flow }: { ex: MoneyConvertExercise; flow: AnswerFl
   const [value, setValue] = useState<number | null>(again.first)
   const submit = (v: number | null) => { if (v !== null) submitWith(flow, { type: 'number', value: v }) }
   return (
-    <ExerciseLayout workClassName={s.view} prompt={'Un euro tiene cien céntimos. Escribe cuántos céntimos son.'} actions={<AnswerBar flow={flow} onCheck={() => submit(value)} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} prompt={'Un euro tiene cien céntimos. Escribe cuántos céntimos son.'} actions={<AnswerBar flow={flow} onCheck={() => submit(value)} canCheck={value !== null} missing="Escribe los céntimos en la casilla." />}>
       <div className={m.stage}>
         <span className={m.bigAmount}>{euros(ex.amount)}</span>
         <span className={m.equals}>son</span>
@@ -382,6 +385,7 @@ function Budget({ ex, flow }: { ex: MoneyBudgetExercise; flow: AnswerFlow }) {
             flow={flow}
             onCheck={() => { if (picked !== null) submitWith(flow, { type: 'option', value: picked }) }}
             canCheck={picked !== null}
+            missing={ask === 'enough' ? 'Toca «Sí» o «No».' : 'Toca la compra que eliges.'}
           />
         )
         : amount.bar}
@@ -460,7 +464,12 @@ function useAmountAnswer(flow: AnswerFlow, whole = false, expected: number | nul
   const check = (a: Amount) => {
     if (amountReady(a, whole)) submitWith(flow, { type: 'numbers', values: amountValues(a) })
   }
-  const bar = <AnswerBar flow={flow} onCheck={() => check(amount)} canCheck={amountReady(amount, whole)} />
+  const bar = (
+    <AnswerBar
+      flow={flow} onCheck={() => check(amount)} canCheck={amountReady(amount, whole)}
+      missing={whole ? 'Escribe los euros en la casilla.' : 'Escribe la cantidad: los euros y los céntimos.'}
+    />
+  )
   if (whole) {
     return {
       bar,

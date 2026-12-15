@@ -31,9 +31,21 @@ export interface AnswerBarProps {
   nextLabel?: string
   /** The view submits by itself (the memory game): no Comprobar and no Revisar, only the hint and the forward button. */
   selfChecking?: boolean
+  /** What the answer still lacks, said to the child when Comprobar is tapped before the answer is complete («Toca la
+      columna donde está el error.»). Comprobar is never a dead button: a tap always answers with something. */
+  missing?: string
 }
 
-export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = false }: AnswerBarProps) {
+/** What a tap on Comprobar says when the view gives no words of its own for what is missing. */
+export const MISSING_DEFAULT = 'Todavía falta algo. Termina tu respuesta y pulsa Comprobar.'
+/** Ink written that could not be read, when no question can be shown about it. */
+export const MISSING_UNREAD = 'No he podido leer lo que has escrito. Toca el número para elegirlo o escríbelo otra vez.'
+
+/* Common words for what is missing (in a child's words; never the answer). */
+export const MISSING_NUMBER = 'Escribe el número en la casilla.'
+export const MISSING_CHOICE = 'Toca una respuesta.'
+
+export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = false, missing }: AnswerBarProps) {
   const host = useActivityHost()
   const store = useInkStoreState()
   useEffect(() => store.mountBar(), [store])
@@ -45,8 +57,19 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
   useLayoutEffect(() => { checkRef.current = onCheck })
 
   const busy = store.isBusy()
+  // Ink written but not read («?», or too many digits): the box has no number, yet the child did write. A tap asks
+  // about that ink (the same question a check would ask), never «write the number».
+  const unread = store.hasUnread()
+  // A tap on Comprobar with the answer incomplete: say what is missing (never a button that does nothing).
+  const [nudge, setNudge] = useState(0)
   const runCheck = () => {
     if (reading) return
+    if (!canCheck && !store.isBusy()) {
+      if (store.hasUnread() && store.requestConfirm()) return
+      setNudge((n) => n + 1)
+      return
+    }
+    setNudge(0)
     if (!store.flushInk()) { onCheck(); return }
     setReading(true)
     timer.current = setTimeout(() => {
@@ -57,6 +80,8 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
   }
   // Pending ink counts as an answer: the button reads it before grading.
   const checkable = canCheck || busy
+  // How the button looks: ink that could not be read is an answer too (a tap asks about it).
+  const waiting = !checkable && !unread
 
   const r = flow.result
   const lastHint = flow.hintsShown > 0 ? flow.hints[flow.hintsShown - 1] : null
@@ -71,7 +96,10 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
   if (seen.r !== r) setSeen({ r, hints: flow.hintsShown })
   const hintAfterCheck = seen.r === r ? flow.hintsShown > seen.hints : false
   const hint = lastHint && (!feedback || hintAfterCheck) ? { tone: 'hint', text: host.t(lastHint.text) } : null
-  const message = hint ?? feedback
+  // The answer is complete again: the «falta algo» message goes away.
+  if (nudge > 0 && checkable) setNudge(0)
+  const lacking = nudge > 0 && !checkable ? { tone: 'clue', text: host.t(unread ? MISSING_UNREAD : missing ?? MISSING_DEFAULT) } : null
+  const message = lacking ?? hint ?? feedback
   const showSolution = !!flow.exercise && !!r && !r.correct && !hostOwnsResult && flow.showFeedback && !selfChecking
     && (flow.wrongTries ?? 0) >= SOLUTION_AFTER_WRONG
   const solutionOpts = useMemo(() => ({
@@ -99,7 +127,7 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
       </div>
       <div className={s.message} aria-live="polite">
         {message && (
-          <p key={message.tone} className={clsx(s.bubble, s[message.tone])} role={message === hint ? 'note' : undefined}>
+          <p key={message === lacking ? `falta${nudge}` : message.tone} className={clsx(s.bubble, s[message.tone])} role={message === hint ? 'note' : undefined} data-falta={message === lacking ? '' : undefined}>
             {message.text}
           </p>
         )}
@@ -107,7 +135,8 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
       <div className={s.side}>
         {!flow.submitted && !selfChecking && (
           <Button
-            variant="success" size="lg" onClick={runCheck} disabled={!checkable || reading}
+            variant="success" size="lg" onClick={runCheck} disabled={reading}
+            aria-disabled={waiting || undefined} className={clsx(waiting && s.waiting)}
             aria-busy={reading || busy || undefined}
           >
             {checkLabel}
@@ -116,7 +145,7 @@ export function AnswerBar({ flow, onCheck, canCheck, nextLabel, selfChecking = f
         {flow.submitted && !hostOwnsResult && (
           <>
             {!r?.correct && !selfChecking && (
-              <Button variant="secondary" size="md" onClick={runCheck} disabled={!checkable || reading}>
+              <Button variant="secondary" size="md" onClick={runCheck} disabled={reading} aria-disabled={waiting || undefined} className={clsx(waiting && s.waiting)}>
                 {reading ? 'Leyendo…' : 'Revisar'}
               </Button>
             )}

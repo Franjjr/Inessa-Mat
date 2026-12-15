@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { celebrate } from '@/fx'
 import type { ExerciseViewProps, OrdinalExercise } from '@/types'
 import { ordinalPrompt } from '@/engine'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_CHOICE } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import s from './OrdinalView.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -30,7 +30,7 @@ function OrdinalRound({ ex, onAnswered, showFeedback, allowHints }: { ex: Ordina
   const choose = (i: number) => { if (!flow.result?.correct) setPicked(i) }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Ordinales" data-kind={ex.kind} data-mode={ex.mode} data-status={status} prompt={ordinalPrompt(ex)} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Ordinales" data-kind={ex.kind} data-mode={ex.mode} data-status={status} prompt={ordinalPrompt(ex)} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing={MISSING_CHOICE} />}>
       {ex.mode === 'row' ? (
         <div className={s.row} role="group" aria-label="Fila">
           <span className={s.exit} aria-hidden="true">Salida →</span>

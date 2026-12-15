@@ -78,7 +78,7 @@ function CompleteRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
       )}
       <Why ex={ex} flow={flow} />
       <FocusArt ex={ex} flow={flow} />
-      <AnswerBar flow={flow} onCheck={submit} canCheck={ready} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={ready} missing={options ? 'Toca la palabra que completa la frase.' : 'Escribe en la casilla la palabra que falta.'} />
     </section>
   )
 }

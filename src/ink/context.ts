@@ -211,6 +211,11 @@ export class LearningStore {
     this.changed()
   }
 
+  /** Some ink on screen could not be read («?», or more digits than the box takes): the child did write an answer. */
+  hasUnread(): boolean {
+    return this.liveUnknowns().length > 0
+  }
+
   private liveUnknowns(): string[] {
     return [...this.unknowns].filter((k) => this.isLive(k))
   }

@@ -8,7 +8,7 @@ import { digital } from '@/engine'
 import type { ExerciseViewProps, TimeConvertExercise } from '@/types'
 import { AnswerBar } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
-import { TimeFields, capitalize } from './Clock'
+import { TimeFields, capitalize, timeMissing } from './Clock'
 import s from './clock.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
 
@@ -37,7 +37,7 @@ function ConvertRound({ ex, onAnswered, showFeedback, allowHints }: { ex: TimeCo
 
   if (ex.direction === 'to-phrase') {
     return (
-      <ExerciseLayout workClassName={s.view} aria-label="Hora digital y frase" data-kind={ex.kind} data-direction={ex.direction} data-status={status} prompt={'¿Qué frase dice esta hora?'} actions={<AnswerBar flow={flow} onCheck={submitChoice} canCheck={choice !== null} />}>
+      <ExerciseLayout workClassName={s.view} aria-label="Hora digital y frase" data-kind={ex.kind} data-direction={ex.direction} data-status={status} prompt={'¿Qué frase dice esta hora?'} actions={<AnswerBar flow={flow} onCheck={submitChoice} canCheck={choice !== null} missing="Toca la frase que dice esta hora." />}>
         <div className={s.row}>
           <div className={s.card}>
             <span className={s.digital} aria-label={`Hora digital ${digital(ex.answer.hour, ex.answer.minute)}`}>{digital(ex.answer.hour, ex.answer.minute)}</span>
@@ -61,7 +61,7 @@ function ConvertRound({ ex, onAnswered, showFeedback, allowHints }: { ex: TimeCo
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Escribir la hora digital" data-kind={ex.kind} data-direction={ex.direction} data-status={status} prompt={'Escribe esta hora con números, como en un reloj digital de 24 horas.'} actions={<AnswerBar flow={flow} onCheck={() => submitTime()} canCheck={hour !== null && minute !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Escribir la hora digital" data-kind={ex.kind} data-direction={ex.direction} data-status={status} prompt={'Escribe esta hora con números, como en un reloj digital de 24 horas.'} actions={<AnswerBar flow={flow} onCheck={() => submitTime()} canCheck={hour !== null && minute !== null} missing={timeMissing(hour, minute)} />}>
       <div className={s.row}>
         <div className={s.card}>
           <span className={s.target}>{capitalize(ex.phrase)}</span>

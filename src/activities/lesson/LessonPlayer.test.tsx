@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { lessons } from '@/content'
 import { ActivityHostProvider, defaultActivityHost } from '@/activities/host'
 import type { ActivityHost, LessonDef, LessonStep } from '@/types'
-import LessonPlayer from './LessonPlayer'
+import LessonPlayer, { CHOOSE_FIRST, TRY_FIRST } from './LessonPlayer'
 import { speech as realSpeech } from '@/audio/speech'
 
 // The real ExerciseView is lazy-loaded from the activity views; lesson tests use a fake that answers on demand.
@@ -41,15 +41,15 @@ async function playThrough(lesson: LessonDef) {
   for (const step of lesson.steps) {
     expectStepText(step)
     if (step.interaction === 'try') {
-      expect(nextButton()).toBeDisabled()
+      expect(nextButton()).toHaveAttribute('aria-disabled', 'true')
       await user.click(screen.getByRole('button', { name: 'Responder bien' }))
-      expect(nextButton()).toBeEnabled()
+      expect(nextButton()).not.toHaveAttribute('aria-disabled')
     }
     if (step.interaction === 'choose') {
       // A choice: nothing to go on with until one option is picked; the pick is saved through the host.
-      expect(nextButton()).toBeDisabled()
+      expect(nextButton()).toHaveAttribute('aria-disabled', 'true')
       await user.click(screen.getByRole('radio', { name: step.choices?.[0].label }))
-      expect(nextButton()).toBeEnabled()
+      expect(nextButton()).not.toHaveAttribute('aria-disabled')
     }
     await user.click(nextButton())
   }
@@ -151,12 +151,27 @@ describe('LessonPlayer: try steps', () => {
       </ActivityHostProvider>,
     )
     await user.click(nextButton())
-    expect(nextButton()).toBeDisabled()
+    expect(nextButton()).toHaveAttribute('aria-disabled', 'true')
     await user.click(screen.getByRole('button', { name: 'Responder bien' }))
     expect(reportAttempt).toHaveBeenCalledTimes(1)
-    expect(nextButton()).toBeEnabled()
+    expect(nextButton()).not.toHaveAttribute('aria-disabled')
     await user.click(nextButton())
     expect(screen.getByTestId('lesson-text').textContent).toBe('Fin.')
+  })
+
+  it('«Siguiente» before the try is settled is never silent: it says what is missing, and the note goes once solved', async () => {
+    const user = userEvent.setup()
+    render(<LessonPlayer lesson={tryLesson} onDone={() => undefined} />)
+    await user.click(nextButton())
+    // Not a disabled button: a tap reaches it, keeps the step, and says to do the exercise or press «No lo sé».
+    expect(nextButton()).not.toBeDisabled()
+    await user.click(nextButton())
+    expect(screen.getByTestId('lesson-text').textContent).toBe('Te toca.')
+    expect(screen.getByText(TRY_FIRST)).toBeInTheDocument()
+    expect(TRY_FIRST).toContain('«No lo sé»')
+    await user.click(screen.getByRole('button', { name: 'Responder bien' }))
+    expect(screen.queryByText(TRY_FIRST)).toBeNull()
+    expect(screen.getByRole('progressbar')).toBeInTheDocument()
   })
 
   it('records the retry: the second try of a step carries retries: 1', async () => {
@@ -183,10 +198,10 @@ describe('LessonPlayer: try steps', () => {
     render(<LessonPlayer lesson={tryLesson} onDone={() => undefined} />)
     await user.click(nextButton())
     await user.click(screen.getByRole('button', { name: 'Responder mal' }))
-    expect(nextButton()).toBeDisabled()
+    expect(nextButton()).toHaveAttribute('aria-disabled', 'true')
     await user.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     await user.click(screen.getByRole('button', { name: 'Responder mal' }))
-    expect(nextButton()).toBeEnabled()
+    expect(nextButton()).not.toHaveAttribute('aria-disabled')
     await user.click(nextButton())
     expect(screen.getByTestId('lesson-text').textContent).toBe('Fin.')
   })
@@ -205,7 +220,7 @@ describe('LessonPlayer: going back to a settled try step', () => {
     expect(screen.queryByRole('button', { name: 'Responder bien' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Responder mal' })).toBeNull()
     expect(screen.getByText(/¡Muy bien/)).toBeInTheDocument()
-    expect(nextButton()).toBeEnabled()
+    expect(nextButton()).not.toHaveAttribute('aria-disabled')
   })
 
   it('keeps a given-up try step given up', async () => {
@@ -222,7 +237,7 @@ describe('LessonPlayer: going back to a settled try step', () => {
     expect(screen.getByTestId('solution-panel')).toHaveTextContent(/Respuesta:/)
     expect(screen.getByText('Así se hace. Lo vemos otra vez más adelante.')).toBeInTheDocument()
     expect(screen.queryByText(/Seguimos con la lección/)).toBeNull()
-    expect(nextButton()).toBeEnabled()
+    expect(nextButton()).not.toHaveAttribute('aria-disabled')
   })
 })
 
@@ -262,7 +277,11 @@ describe('LessonPlayer: choose step', () => {
         <LessonPlayer lesson={choose} onDone={onDone} />
       </ActivityHostProvider>,
     )
-    expect(screen.getByRole('button', { name: /Lo he entendido/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Lo he entendido/ })).toHaveAttribute('aria-disabled', 'true')
+    // A tap before choosing says so, and does not end the lesson.
+    await user.click(screen.getByRole('button', { name: /Lo he entendido/ }))
+    expect(onDone).not.toHaveBeenCalled()
+    expect(screen.getByText(CHOOSE_FIRST)).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Saltos en la recta' }))
     expect(setPreference).not.toHaveBeenCalled()
     expect(screen.getByRole('status')).toHaveTextContent('Saltos en la recta')

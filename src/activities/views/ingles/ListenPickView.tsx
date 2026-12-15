@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { celebrate } from '@/fx'
 import type { EngListenPickExercise, ExerciseViewProps } from '@/types'
-import { AnswerBar } from '../../groups/AnswerBar'
+import { AnswerBar, MISSING_CHOICE } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { ListenControl, PictureFace } from './shared'
 import { statusOf, useListening, useSayRight } from './sound'
@@ -53,7 +53,7 @@ function ListenPickRound({ ex, onAnswered, showFeedback, allowHints }: {
           </button>
         ))}
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing={MISSING_CHOICE} />
     </section>
   )
 }

@@ -47,7 +47,7 @@ function CopyRound({ ex, onAnswered, showFeedback, allowHints }: {
           disabled={locked}
         />
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={value.trim().length > 0} missing="Copia la frase en la casilla." />
     </section>
   )
 }

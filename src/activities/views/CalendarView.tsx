@@ -9,7 +9,7 @@ import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import { WEEKDAYS } from '@/engine'
 import type { CalendarExercise, ExerciseViewProps } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import s from './clock.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -43,7 +43,7 @@ function CalRound({ ex, onAnswered, showFeedback, allowHints }: { ex: CalendarEx
 
   if (ex.topic === 'weekday' && ex.week) {
     return (
-      <ExerciseLayout workClassName={s.view} aria-label="Días de la semana" data-kind={ex.kind} data-topic={ex.topic} data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={submitChoice} canCheck={choice !== null} />}>
+      <ExerciseLayout workClassName={s.view} aria-label="Días de la semana" data-kind={ex.kind} data-topic={ex.topic} data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={submitChoice} canCheck={choice !== null} missing="Toca el día de la semana." />}>
         <div className={s.week} role="group" aria-label="Semana">
           {WEEKDAYS.map((d, i) => (
             <span key={d} className={clsx(s.day, i === ex.week!.today && s.dayToday)}>
@@ -70,7 +70,7 @@ function CalRound({ ex, onAnswered, showFeedback, allowHints }: { ex: CalendarEx
 
   if (ex.topic === 'month') {
     return (
-      <ExerciseLayout workClassName={s.view} aria-label="Días de un mes" data-kind={ex.kind} data-topic={ex.topic} data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={() => submitNumber()} canCheck={value !== null} />}>
+      <ExerciseLayout workClassName={s.view} aria-label="Días de un mes" data-kind={ex.kind} data-topic={ex.topic} data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={() => submitNumber()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
         <div className={s.months} role="group" aria-label="Meses del año">
           {MONTH_NAMES.map((m) => (
             <span key={m} className={clsx(s.month, m === ex.month && s.monthOn)}>{m}</span>
@@ -96,7 +96,7 @@ function CalRound({ ex, onAnswered, showFeedback, allowHints }: { ex: CalendarEx
 
   const u = ex.units
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Unidades de tiempo" data-kind={ex.kind} data-topic="units" data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={() => submitNumber()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Unidades de tiempo" data-kind={ex.kind} data-topic="units" data-status={status} prompt={ex.prompt} actions={<AnswerBar flow={flow} onCheck={() => submitNumber()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       {u && (
         <div className={s.units}>
           <span className={s.card}><span className={s.cardNumber}>{unitLabel(u.amount, u.from)}</span></span>

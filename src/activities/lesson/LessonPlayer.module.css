@@ -267,3 +267,20 @@
   .text { animation: none; }
   .dot { transition: none; }
 }
+
+/* «Siguiente» before the try is settled: softer, but it still answers a tap (it says what is missing). */
+.waiting { filter: grayscale(.5) opacity(.7); }
+
+/* What is missing, in place of the progress dots. */
+.nudge {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: var(--fs-md);
+  line-height: 1.25;
+  color: var(--c-ink);
+  background: var(--c-warn-soft);
+  border-radius: 14px;
+  padding: 6px 12px;
+}

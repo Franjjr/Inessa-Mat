@@ -234,11 +234,17 @@ function WordRound({ ex, onAnswered, allowHints, showFeedback, compact, guided, 
   /** The solution as a sentence around the box («Le faltan [ ] banderines por colgar.»); 1 reads «1 banderines», so it keeps the unit. */
   const parts = notebook && ex.answer !== 1 ? notebook.parts : null
 
+  // What a tap on Comprobar says while the step on screen is not complete.
+  const firstData = data.findIndex((d) => d === null)
+  const dataMissing = notebook && firstData >= 0 ? `Te falta un dato: «${host.t(notebook.data[firstData].label)}».` : undefined
+  const planMissing = a === null ? 'Escribe el primer número de la historia en la primera casilla.'
+    : b === null ? 'Te falta el segundo número: escríbelo en la otra casilla.'
+      : 'Toca la operación que hay que hacer.'
   const actions = stage === 'data'
-    ? <AnswerBar flow={flow} onCheck={checkData} canCheck={dataReady} />
+    ? <AnswerBar flow={flow} onCheck={checkData} canCheck={dataReady} missing={dataMissing} />
     : stage === 'plan'
-    ? <AnswerBar flow={flow} onCheck={checkPlan} canCheck={planReady} />
-    : stage === 'head' || flow.result ? <AnswerBar flow={flow} onCheck={() => submit()} canCheck={readyToCheck} /> : null
+    ? <AnswerBar flow={flow} onCheck={checkPlan} canCheck={planReady} missing={planMissing} />
+    : stage === 'head' || flow.result ? <AnswerBar flow={flow} onCheck={() => submit()} canCheck={readyToCheck} missing="Escribe la solución en la casilla." /> : null
 
   return (
     <ExerciseLayout

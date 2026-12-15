@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import type { AreaExercise, ExerciseViewProps, PerimeterExercise, ShapeCountExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import { FigureSvg } from './FigureSvg'
 import s from './FractionsGeometry.module.css'
@@ -34,7 +34,7 @@ function NumberRound({ ex, onAnswered, showFeedback, allowHints }: { ex: Perimet
       : (ex.ask === 'sides' ? '¿Cuántos lados tiene la figura?' : '¿Cuántas esquinas tiene la figura?')
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label={isPerimeter ? 'Perímetro' : isArea ? 'Área' : 'Contar lados'} data-kind={ex.kind} data-status={status} prompt={prompt} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label={isPerimeter ? 'Perímetro' : isArea ? 'Área' : 'Contar lados'} data-kind={ex.kind} data-status={status} prompt={prompt} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       <div className={s.figureBox}>
         <FigureSvg
           figure={ex.kind === 'area' ? ex.figure : { ...ex.figure, labels: isPerimeter && ex.mode === 'drawing' ? ex.figure.labels : undefined }}

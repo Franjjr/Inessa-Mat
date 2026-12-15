@@ -7,6 +7,7 @@ import ChoiceView from '../ChoiceView'
 import CompleteView from '../CompleteView'
 import LabelView from '../LabelView'
 import MatchView from '../MatchView'
+import { expectCheckWaits } from '@/test/comprobar'
 import OrderView from '../OrderView'
 
 vi.mock('@/audio', () => ({
@@ -73,7 +74,11 @@ describe('LabelView', () => {
     render(<LabelView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
     for (const a of ex.answer) expect(pageText()).not.toContain(a)
     expect(screen.queryByRole('group', { name: 'Palabras' })).toBeNull()
-    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    const onAnswered = vi.fn()
+    cleanup()
+    render(<LabelView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
+    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta escribir el nombre del hueco 1.')
+    for (const a of ex.answer) expect(pageText()).not.toContain(a)
   })
 
   it('sin banco: escribe en cada hueco elegido y envía los textos (corregidos con checkScience)', () => {
@@ -84,7 +89,7 @@ describe('LabelView', () => {
       for (const ch of text) fireEvent.keyDown(screen.getByRole('textbox'), { key: ch })
     }
     type(1, 'evaporacion')
-    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta escribir el nombre del hueco 2.')
     type(2, 'condensación')
     expect(screen.getByRole('button', { name: /Hueco 1/ }).textContent).toContain('evaporacion')
     fireEvent.click(comprobar())
@@ -166,13 +171,14 @@ describe('OrderView', () => {
   it('numera las tarjetas al tocarlas, tocar de nuevo la quita y envía los índices en orden', () => {
     const onAnswered = vi.fn()
     render(<OrderView exercise={order} onAnswered={onAnswered} showFeedback={false} />)
-    expect((comprobar() as HTMLButtonElement).disabled).toBe(true)
+    expectCheckWaits(comprobar(), onAnswered)
     fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
     expect(screen.getByRole('button', { name: /Llueve/ }).textContent).toContain('1')
     fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
     expect(screen.getByRole('button', { name: /Llueve/ }).textContent).not.toContain('1')
     fireEvent.click(screen.getByRole('button', { name: /Se evapora/ }))
     fireEvent.click(screen.getByRole('button', { name: /Se forman nubes/ }))
+    expect(expectCheckWaits(comprobar(), onAnswered)).toMatch(/Te falta una tarjeta/)
     fireEvent.click(screen.getByRole('button', { name: /Llueve/ }))
     fireEvent.click(comprobar())
     expect(answered(onAnswered).check.correct).toBe(true)

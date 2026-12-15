@@ -50,6 +50,9 @@ export function tooManyDigitsText(max: number): string {
   return max === 1 ? 'Aquí solo cabe una cifra.' : `Aquí solo caben ${max} cifras.`
 }
 
+/** Said under the pad when ✓ is tapped with nothing written: the ✓ never does nothing. */
+export const WRITE_FIRST_TEXT = 'Primero escribe tu respuesta aquí.'
+
 /** Shown under a pad with ink after a wrong try. */
 export const TAP_TO_CHANGE_TEXT = 'Toca un número para cambiarlo.'
 
@@ -104,6 +107,8 @@ export function NumberInput(props: NumberInputProps & NumberInputExtraProps) {
   const [padSize, setPadSize] = useState({ width: 0, height: 0 })
   /** More digits written than the box takes: the number is not accepted. */
   const [tooMany, setTooMany] = useState(false)
+  /** ✓ was tapped with the pad empty: «Primero escribe tu respuesta aquí» until something is written. */
+  const [askedEmpty, setAskedEmpty] = useState(false)
   /** What is on the pad was already checked: the next stroke or key starts a new answer. */
   const stale = useRef(false)
   const anchorRef = useRef<HTMLSpanElement>(null)
@@ -473,6 +478,14 @@ export function NumberInput(props: NumberInputProps & NumberInputExtraProps) {
   const empty = !hasInk && !typed
   const popSeg = popover ? segments.find((x) => x.key === popover) ?? null : null
   const canSubmit = !disabled && (hasInk || typed.length > 0)
+  // Something is written now: the «write first» note goes.
+  if (askedEmpty && !empty) setAskedEmpty(false)
+  /** ✓ with nothing written: say so and put the focus on the pad (a ✓ never does nothing). */
+  const submitBlocked = () => {
+    if (disabled) return
+    setAskedEmpty(true)
+    padRef.current?.focus({ preventScroll: true })
+  }
   const ph = placeholder ?? placeholderFor(ink.mode)
 
   return (
@@ -578,11 +591,12 @@ export function NumberInput(props: NumberInputProps & NumberInputExtraProps) {
           {!keypadVisible && checkButton && !store.hasBar() && (
             <button
               type="button"
-              className={s.check}
+              className={clsx(s.check, !canSubmit && s.waiting)}
               onMouseDown={(e) => e.preventDefault()}
               onPointerDown={palm.onPointerDown}
-              onClick={palm.guard(submit)}
-              disabled={!canSubmit}
+              onClick={palm.guard(() => (canSubmit ? submit() : submitBlocked()))}
+              disabled={disabled}
+              aria-disabled={!canSubmit || undefined}
               aria-label="Comprobar"
             >
               <CheckIcon size={44} strokeWidth={3.4} />
@@ -592,6 +606,7 @@ export function NumberInput(props: NumberInputProps & NumberInputExtraProps) {
       </div>
 
       {tooMany && <p className={s.note} role="status">{tooManyDigitsText(maxDigits)}</p>}
+      {!tooMany && askedEmpty && empty && <p className={s.note} role="status" data-falta="">{WRITE_FIRST_TEXT}</p>}
       {!tooMany && status === 'wrong' && showDigits && !disabled && (
         <p className={s.note} role="note">{TAP_TO_CHANGE_TEXT}</p>
       )}
@@ -607,6 +622,7 @@ export function NumberInput(props: NumberInputProps & NumberInputExtraProps) {
           // One check button per screen: with an answer bar, its «Comprobar» grades (Enter still works).
           onSubmit={store.hasBar() ? undefined : submit}
           submitDisabled={!canSubmit}
+          onSubmitBlocked={submitBlocked}
         />
       )}
 

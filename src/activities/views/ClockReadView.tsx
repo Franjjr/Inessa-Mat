@@ -7,7 +7,7 @@ import { celebrate } from '@/fx'
 import type { ClockReadExercise, ExerciseViewProps } from '@/types'
 import { AnswerBar } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
-import { ClockFace, TimeFields, capitalize } from './Clock'
+import { ClockFace, TimeFields, capitalize, timeMissing } from './Clock'
 import s from './clock.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
 
@@ -50,6 +50,7 @@ function ReadRound({ ex, onAnswered, showFeedback, allowHints }: { ex: ClockRead
           flow={flow}
           onCheck={() => (ex.mode === 'phrase' ? submitChoice() : submitTime())}
           canCheck={canCheck}
+          missing={ex.mode === 'phrase' ? 'Toca la frase que dice la hora del reloj.' : timeMissing(hour, minute)}
         />
       )}
     >

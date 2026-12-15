@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import type { ChanceExercise, ChartCategory, ChartExercise, ChartTable, ExerciseViewProps, PatternExercise, PositionExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_CHOICE, MISSING_NUMBER } from '../groups/AnswerBar'
 import { bare } from '@/engine'
 import { useAnswerFlow, type AnswerFlow } from '../groups/flow'
 import g from './FractionsGeometry.module.css'
@@ -43,7 +43,7 @@ function ChoiceRound({ flow, options, question, children, emoji = false }: { flo
     if (flow.submit({ type: 'choice', index: picked }).correct) celebrate('small')
   }
   return (
-    <ExerciseLayout workClassName={g.view} prompt={question} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}>
+    <ExerciseLayout workClassName={g.view} prompt={question} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing={MISSING_CHOICE} />}>
       {children}
       <div className={g.optionGrid} role="group" aria-label="Respuestas">
         {options.map((o, i) => (
@@ -70,7 +70,7 @@ function NumberRound({ flow, question, ariaLabel, children, maxDigits = 3 }: { f
     if (flow.submit({ type: 'number', value: v }).correct) celebrate('small')
   }
   return (
-    <ExerciseLayout workClassName={g.view} prompt={question} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} />}>
+    <ExerciseLayout workClassName={g.view} prompt={question} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       {children}
       <div className={g.inputRow}>
         <NumberInput

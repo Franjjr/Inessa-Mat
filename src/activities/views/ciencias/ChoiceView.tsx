@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { celebrate } from '@/fx'
 import type { ExerciseViewProps, SciChoiceExercise } from '@/types'
-import { AnswerBar } from '../../groups/AnswerBar'
+import { AnswerBar, MISSING_CHOICE } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { statusOf } from '../ingles/sound'
 import { FocusArt, useT, Why } from './shared'
@@ -51,7 +51,7 @@ function ChoiceRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
       </div>
       <Why ex={ex} flow={flow} />
       <FocusArt ex={ex} flow={flow} />
-      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing={MISSING_CHOICE} />
     </section>
   )
 }

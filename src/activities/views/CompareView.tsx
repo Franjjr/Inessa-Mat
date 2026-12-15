@@ -37,7 +37,7 @@ function CompareRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex:
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Comparar números" data-kind={ex.kind} data-status={status} prompt={'¿Qué signo va entre los dos números?'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Comparar números" data-kind={ex.kind} data-status={status} prompt={'¿Qué signo va entre los dos números?'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca el signo que va entre los dos números." />}>
       <div className={s.row}>
         <span className={s.card}><span className={s.cardNumber}>{fmt(ex.left)}</span></span>
         <span className={s.sign} aria-hidden>{picked ?? '?'}</span>

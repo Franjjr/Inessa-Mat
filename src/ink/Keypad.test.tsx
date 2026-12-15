@@ -17,6 +17,18 @@ describe('Keypad', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
+  it('a waiting ✓ still answers a tap: onSubmitBlocked, never onSubmit', () => {
+    const onSubmit = vi.fn()
+    const onSubmitBlocked = vi.fn()
+    render(<Keypad onDigit={() => {}} onDelete={() => {}} onSubmit={onSubmit} submitDisabled onSubmitBlocked={onSubmitBlocked} />)
+    const check = screen.getByRole('button', { name: 'Comprobar' })
+    expect(check).not.toBeDisabled()
+    expect(check).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(check)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onSubmitBlocked).toHaveBeenCalledTimes(1)
+  })
+
   it('does not steal focus from the cell it types into', () => {
     render(<><input aria-label="cell" /><Keypad onDigit={() => {}} onDelete={() => {}} /></>)
     const ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true })

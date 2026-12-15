@@ -48,6 +48,11 @@ function ReadingRound({ ex, onAnswered, showFeedback, allowHints }: {
     setOrder((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]))
   }
 
+  const left = ex.kind === 'lng-read-order' ? ex.events.length - order.length : 0
+  const missing = ex.kind === 'lng-read-text' ? 'Escribe la palabra en la casilla.'
+    : ex.kind === 'lng-read-choice' ? 'Toca una respuesta.'
+      : left === ex.events.length ? 'Toca las frases en el orden en que pasan.'
+        : left === 1 ? 'Te falta una frase: tócala para ponerle su número.' : `Te faltan ${left} frases por numerar.`
   const canCheck = ex.kind === 'lng-read-text'
     ? value.trim().length > 0
     : ex.kind === 'lng-read-choice' ? picked !== null : order.length === ex.events.length
@@ -104,7 +109,7 @@ function ReadingRound({ ex, onAnswered, showFeedback, allowHints }: {
           })}
         </div>
       )}
-      <AnswerBar flow={flow} onCheck={submit} canCheck={canCheck} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={canCheck} missing={missing} />
     </section>
   )
 }

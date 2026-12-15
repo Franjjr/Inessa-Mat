@@ -51,7 +51,7 @@ function TapRound({ ex, onAnswered, showFeedback, allowHints }: {
         ))}
         <span className={s.stop} aria-hidden>.</span>
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={marked.length > 0} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={marked.length > 0} missing="Toca en la frase las palabras que te pide." />
     </section>
   )
 }

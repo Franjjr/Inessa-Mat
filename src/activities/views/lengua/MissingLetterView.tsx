@@ -67,7 +67,7 @@ function MissingRound({ ex, onAnswered, showFeedback, allowHints }: {
           ))}
         </div>
       )}
-      <AnswerBar flow={flow} onCheck={submit} canCheck={typed ? value.trim().length > 0 : picked !== null} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={typed ? value.trim().length > 0 : picked !== null} missing={typed ? 'Escribe la palabra completa en la casilla.' : 'Toca las letras que faltan.'} />
     </section>
   )
 }

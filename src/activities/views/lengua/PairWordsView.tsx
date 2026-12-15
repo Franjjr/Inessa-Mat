@@ -67,7 +67,7 @@ function PairRound({ ex, onAnswered, showFeedback, allowHints }: {
           ))}
         </div>
       )}
-      <AnswerBar flow={flow} onCheck={submit} canCheck={text ? value.trim().length > 0 : picked !== null} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={text ? value.trim().length > 0 : picked !== null} missing={text ? 'Escribe la palabra en la casilla.' : 'Toca una palabra.'} />
     </section>
   )
 }

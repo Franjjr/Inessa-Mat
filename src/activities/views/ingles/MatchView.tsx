@@ -88,7 +88,10 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
           })}
         </div>
       </div>
-      <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
+      <AnswerBar
+        flow={flow} onCheck={submit} canCheck={full}
+        missing={selected !== null ? 'Ahora toca su dibujo.' : `${marked.filter((c) => c === NONE).length === 1 ? 'Te falta una palabra' : `Te faltan ${marked.filter((c) => c === NONE).length} palabras`}: toca una palabra y luego su dibujo.`}
+      />
     </section>
   )
 }

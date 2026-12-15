@@ -44,6 +44,10 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   const typing = active ?? 0
   const free = bank?.filter((w) => !facts.includes(w)) ?? []
   const full = facts.every((f) => f.trim() !== '')
+  // What a tap on Comprobar says while a gap is empty: which one (its number is on the drawing).
+  const firstEmpty = facts.findIndex((f) => f.trim() === '')
+  const gapName = ex.zones.length > 1 ? `hueco ${firstEmpty + 1}` : 'hueco'
+  const missing = bank ? `Te falta poner una palabra en el ${gapName}.` : `Te falta escribir el nombre del ${gapName}.`
   const inArt = hasArt(ex.topic) && ex.zones.every((z) => labelZonesOf(ex.topic).includes(z))
 
   // After a mistake the drawing shows the right names and each gap says whether it was right.
@@ -152,7 +156,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
         )}
       </div>
       <Why ex={ex} flow={flow} />
-      <AnswerBar flow={flow} onCheck={submit} canCheck={full} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={full} missing={missing} />
     </section>
   )
 }

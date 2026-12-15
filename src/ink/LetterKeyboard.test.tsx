@@ -15,6 +15,24 @@ describe('LetterKeyboard', () => {
     expect(onKey.mock.calls.map((c) => c[0]).join('')).toBe('ñandú')
   })
 
+  it('types the hyphen of «thirty-eight» from the symbols', () => {
+    const onKey = vi.fn()
+    render(<LetterKeyboard onKey={onKey} onDelete={() => {}} />)
+    fireEvent.click(key('Símbolos'))
+    fireEvent.click(key('Guion'))
+    expect(onKey).toHaveBeenCalledWith('-')
+  })
+
+  it('a waiting ✓ still answers a tap: onSubmitBlocked, never onSubmit', () => {
+    const onSubmit = vi.fn()
+    const onSubmitBlocked = vi.fn()
+    render(<LetterKeyboard onKey={() => {}} onDelete={() => {}} onSubmit={onSubmit} submitDisabled onSubmitBlocked={onSubmitBlocked} />)
+    expect(key('Comprobar')).not.toBeDisabled()
+    fireEvent.click(key('Comprobar'))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onSubmitBlocked).toHaveBeenCalledTimes(1)
+  })
+
   it('the accent waits for a vowel: a consonant after it is typed plain', () => {
     const onKey = vi.fn()
     render(<LetterKeyboard onKey={onKey} onDelete={() => {}} />)

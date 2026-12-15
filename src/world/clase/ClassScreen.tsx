@@ -139,6 +139,8 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
               exercise={exercise}
               allowHints={false}
               teach="none"
+              // «Ya lo sé» and then not knowing: «No lo sé» shows the solution and goes to the class (a wrong answer).
+              allowDontKnow
               okLabel={last ? 'Terminar' : 'Siguiente'}
               wrongLabel="Siguiente"
               onContinue={onKnowItContinue}

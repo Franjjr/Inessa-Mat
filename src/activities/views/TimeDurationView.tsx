@@ -9,7 +9,7 @@ import { clockPhrase, durationWords, faceHour, minutesFace } from '@/engine'
 import type { ExerciseViewProps, TimeDurationExercise } from '@/types'
 import { AnswerBar } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
-import { TimeFields, capitalize } from './Clock'
+import { TimeFields, capitalize, timeMissing } from './Clock'
 import s from './clock.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
 
@@ -66,7 +66,7 @@ function DurationRound({ ex, onAnswered, showFeedback, allowHints }: { ex: TimeD
 
   if (ex.ask === 'end') {
     return (
-      <ExerciseLayout workClassName={s.view} aria-label="Duración: ¿a qué hora acaba?" data-kind={ex.kind} data-ask={ex.ask} data-status={status} prompt={`La película empieza a ${startText} y dura ${durationWords(ex.duration)}. ¿A qué hora acaba?`} actions={<AnswerBar flow={flow} onCheck={() => submitTime()} canCheck={hour !== null && minute !== null} />}>
+      <ExerciseLayout workClassName={s.view} aria-label="Duración: ¿a qué hora acaba?" data-kind={ex.kind} data-ask={ex.ask} data-status={status} prompt={`La película empieza a ${startText} y dura ${durationWords(ex.duration)}. ¿A qué hora acaba?`} actions={<AnswerBar flow={flow} onCheck={() => submitTime()} canCheck={hour !== null && minute !== null} missing={timeMissing(hour, minute)} />}>
         <TimeLine start={ex.start} minutes={ex.duration} />
         <TimeFields
           hour={hour}
@@ -86,7 +86,7 @@ function DurationRound({ ex, onAnswered, showFeedback, allowHints }: { ex: TimeD
   const end = { hour: ex.end.hour, minute: ex.end.minute }
   const elapsed = minutesFace(ex.start, end)
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Duración: cuántos minutos pasan" data-kind={ex.kind} data-ask={ex.ask} data-status={status} data-elapsed={elapsed} prompt={capitalize(`¿Cuántos minutos pasan de ${startText} a ${clockPhrase(end.hour, end.minute)}?`)} actions={<AnswerBar flow={flow} onCheck={() => submitMinutes()} canCheck={minutes !== null} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Duración: cuántos minutos pasan" data-kind={ex.kind} data-ask={ex.ask} data-status={status} data-elapsed={elapsed} prompt={capitalize(`¿Cuántos minutos pasan de ${startText} a ${clockPhrase(end.hour, end.minute)}?`)} actions={<AnswerBar flow={flow} onCheck={() => submitMinutes()} canCheck={minutes !== null} missing="Escribe en la casilla cuántos minutos pasan." />}>
       <TimeLine start={ex.start} minutes={ex.duration} end={end} />
       <div className={s.answerNumber}>
         <span className={s.fieldLabel}>Minutos</span>

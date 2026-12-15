@@ -134,3 +134,21 @@
 @media (max-width: 480px) {
   .verdicts { grid-template-columns: 1fr; }
 }
+
+/* Encuentra el error, step «toca la columna»: the instruction stands out and the cells of the result ask for the tap. */
+.stepNow {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: #78350f;
+  background: var(--c-gold-soft);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+}
+.pickMe { animation: pickMe 1.2s ease-in-out infinite; }
+@keyframes pickMe {
+  0%, 100% { box-shadow: 0 0 0 0 var(--c-gold, #f59e0b); }
+  50% { box-shadow: 0 0 0 5px var(--c-gold, #f59e0b); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pickMe { animation: none; box-shadow: 0 0 0 3px var(--c-gold, #f59e0b); }
+}

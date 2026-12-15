@@ -7,7 +7,7 @@ import { NumberInput } from '@/ink'
 import { sfx } from '@/audio'
 import { celebrate } from '@/fx'
 import { guidedOutcome } from '../shared/guided'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { useAnswerFlow } from '../groups/flow'
 import s from './ArrayView.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -91,7 +91,7 @@ function ArrayRound({ ex, onAnswered, guided, allowHints = true, showFeedback = 
       workClassName={`${s.view} ${compact ? s.compact : ''}`}
       aria-label="Filas y columnas"
       prompt={host.t(`Hay ${ex.rows} filas de ${ex.cols}. ¿Cuántos ${ex.emoji} hay en total?`)}
-      actions={<AnswerBar flow={flow} onCheck={check} canCheck={value !== null} />}
+      actions={<AnswerBar flow={flow} onCheck={check} canCheck={value !== null} missing={MISSING_NUMBER} />}
     >
       {guided && <p className={s.guide}>{host.t('Cuenta por filas: cada fila tiene lo mismo.')}</p>}
 

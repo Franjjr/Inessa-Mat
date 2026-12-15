@@ -65,6 +65,8 @@ function OpRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Deci
   const wholeValue = wholeFromDigits(whole)
   const tenths = decs[0]
   const canCheck = wholeValue !== null && tenths !== null
+  const missing = wholeValue === null ? 'Escribe las unidades del resultado, antes de la coma. Si no hay, escribe 0.'
+    : 'Te faltan las décimas del resultado: escríbelas después de la coma.'
   const submit = () => {
     if (!canCheck) return
     const c = flow.submit({ type: 'numbers', values: [wholeValue, tenths, places === 2 ? decs[1] : null] })
@@ -143,7 +145,7 @@ function OpRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Deci
       data-status={status}
       prompt={add ? 'Suma en columna, con las comas una debajo de otra.' : 'Resta en columna, con las comas una debajo de otra.'}
       sub="Empieza por la derecha. Escribe una cifra en cada casilla: la coma ya está puesta."
-      actions={<AnswerBar flow={flow} onCheck={submit} canCheck={canCheck} />}
+      actions={<AnswerBar flow={flow} onCheck={submit} canCheck={canCheck} missing={missing} />}
     >
       <CellGroup order={order} onSubmit={submit} keypadPosition="below" keypadToggle typingOrder="column">
         <div className={d.opGrid} style={{ gridTemplateColumns: `1.2em repeat(${wholeCols}, auto) auto repeat(${places}, auto)` }}>

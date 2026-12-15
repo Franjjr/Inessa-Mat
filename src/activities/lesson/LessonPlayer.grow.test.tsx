@@ -41,8 +41,8 @@ describe('LessonPlayer: the grown try belongs to its lesson', () => {
   it('the step outcomes of the previous lesson do not carry over either', () => {
     const { rerender } = render(<LessonPlayer lesson={lessonA} onDone={() => undefined} />)
     fireEvent.click(screen.getByRole('button', { name: 'resolver' }))
-    expect(screen.getByRole('button', { name: /Siguiente|Lo he entendido/ })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /Siguiente|Lo he entendido/ })).not.toHaveAttribute('aria-disabled')
     rerender(<LessonPlayer lesson={lessonB} onDone={() => undefined} />)
-    expect(screen.getByRole('button', { name: /Siguiente|Lo he entendido/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Siguiente|Lo he entendido/ })).toHaveAttribute('aria-disabled', 'true')
   })
 })

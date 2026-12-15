@@ -34,7 +34,7 @@ function EqualRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: F
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Figuras partidas en partes iguales" data-kind={ex.kind} data-status={status} prompt={'Toca las figuras que NO están partidas en partes iguales.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={marked.length > 0} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Figuras partidas en partes iguales" data-kind={ex.kind} data-status={status} prompt={'Toca las figuras que NO están partidas en partes iguales.'} actions={<AnswerBar flow={flow} onCheck={submit} canCheck={marked.length > 0} missing="Toca las figuras que NO están partidas en partes iguales." />}>
       <div className={s.figureRow}>
         {ex.figures.map((f, i) => {
           const on = marked.includes(i)

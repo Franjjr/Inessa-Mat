@@ -173,6 +173,8 @@ describe('GuardianChallenge', () => {
     hooks.decide = () => true
     await user.click(screen.getByRole('button', { name: 'Repasar lo que fallaste' }))
     expect(await screen.findByText('Repasamos juntos lo que se te ha resistido. ¡Tú puedes!')).toBeInTheDocument()
+    // The review teaches: «No lo sé» is there (the challenge rounds keep none).
+    expect(screen.getByRole('button', { name: 'No lo sé' })).toBeInTheDocument()
     for (let i = 0; i < rounds; i++) {
       await user.click(await screen.findByRole('button', { name: 'Responder' }))
       const next = i + 1 < rounds ? 'Siguiente' : 'Terminar repaso'

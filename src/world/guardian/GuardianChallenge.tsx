@@ -232,6 +232,8 @@ export default function GuardianChallenge({ guardian, world, onPass, onFail, onE
               key={`review-${reviewIndex}`}
               exercise={missed[reviewIndex]}
               allowHints
+              // The review teaches: a child who is lost is never left with only «Comprobar».
+              allowDontKnow
               okLabel={last ? host.t('Terminar repaso') : host.t('Siguiente')}
               onContinue={onReviewContinue}
             />

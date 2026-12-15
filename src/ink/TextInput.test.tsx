@@ -4,7 +4,7 @@ import { InkProvider } from './InkProvider'
 import { useInputMode } from './hooks'
 import { notePenContact } from './policy'
 import { scriptedRecognizer } from './dev/scripted'
-import { TextInput } from './TextInput'
+import { TextInput, WRITE_FIRST_TEXT } from './TextInput'
 
 vi.mock('@/data', () => ({
   addInkSample: vi.fn(async () => {}),
@@ -39,6 +39,23 @@ const toggle = (name: RegExp | string) => screen.getByRole('button', { name })
 afterEach(() => { notePenContact(false, 0); localStorage.clear() })
 
 describe('TextInput', () => {
+  it('✓ of the on-screen keyboard with the box empty says to write first and does not submit', () => {
+    const onSubmit = vi.fn()
+    render(<Harness onSubmit={onSubmit} preference="keypad" />)
+    fireEvent.pointerDown(box())
+    const kb = keyboard()
+    expect(kb).not.toBeNull()
+    const check = screen.getByRole('button', { name: 'Comprobar' })
+    expect(check).not.toBeDisabled()
+    fireEvent.click(check)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByText(WRITE_FIRST_TEXT)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'a' }))
+    expect(screen.queryByText(WRITE_FIRST_TEXT)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Comprobar' }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
   it('a physical keyboard types letters, accents from the OS, space, Backspace; Enter submits', () => {
     const onSubmit = vi.fn()
     render(<Harness onSubmit={onSubmit} />)

@@ -10,7 +10,7 @@ import { NumberInput } from '@/ink'
 import { celebrate } from '@/fx'
 import { fmt, numberWords, placeName } from '@/engine'
 import type { ExerciseViewProps, PlaceValueExercise } from '@/types'
-import { AnswerBar } from '../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../groups/AnswerBar'
 import { initialOf, useRetryFlow, useRetryNumber, useRetryWrong, type RetryProps } from '@/activities/lesson/TrySlotRetry'
 import s from './NumericViews.module.css'
 import { ExerciseLayout } from './ExerciseLayout'
@@ -72,6 +72,9 @@ function PlaceRound({ ex, onAnswered, showFeedback, allowHints, guided, retry }:
   // The box of a 0 digit may stay empty: it counts as 0 (the child does not have to write «0» to be right).
   const zeroAt = (i: number) => digitOf(ex.value, top - i) === 0
   const cellsReady = cells.every((c, i) => c !== null || zeroAt(i))
+  // The first box still to write, named as its label says it («Te falta el valor de las decenas.»).
+  const firstEmpty = cells.findIndex((c, i) => c === null && !zeroAt(i))
+  const cellsMissing = firstEmpty < 0 ? undefined : `Te falta el ${valueLabel(placeName(top - firstEmpty))}.`
   const submitCells = () => {
     if (!cellsReady) return
     const c = flow.submit({ type: 'numbers', values: cells.map((v, i) => (v === null && zeroAt(i) ? 0 : v)) })
@@ -81,7 +84,7 @@ function PlaceRound({ ex, onAnswered, showFeedback, allowHints, guided, retry }:
   return (
     <section className="ex-shell" aria-label={ex.value >= 10000 ? 'Números de 5 cifras' : 'Números hasta 9 999'} data-kind={ex.kind} data-mode={ex.mode}>
       {ex.mode === 'blocks' && (
-        <ExerciseLayout workClassName={s.view} prompt={'Cuenta los bloques de cada clase y escribe el número.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} />}>
+        <ExerciseLayout workClassName={s.view} prompt={'Cuenta los bloques de cada clase y escribe el número.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
           <div className={s.blocks} aria-label="Bloques">
             {ex.parts.map((_, i) => (
               <BlockGroup key={i} place={top - i} count={digitOf(ex.value, top - i)} />
@@ -104,7 +107,7 @@ function PlaceRound({ ex, onAnswered, showFeedback, allowHints, guided, retry }:
       )}
 
       {ex.mode === 'words' && (
-        <ExerciseLayout workClassName={s.view} prompt={'Lee el número y escríbelo con cifras.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} />}>
+        <ExerciseLayout workClassName={s.view} prompt={'Lee el número y escríbelo con cifras.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
           <p className={s.words}>{numberWords(ex.value)}</p>
           <div className={s.row}>
             <NumberInput
@@ -127,7 +130,7 @@ function PlaceRound({ ex, onAnswered, showFeedback, allowHints, guided, retry }:
           workClassName={s.view}
           prompt="Escribe cuánto vale cada cifra."
           sub="Si una cifra es 0, puedes escribir 0 o dejar la casilla vacía."
-          actions={<AnswerBar flow={flow} onCheck={submitCells} canCheck={cellsReady} />}
+          actions={<AnswerBar flow={flow} onCheck={submitCells} canCheck={cellsReady} missing={cellsMissing} />}
         >
           {guided && (
             <p className={s.example}>

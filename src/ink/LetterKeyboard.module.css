@@ -28,7 +28,7 @@
 }
 .row3 { grid-template-columns: 1.5fr repeat(7, minmax(0, 1fr)) 1.5fr; }
 .bottom { grid-template-columns: 2fr 1fr 1fr 4fr 2fr; }
-.symbolRow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.symbolRow { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 
 .key {
   min-width: 0;
@@ -87,3 +87,6 @@
 @media (prefers-reduced-motion: reduce) {
   .key, .key:active:not(:disabled) { transition: none; transform: none; }
 }
+
+/* ✓ waiting for an answer: softer, but a tap still answers (it says what is missing). */
+.waiting { filter: grayscale(.5) opacity(.7); }

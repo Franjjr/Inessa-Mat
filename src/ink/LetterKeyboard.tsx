@@ -1,11 +1,12 @@
 /* <LetterKeyboard> — the on-screen Spanish (QWERTY) letter keyboard for typed answers: letters, ñ, ⇧ for one capital,
-   á (the next vowel gets an accent), ü (the diéresis), a symbol row (¿ ? ¡ ! , .), space, ⌫ and ✓.
+   á (the next vowel gets an accent), ü (the diéresis), a symbol row (¿ ? ¡ ! , . and the hyphen of «thirty-eight»), space, ⌫ and ✓.
    Stateless about the answer: it only remembers which modifier is armed (⇧, á, ü, symbols) and emits finished characters.
    Buttons never steal focus from the box they type into (mousedown is prevented). */
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { haptics, sfx } from '@/audio'
 import { BackspaceIcon, CheckIcon } from './icons'
+import { bringIntoWindow } from './bringIntoWindow'
 import { usePalmGuard } from './usePalmGuard'
 import s from './LetterKeyboard.module.css'
 
@@ -15,8 +16,10 @@ export interface LetterKeyboardProps {
   onDelete: () => void
   onSubmit?: () => void
   disabled?: boolean
-  /** Disable only the ✓ (nothing written yet). */
+  /** The ✓ waits (nothing written yet): it stays tappable (aria-disabled) and a tap calls onSubmitBlocked. */
   submitDisabled?: boolean
+  /** ✓ tapped while it waits: say what is missing (a ✓ never does nothing). */
+  onSubmitBlocked?: () => void
   className?: string
 }
 
@@ -25,7 +28,7 @@ type Accent = 'acute' | 'diaeresis' | null
 const ROW1 = 'qwertyuiop'.split('')
 const ROW2 = 'asdfghjklñ'.split('')
 const ROW3 = 'zxcvbnm'.split('')
-const SYMBOLS = ['¿', '?', '¡', '!', ',', '.']
+const SYMBOLS = ['¿', '?', '¡', '!', ',', '.', '-']
 const ACUTE: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' }
 
 const keepFocus = (e: MouseEvent) => e.preventDefault()
@@ -37,16 +40,13 @@ function composeLetter(base: string, accent: Accent): string {
   return base
 }
 
-export function LetterKeyboard({ onKey, onDelete, onSubmit, disabled, submitDisabled, className }: LetterKeyboardProps) {
+export function LetterKeyboard({ onKey, onDelete, onSubmit, disabled, submitDisabled, onSubmitBlocked, className }: LetterKeyboardProps) {
   const [shift, setShift] = useState(false)
   const [accent, setAccent] = useState<Accent>(null)
   const [symbols, setSymbols] = useState(false)
   // Like Keypad: bring the keyboard up only when it is wholly below the bottom edge of a short screen.
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (el && el.getBoundingClientRect().top >= window.innerHeight) el.scrollIntoView?.({ block: 'nearest' })
-  }, [])
+  useEffect(() => { if (ref.current) bringIntoWindow(ref.current) }, [])
   const palm = usePalmGuard()
   const press = (fn: () => void) => palm.guard(() => {
     if (disabled) return
@@ -93,7 +93,10 @@ export function LetterKeyboard({ onKey, onDelete, onSubmit, disabled, submitDisa
     </button>
   )
   const ok = onSubmit ? (
-    <button key="ok" type="button" className={clsx(s.key, s.ok)} onMouseDown={keepFocus} onPointerDown={palm.onPointerDown} onClick={press(onSubmit)} disabled={disabled || submitDisabled} aria-label="Comprobar">
+    <button
+      key="ok" type="button" className={clsx(s.key, s.ok, submitDisabled && s.waiting)} onMouseDown={keepFocus} onPointerDown={palm.onPointerDown}
+      onClick={press(() => (submitDisabled ? onSubmitBlocked?.() : onSubmit()))} disabled={disabled} aria-disabled={submitDisabled || undefined} aria-label="Comprobar"
+    >
       <CheckIcon size={26} strokeWidth={3.2} />
     </button>
   ) : <span key="ok" aria-hidden className={s.spacer} />
@@ -109,7 +112,7 @@ export function LetterKeyboard({ onKey, onDelete, onSubmit, disabled, submitDisa
       </div>
       {symbols && (
         <div className={clsx(s.row, s.symbolRow)}>
-          {SYMBOLS.map((sym) => btn(sym, sym, () => other(sym)))}
+          {SYMBOLS.map((sym) => btn(sym, sym === '-' ? 'Guion' : sym, () => other(sym)))}
         </div>
       )}
       <div className={clsx(s.row, s.bottom)}>

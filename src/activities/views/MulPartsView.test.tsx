@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { makeMulParts } from '@/engine'
 import MulPartsView from './MulPartsView'
+import { expectCheckReady, expectCheckWaits } from '@/test/comprobar'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() } }))
 vi.mock('@/fx', () => ({ celebrate: vi.fn() }))
@@ -23,9 +24,9 @@ describe('MulPartsView (23 × 14)', () => {
   it('with only the total 322 Comprobar is on and the answer is right (the total decides)', () => {
     const onAnswered = vi.fn()
     render(<MulPartsView exercise={makeMulParts(23, 14)} onAnswered={onAnswered} showFeedback={false} />)
-    expect(checkButton()).toBeDisabled()
+    expect(expectCheckWaits(checkButton(), onAnswered)).toMatch(/Suma/)
     typeNumber('La suma', 322)
-    expect(checkButton()).not.toBeDisabled()
+    expectCheckReady(checkButton())
     act(() => { fireEvent.click(checkButton()) })
     expect(onAnswered).toHaveBeenCalledTimes(1)
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)
@@ -45,8 +46,10 @@ describe('MulPartsView (23 × 14)', () => {
     render(<MulPartsView exercise={makeMulParts(23, 14)} onAnswered={onAnswered} showFeedback={false} />)
     typeNumber('23 por 4', 92)
     typeNumber('23 por 10', 230)
+    // The parts alone are not the answer: Comprobar says the sum is missing (it never sends the parts without it).
+    expect(expectCheckWaits(checkButton(), onAnswered)).toMatch(/suma/)
     typeNumber('La suma', 322)
-    expect(checkButton()).not.toBeDisabled()
+    expectCheckReady(checkButton())
     act(() => { fireEvent.click(checkButton()) })
     expect(onAnswered).toHaveBeenCalledTimes(1)
     expect(onAnswered.mock.calls[0][0].check.correct).toBe(true)

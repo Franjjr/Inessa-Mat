@@ -1,12 +1,13 @@
 /* The views of the new exercises: the bar (tap a number, then its piece), encuentra el error (verdict, then the column),
    comprobar (verdict and check), and the division methods chosen by the child. The result is never on the screen. */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { checkCheckCalc, createRng, genBarProblem, genCheckCalc, genErrorHunt, makeDivision3 } from '@/engine'
 import BarProblemView from './BarProblemView'
 import ErrorHuntView from './ErrorHuntView'
 import CheckCalcView from './CheckCalcView'
 import DivisionView from './DivisionView'
+import { expectCheckReady, expectCheckWaits, faltaMessage } from '@/test/comprobar'
 
 vi.mock('@/audio', () => ({ sfx: { play: vi.fn() }, speech: { say: vi.fn() }, haptics: { success: vi.fn(), error: vi.fn(), tap: vi.fn() } }))
 vi.mock('@/fx', () => ({ celebrate: vi.fn() }))
@@ -82,13 +83,28 @@ describe('bar problem view', () => {
 })
 
 describe('encuentra el error view', () => {
-  it('a calculation is written out; «Hay un error» asks for the column, and the check waits for it', () => {
+  it('one step at a time: the verdict, then the column, then the result; each tap on Comprobar says the step missing', () => {
     const ex = genErrorHunt('add', createRng(4), true)
-    render(<ErrorHuntView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
+    const onAnswered = vi.fn()
+    render(<ErrorHuntView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
+    const check = () => screen.getAllByRole('button', { name: /Comprobar/ }).at(-1)!
     expect(screen.queryByRole('button', { name: /columna de las/ })).toBeNull()
+    expect(expectCheckWaits(check(), onAnswered)).toMatch(/Está bien.*Hay un error/)
     fireEvent.click(screen.getByRole('button', { name: /Hay un error/ }))
     expect(screen.getAllByRole('button', { name: /columna de las/ }).length).toBeGreaterThan(1)
-    expect((screen.getAllByRole('button', { name: /Comprobar/ }).at(-1)! as HTMLButtonElement).disabled).toBe(true)
+    // Step 2, the column: no box for the result yet (a girl wrote it first and Comprobar was off, with no way on).
+    expect(screen.queryByRole('textbox', { name: 'Resultado correcto' })).toBeNull()
+    expect(expectCheckWaits(check(), onAnswered)).toMatch(/columna/)
+    fireEvent.click(screen.getAllByRole('button', { name: /columna de las/ })[0])
+    // Step 3, the result: the box comes, and the «falta» message goes with the step it was about.
+    const box = screen.getByRole('textbox', { name: 'Resultado correcto' })
+    expect(expectCheckWaits(check(), onAnswered)).toMatch(/resultado/)
+    for (const d of String(ex.answer)) act(() => { fireEvent.keyDown(box, { key: d }) })
+    expect(faltaMessage()).toBeNull()
+    expectCheckReady(check())
+    act(() => { fireEvent.click(check()) })
+    expect(onAnswered).toHaveBeenCalledTimes(1)
+    expect(onAnswered.mock.calls[0][0].answer).toMatchObject({ type: 'hunt', ok: false, value: ex.answer })
   })
 
   it('«Está bien» on a right calculation is answered at once, with the verdict', () => {
@@ -108,7 +124,11 @@ describe('comprobar view', () => {
     render(<CheckCalcView exercise={ex} onAnswered={vi.fn()} showFeedback={false} />)
     expect(screen.getByLabelText(`Cuenta: ${ex.left} − ${ex.right} = ${ex.claimed}`)).toBeTruthy()
     expect(screen.getByText(`${ex.claimed} + ${ex.right} = ?`)).toBeTruthy()
-    expect((screen.getAllByRole('button', { name: /Comprobar/ }).at(-1)! as HTMLButtonElement).disabled).toBe(true)
+    const onAnswered = vi.fn()
+    cleanup()
+    render(<CheckCalcView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
+    const check = () => screen.getAllByRole('button', { name: /Comprobar/ }).at(-1)!
+    expect(expectCheckWaits(check(), onAnswered)).toMatch(/Sí, está bien.*No está bien/)
     fireEvent.click(screen.getByRole('button', { name: /No está bien/ }))
     expect(screen.getByRole('button', { name: /No está bien/ }).getAttribute('aria-pressed')).toBe('true')
   })

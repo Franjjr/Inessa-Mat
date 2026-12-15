@@ -97,7 +97,10 @@ function PartsRound({ ex, onAnswered, allowHints, showFeedback, compact }: Round
           <span className={s.guide}>{host.t('Si no sobra nada, deja 0 o déjalo vacío.')}</span>
         </div>
       </div>
-      <AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} />
+      <AnswerBar
+        flow={flow} onCheck={() => submit()} canCheck={canCheck}
+        missing={parts.some((p) => p === null) ? 'Te falta dividir alguna parte: escribe su cociente.' : 'Escribe el cociente total en su casilla.'}
+      />
     </section>
   )
 }
@@ -163,7 +166,10 @@ function ClimbRound({ ex, onAnswered, allowHints, showFeedback, compact }: Round
           <span className={s.guide}>{host.t('Si no sobra nada, deja 0 o déjalo vacío.')}</span>
         </div>
       )}
-      <AnswerBar flow={flow} onCheck={() => submit()} canCheck={canCheck} />
+      <AnswerBar
+        flow={flow} onCheck={() => submit()} canCheck={canCheck}
+        missing={draft !== null ? 'Pulsa «Fila lista» para guardar la fila.' : `Escribe la fila siguiente: sube hasta llegar al ${ex.dividend} o pasarte.`}
+      />
     </section>
   )
 }

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { IDLE_MS, PEN_SEEN_KEY } from './constants'
 import { InkProvider } from './InkProvider'
-import { NumberInput } from './NumberInput'
+import { NumberInput, WRITE_FIRST_TEXT } from './NumberInput'
 import { useInkLearning, useInputMode } from './hooks'
 import { notePenContact } from './policy'
 import { scriptedRecognizer, type ScriptedAnswer } from './dev/scripted'
@@ -63,6 +63,20 @@ describe('NumberInput · handwriting', () => {
     write(pad, '56')
     fireEvent.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(onSubmit).toHaveBeenCalledWith(56)
+  })
+
+  it('✓ with nothing written is never silent: it says to write first, does not submit, and the note goes once written', () => {
+    const { onSubmit, pad } = setup([{ digit: 7 }])
+    const check = screen.getByRole('button', { name: 'Comprobar' })
+    expect(check).not.toBeDisabled()
+    expect(check).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(check)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByText(WRITE_FIRST_TEXT)).toBeInTheDocument()
+    write(pad, '7')
+    idle()
+    expect(screen.queryByText(WRITE_FIRST_TEXT)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Comprobar' })).not.toHaveAttribute('aria-disabled')
   })
 
   it('a palm on ✓ while the pen writes does not submit; a later finger tap does', () => {

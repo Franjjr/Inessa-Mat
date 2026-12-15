@@ -57,7 +57,12 @@ function PartsRound({ ex, onAnswered, showFeedback, allowHints, initialAnswer, w
       data-status={status}
       prompt={`${fmt(ex.top)} × ${ex.bottom} = ?`}
       sub={`Parte el ${ex.bottom} en ${ex.tens} y ${ex.units}: multiplica cada parte y suma. Ejemplo: ${eg.top} × ${eg.units + eg.tens} = ${eg.top} × ${eg.units} + ${eg.top} × ${eg.tens} = ${eg.top * eg.units} + ${eg.top * eg.tens} = ${eg.top * (eg.units + eg.tens)}.`}
-      actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={ready} />}
+      actions={(
+        <AnswerBar
+          flow={flow} onCheck={() => submit()} canCheck={ready}
+          missing={values[0] !== null || values[1] !== null ? 'Te falta la última línea: escribe la suma.' : 'Escribe el resultado en la línea «Suma =».'}
+        />
+      )}
       workClassName={s.partsList}
     >
       {lines.map((l, i) => (

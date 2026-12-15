@@ -157,3 +157,6 @@
   border-color: var(--c-primary-strong);
   color: var(--c-surface);
 }
+
+/* «¡Listo!» with nothing written: softer, but a tap still answers (it says to write with the pen). */
+.waiting { filter: grayscale(.5) opacity(.7); }

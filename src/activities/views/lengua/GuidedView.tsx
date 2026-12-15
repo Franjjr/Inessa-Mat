@@ -34,17 +34,30 @@ function GuidedRound({ ex, onAnswered, showFeedback, allowHints }: {
   const writing = values.length < blanks
   const current = values.length
 
+  const clean = (t: string) => t.trim().replace(/\s+/g, ' ')
   const keep = () => {
-    const v = draft.trim().replace(/\s+/g, ' ')
+    const v = clean(draft)
     if (!v || !writing) return
     setValues((vs) => [...vs, v])
     setDraft('')
   }
+  // The last blank written counts without «Siguiente hueco»: Comprobar keeps it (a child wrote it and tapped Comprobar).
+  const lastDraft = writing && current === blanks - 1 && clean(draft) !== ''
+  const ready = !writing || lastDraft
   const submit = () => {
-    if (writing) return
-    const c = flow.submit({ type: 'text', value: composeGuided(ex.parts, values) })
+    if (!ready) return
+    let all = values
+    if (writing) {
+      all = [...values, clean(draft)]
+      setValues(all)
+      setDraft('')
+    }
+    const c = flow.submit({ type: 'text', value: composeGuided(ex.parts, all) })
     if (c.correct) celebrate('small')
   }
+  const missing = clean(draft)
+    ? 'Pulsa «Siguiente hueco →» para pasar al hueco siguiente.'
+    : `Escribe en el hueco ${current + 1} de ${blanks}.`
 
   return (
     <section className={s.view} aria-label="Escritura guiada" data-kind={ex.kind} data-status={status}>
@@ -83,7 +96,7 @@ function GuidedRound({ ex, onAnswered, showFeedback, allowHints }: {
           </Button>
         </div>
       )}
-      <AnswerBar flow={flow} onCheck={submit} canCheck={!writing} />
+      <AnswerBar flow={flow} onCheck={submit} canCheck={ready} missing={missing} />
     </section>
   )
 }

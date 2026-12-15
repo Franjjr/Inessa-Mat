@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { celebrate } from '@/fx'
 import { NumberInput } from '@/ink'
 import type { EngNumListenExercise, ExerciseViewProps } from '@/types'
-import { AnswerBar } from '../../groups/AnswerBar'
+import { AnswerBar, MISSING_NUMBER } from '../../groups/AnswerBar'
 import { useAnswerFlow } from '../../groups/flow'
 import { ListenControl } from './shared'
 import { statusOf, useListening, useSayRight } from './sound'
@@ -51,7 +51,7 @@ function NumberListenRound({ ex, onAnswered, showFeedback, allowHints }: {
           ariaLabel="Número que oyes"
         />
       </div>
-      <AnswerBar flow={flow} onCheck={() => submit(draft)} canCheck={draft !== null} />
+      <AnswerBar flow={flow} onCheck={() => submit(draft)} canCheck={draft !== null} missing={MISSING_NUMBER} />
     </section>
   )
 }
