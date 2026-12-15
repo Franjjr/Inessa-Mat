@@ -68,11 +68,11 @@ export function buildPattern(variant: PatternSkill, rng: Rng): PatternExercise {
 export function checkPattern(ex: PatternExercise, answer: Answer): CheckResult {
   if (ex.mode === 'shapes') {
     const expected = ex.options[ex.answer]
-    if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Elige una figura.' }
-    if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Elige una figura.' }
+    if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca una figura.' }
+    if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Toca una figura.' }
     const given = ex.options[answer.index] ?? '?'
     if (answer.index === ex.answer) return { correct: true, given, expected, feedback: '¡Muy bien! Has encontrado cómo se repite.' }
-    return { correct: false, given, expected, errorType: 'other', feedback: '¡Casi! Busca el trozo que se repite y sigue desde el principio.' }
+    return { correct: false, given, expected, errorType: 'other', feedback: 'Busca el trozo que se repite y sigue desde el principio.' }
   }
   const expected = String(ex.answer)
   const v = answer.type === 'number' ? answer.value : answer.type === 'numbers' && answer.values.length === 1 ? answer.values[0] : undefined
@@ -80,8 +80,8 @@ export function checkPattern(ex: PatternExercise, answer: Answer): CheckResult {
   if (v === null || !Number.isFinite(v)) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Escribe el número.' }
   if (v === ex.answer) return { correct: true, given: String(v), expected, feedback: '¡Muy bien! Has encontrado la regla de la serie.' }
   const feedback = ex.mode === 'predict'
-    ? '¡Casi! Sigue la serie de salto en salto, contando los puestos con los dedos.'
-    : ex.step < 0 ? '¡Casi! Esta serie baja: cada número es más pequeño que el anterior.' : '¡Casi! Mira cuánto sube de un número al siguiente.'
+    ? 'Sigue la serie de salto en salto, contando los puestos con los dedos.'
+    : ex.step < 0 ? 'Esta serie baja: cada número es más pequeño que el anterior.' : 'Mira cuánto sube de un número al siguiente.'
   return { correct: false, given: String(v), expected, errorType: 'other', feedback }
 }
 
@@ -96,7 +96,7 @@ export function hintsPattern(ex: PatternExercise): Hint[] {
   if (ex.mode === 'predict') return [
     hint(1, 'Mira cuánto cambia de un número al siguiente: siempre lo mismo.'),
     hint(2, `Escribe la serie hasta llegar al puesto ${ex.position}.`),
-    hint(3, 'Cuenta cuántos pasos hay desde el primer número hasta ese puesto y suma el cambio una vez por cada paso.'),
+    hint(3, 'Cuenta cuántos saltos hay desde el primer número hasta ese lugar. Suma lo que cambia en cada salto, una vez por cada salto.'),
   ]
   return [
     hint(1, 'Mira dos números seguidos: ¿cuánto sube o cuánto baja?'),
@@ -109,6 +109,6 @@ export function patternStatement(ex: Exercise): string | null {
   if (ex.kind !== 'pattern') return null
   const row = ex.items.map((v) => (v === null ? '__' : String(v))).join(', ')
   if (ex.mode === 'shapes') return `¿Qué figura va después? ${row}`
-  if (ex.mode === 'predict') return `${row}… ¿Qué número estará en el puesto ${ex.position}?`
+  if (ex.mode === 'predict') return `${row}… ¿Qué número estará en el lugar ${ex.position}?`
   return `Completa la serie: ${row}`
 }

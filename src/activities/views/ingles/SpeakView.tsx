@@ -153,7 +153,7 @@ function SpeakRound({ ex, onAnswered }: { ex: EngSpeakExercise; onAnswered: Exer
     finish(FEEDBACK.saltar)
   }
 
-  const label = phase === 'recording' ? '⏹ Ya he terminado' : notice ? '🎤 Otra vez' : '🎤 Pulsa y dilo'
+  const label = phase === 'recording' ? '⏹ Ya he terminado' : notice ? '🎤 Otra vez' : '🎤 Toca y dilo'
   return (
     <section className={s.view} aria-label="Ahora dilo tú" data-kind={ex.kind}>
       <p className={s.prompt}>Ahora dilo tú</p>
@@ -180,7 +180,7 @@ function SpeakRound({ ex, onAnswered }: { ex: EngSpeakExercise; onAnswered: Exer
         </div>
       )}
       {notice && phase === 'ready' && <p className={s.gloss} role="status">{notice}</p>}
-      {phase === 'recording' && <p className={s.gloss} role="status">Te escucho. Puedes parar cuando quieras (hasta 10 segundos).</p>}
+      {phase === 'recording' && <p className={s.gloss} role="status">Te escucho. Tienes 10 segundos, y puedes parar cuando quieras.</p>}
       {phase !== 'done' && (
         <div className={s.listen}>
           <Button variant="secondary" size="lg" onClick={skip}>Saltar</Button>

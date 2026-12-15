@@ -42,14 +42,14 @@ const initial = (k: number) => `${MNEMONIC.split(' ')[k]}, con la ${NAMES[k][0].
 const cuento = story('cie-atm-cuento', 'El ascensor del cielo', [
   drawn(scene('sky', [cast('lumi', 'happy', 'left'), cast('companion', 'happy', 'right')], [
     narrate('En el jardín de {child} ha aparecido un ascensor de cristal tan alto que llega hasta el cielo.'),
-    say('lumi', 'Es el ascensor del cielo. Tiene cinco botones: uno por cada piso.', 'happy'),
-    say('companion', '¿Pisos en el cielo? Yo creía que allí arriba solo había aire.', 'surprised'),
-    say('lumi', 'Todo es aire, sí. La capa de aire que rodea la Tierra se llama atmósfera.', 'talk'),
+    say('lumi', 'Es el ascensor del cielo. Tiene cinco botones, uno por piso. Al final te enseño un truco para recordarlos.', 'happy'),
+    say('companion', '¿Llega hasta las estrellas? ¡Yo quiero tocar una!', 'surprised'),
+    say('lumi', 'Antes hay que subir cinco pisos de aire. El aire que rodea la Tierra se llama atmósfera.', 'talk'),
     say('lumi', 'Nos da el aire que respiramos y nos protege. Sus capas son como pisos.', 'talk'),
     narrate('¡Ding! Primer botón. El ascensor sube un poquito y la puerta se abre.'),
     say('companion', '¡Llueve dentro del ascensor! Y hay nubes, y un viento que me despeina.', 'surprised'),
     say('lumi', 'Este piso se llama troposfera. Aquí vivimos, y aquí están las nubes, la lluvia y el viento.', 'talk'),
-    say('lumi', '¿Ves esa gota que saluda? ¡Es Gotita! Todo el ciclo del agua pasa en este piso.', 'happy'),
+    say('lumi', '¡Mira, es Gotita! Todo el ciclo del agua pasa en este piso.', 'happy'),
   ]), upTo(1), ZONES.slice(0, 1)),
 
   drawn(scene('sky', [cast('lumi', 'talk', 'left'), cast('companion', 'idle', 'right')], [
@@ -78,7 +78,7 @@ const cuento = story('cie-atm-cuento', 'El ascensor del cielo', [
     say('lumi', 'Meso quiere decir «en medio»: está en medio de las cinco capas.', 'talk'),
     narrate('¡Mira! Una luz cruza el cielo y se deshace en chispas: es una estrella fugaz.'),
     say('lumi', 'No es una estrella: es una piedrecita del espacio que se quema al chocar con el aire.', 'talk'),
-    say('companion', '¡Pide un deseo, {child}! Yo pido una manta.', 'cheer'),
+    say('companion', '¡Yo quería tocar una estrella… y era una piedrecita! Pido un deseo, {child}: una manta.', 'cheer'),
   ]), upTo(3), ZONES.slice(0, 3)),
 
   drawn(scene('sky', [cast('lumi', 'talk', 'left'), cast('companion', 'worried', 'right')], [
@@ -106,18 +106,18 @@ const cuento = story('cie-atm-cuento', 'El ascensor del cielo', [
     say('lumi', 'El aire no se acaba de golpe. Se va acabando poco a poco, cada vez más fino.', 'talk'),
     narrate('Un satélite pasa despacio, con sus paneles brillando al sol.'),
     say('lumi', 'Los satélites nos ayudan a saber el tiempo que hará y a hablar por teléfono.', 'talk'),
-    say('companion', '¿Y si salgo a dar un paseo por el espacio?', 'happy'),
-    say('lumi', 'Sin traje de astronauta, ni hablar. Bajemos, que te enseño un truco.', 'happy'),
+    say('companion', '¡Ahí están las estrellas de verdad! ¿Salgo a tocar una?', 'happy'),
+    say('lumi', 'Están lejísimos, fuera de la atmósfera. Y sin traje de astronauta, ni hablar. Bajemos, que te enseño el truco.', 'happy'),
   ]), 'all', ZONES),
 
   drawn(scene('sky', [cast('lumi', 'happy', 'left'), cast('companion', 'happy', 'right')], [
-    narrate('El ascensor baja despacio, piso a piso. Lumi repasa los botones, de abajo arriba.'),
+    narrate('El ascensor baja despacio, piso a piso. Mientras baja, Lumi repasa los botones, del primero al quinto.'),
     say('lumi', `Para recordar las capas en orden hay una frase: «${MNEMONIC}».`, 'talk'),
     say('companion', '¿Elefantes en el cielo? ¡Esto se pone interesante!', 'surprised'),
     say('lumi', `Cada palabra empieza con la letra de una capa. ${initial(0)}.`, 'talk'),
     say('lumi', `${initial(1)}. ${initial(2)}.`, 'talk'),
     say('lumi', `${initial(3)}. Y ${initial(4)}.`, 'talk'),
-    say('companion', `${MNEMONIC}. ¡Ya no se me olvida, {child}!`, 'cheer'),
+    say('companion', `${MNEMONIC}. ¡Y al final, las estrellas! Ya no se me olvida, {child}.`, 'cheer'),
     narrate('¡Ding! Planta baja. Gotita los saluda desde una nube de la troposfera.'),
     say('lumi', 'Hemos subido los cinco pisos del cielo. ¡Hasta el próximo viaje!', 'cheer'),
   ]), 'all', ZONES),

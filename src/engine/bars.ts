@@ -393,18 +393,18 @@ export function barHints(ex: BarProblemExercise): Hint[] {
 export const BAR_FEEDBACK = {
   placement: 'Mira la barra: cada número va en la parte que le toca. Revisa los que has colocado.',
   incomplete: 'Te falta colocar algún número en la barra, o escribir una respuesta.',
-  step: '¡Casi! El primer paso de la historia no sale. Revisa esa cuenta.',
-  result: '¡Casi! La idea es buena: revisa la cuenta con calma.',
+  step: 'El primer paso de la historia no sale. Revisa esa cuenta.',
+  result: 'Vas bien. Revisa la cuenta con calma.',
   correct: '¡Muy bien! La barra te ha ayudado a ver la historia.',
   correctNoBar: '¡Muy bien! Has leído la historia y has elegido la operación.',
 }
 
 /** Operation names for the feedback, shared with the word problems (juntar, quitar…). */
 export const BAR_OPERATION_FEEDBACK: Record<BarOp, string> = {
-  add: '¡Casi! Lee otra vez: aquí se juntan cosas. ¿Qué operación junta?',
-  sub: '¡Casi! Lee otra vez: aquí se quitan o se comparan cosas. ¿Qué operación quita?',
-  mul: '¡Casi! Lee otra vez: hay grupos iguales que se repiten. ¿Qué operación es?',
-  div: '¡Casi! Lee otra vez: hay que repartir en partes iguales. ¿Qué operación reparte?',
+  add: 'Esa operación no es. Lee otra vez: aquí se juntan cosas. ¿Qué operación junta?',
+  sub: 'Esa operación no es. Lee otra vez: aquí se quitan o se comparan cosas. ¿Qué operación quita?',
+  mul: 'Esa operación no es. Lee otra vez: hay grupos iguales que se repiten. ¿Qué operación es?',
+  div: 'Esa operación no es. Lee otra vez: hay que repartir en partes iguales. ¿Qué operación reparte?',
 }
 
 const shapeWrong = (expected: string): CheckResult => ({ correct: false, given: '', expected, errorType: 'other', feedback: '¿Me lo escribes otra vez?' })

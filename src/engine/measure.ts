@@ -235,7 +235,7 @@ export function measureStatement(ex: Exercise): string {
     case 'convert': return `${cap(ex.given)} = ? ${ex.unit}`
     case 'ruler': return 'Mide con la regla'
     case 'add': return ex.text
-    case 'estimate': return `¿Es razonable? ${ex.claim}`
+    case 'estimate': return `¿Puede ser verdad? ${ex.claim}`
   }
 }
 
@@ -253,12 +253,12 @@ function numberOf(answer: Answer): number | null | undefined {
 
 function checkUnit(ex: MeasureUnitExercise, answer: Answer): CheckResult {
   const expected = ex.answer
-  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Elige una unidad.' })
-  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige una de las medidas.' })
+  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Toca una unidad.' })
+  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca una de las medidas.' })
   if (answer.value === expected) return res(true, answer.value, expected, { feedback: `¡Muy bien! Para ${ex.object} se usa ${expected}.` })
   const shown = ex.options.find((o) => o.unit === answer.value)
   const bigger = shown ? SIZE[shown.unit] > SIZE[expected] : false
-  const feedback = `¡Casi! Con ${answer.value} sería ${bigger ? 'demasiado grande' : 'demasiado pequeño'} para ${ex.object}. Piensa en su tamaño real.`
+  const feedback = `Con ${answer.value} sería ${bigger ? 'demasiado grande' : 'demasiado pequeño'} para ${ex.object}. Piensa en su tamaño real.`
   return res(false, answer.value, expected, { errorType: 'operation', feedback })
 }
 
@@ -269,10 +269,10 @@ function checkConvert(ex: MeasureConvertExercise, answer: Answer): CheckResult {
   if (v === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Escribe el número que falta.' })
   if (v === ex.answer) return res(true, String(v), expected, { feedback: `¡Muy bien! Ya sabes cuántas unidades caben en ${ex.toBig ? 'la grande' : 'una grande'}.` })
   const feedback = ex.ladder
-    ? `¡Casi! Revisa cuántos escalones hay entre las dos unidades: cada escalón ${ex.toBig ? 'hacia arriba divide' : 'hacia abajo multiplica'} por diez.`
+    ? `Revisa cuántos escalones hay entre las dos unidades: cada escalón ${ex.toBig ? 'hacia arriba divide' : 'hacia abajo multiplica'} por diez.`
     : ex.toBig
-    ? '¡Casi! Piensa cuántas veces cabe la unidad grande en la cantidad que te dan.'
-    : '¡Casi! Recuerda cuántas unidades pequeñas caben en una grande.'
+    ? 'Piensa cuántas veces cabe la unidad grande en la cantidad que te dan.'
+    : 'Recuerda cuántas unidades pequeñas caben en una grande.'
   return res(false, String(v), expected, { errorType: 'other', feedback })
 }
 
@@ -283,8 +283,8 @@ function checkRuler(ex: MeasureRulerExercise, answer: Answer): CheckResult {
   if (v === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Escribe cuántos centímetros mide.' })
   if (v === ex.answer) return res(true, String(v), expected, { feedback: '¡Muy bien! Has medido bien.' })
   const feedback = v === ex.end && ex.start !== 0
-    ? `¡Casi! Has leído dónde acaba, pero el objeto empieza en ${ex.start} cm. ¿Cuánto mide desde ahí?`
-    : '¡Casi! Mira con cuidado la marca donde acaba el objeto.'
+    ? `Has leído dónde acaba, pero el objeto empieza en ${ex.start} cm. ¿Cuánto mide desde ahí?`
+    : 'Mira con cuidado la marca donde acaba el objeto.'
   return res(false, String(v), expected, { errorType: 'other', feedback })
 }
 
@@ -294,16 +294,16 @@ function checkAdd(ex: MeasureAddExercise, answer: Answer): CheckResult {
   if (v === undefined) return res(false, '', expected, { errorType: 'other', feedback: 'Escribe solo el número.' })
   if (v === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Escribe el número que falta.' })
   if (v === ex.answer) return res(true, String(v), expected, { feedback: `¡Muy bien! Las dos medidas juntas son ${fmt(v)} ${ex.unit}.` })
-  return res(false, String(v), expected, { errorType: 'other', feedback: `¡Casi! Antes de sumar, pon las dos medidas en ${ex.unit}.` })
+  return res(false, String(v), expected, { errorType: 'other', feedback: `Antes de sumar, pon las dos medidas en ${ex.unit}.` })
 }
 
 function checkEstimate(ex: MeasureEstimateExercise, answer: Answer): CheckResult {
   const expected = ex.answer ? 'sí' : 'no'
-  if (answer.type !== 'verdict') return res(false, '', expected, { errorType: 'other', feedback: 'Elige sí o no.' })
-  if (answer.ok === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige sí o no.' })
+  if (answer.type !== 'verdict') return res(false, '', expected, { errorType: 'other', feedback: 'Toca sí o no.' })
+  if (answer.ok === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca sí o no.' })
   const given = answer.ok ? 'sí' : 'no'
   if (answer.ok === ex.answer) return res(true, given, expected, { feedback: '¡Muy bien! Has pensado en el tamaño real.' })
-  return res(false, given, expected, { errorType: 'other', feedback: `¡Casi! Piensa en el tamaño real de ${ex.object}: ¿se parece a ese número?` })
+  return res(false, given, expected, { errorType: 'other', feedback: `Piensa en el tamaño real de ${ex.object}: ¿se parece a ese número?` })
 }
 
 /** Grades a measure exercise. Pure and deterministic. */
@@ -430,7 +430,7 @@ export function hintsMeasure(ex: Exercise): Hint[] | null {
     case 'estimate': return [
       hint(1, 'Piensa en algo parecido que conozcas.'),
       hint(2, '¿Cabe en la mano, o es tan grande como una clase? Compara el tamaño con la medida.'),
-      hint(3, 'Si la cosa es mucho más grande o más pequeña que ese número, no es razonable.'),
+      hint(3, 'Si la cosa es mucho más grande o mucho más pequeña que ese número, no puede ser verdad.'),
     ]
   }
 }

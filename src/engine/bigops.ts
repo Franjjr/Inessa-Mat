@@ -102,20 +102,20 @@ export function checkMulParts(ex: MulPartsExercise, answer: Answer): CheckResult
     return { correct: false, given, expected, errorType: 'incomplete', feedback: 'Suma las dos partes y escribe el resultado.' }
   }
   let errorType: ErrorType = 'other'
-  let feedback = '¡Casi! Revisa la suma de las dos partes, columna a columna.'
+  let feedback = 'Revisa la suma de las dos partes, columna a columna.'
   if (noZero) {
     errorType = 'place-value'
     feedback = `¡Casi! Al multiplicar por ${ex.tens} no olvides el cero de la derecha.`
   } else if (parts.length === 2 && !parts.includes(byUnits)) {
     errorType = 'fact'
-    feedback = `¡Casi! Revisa ${fmt(ex.top)} × ${ex.units}.`
+    feedback = `Revisa ${fmt(ex.top)} × ${ex.units}.`
   } else if (parts.length === 2 && !parts.includes(byTens)) {
     errorType = 'fact'
-    feedback = `¡Casi! Revisa ${fmt(ex.top)} × ${ex.tens}: multiplica por ${ex.tens / 10} y pon un cero detrás.`
+    feedback = `Revisa ${fmt(ex.top)} × ${ex.tens}: multiplica por ${ex.tens / 10} y pon un cero detrás.`
   } else if (parts.length < 2) {
-    feedback = `¡Casi! Parte el ${ex.bottom} en ${ex.tens} y ${ex.units}, multiplica cada parte y suma.`
+    feedback = `Parte el ${ex.bottom} en ${ex.tens} y ${ex.units}, multiplica cada parte y suma.`
   } else if (total === p1! + p2!) {
-    feedback = '¡Casi! Revisa la suma de las dos partes.'
+    feedback = 'Revisa la suma de las dos partes.'
   }
   return { correct: false, given, expected, errorType, feedback }
 }

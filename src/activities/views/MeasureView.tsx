@@ -93,7 +93,7 @@ function ConvertRound({ ex, flow }: { ex: MeasureConvertExercise; flow: AnswerFl
   const status = again.marked(value, !!flow.result) ? 'wrong' as const : flow.result ? (flow.result.correct ? 'correct' : 'wrong') : 'idle'
   const submit = (v: number | null = value) => { if (v !== null) celebrateIfRight(flow, { type: 'number', value: v }) }
   return (
-    <ExerciseLayout workClassName={s.view} prompt={ex.toBig ? 'Pasa a la unidad grande.' : 'Pasa a la unidad pequeña.'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
+    <ExerciseLayout workClassName={s.view} prompt={ex.toBig ? 'Escríbelo en la unidad más grande.' : 'Escríbelo en la unidad más pequeña.'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
       <div className={r.equation}>
         <span className={r.given}>{ex.given.charAt(0).toUpperCase() + ex.given.slice(1)}</span>
         {/* The unit goes before the box: after it would sit beside the pad's own ✓ button. */}
@@ -200,7 +200,7 @@ function EstimateRound({ ex, flow }: { ex: MeasureEstimateExercise; flow: Answer
   const [ok, setOk] = useState<boolean | null>(again.first)
   const locked = !!flow.result?.correct
   return (
-    <ExerciseLayout workClassName={s.view} prompt={'¿Es razonable lo que dice?'} actions={<AnswerBar flow={flow} onCheck={() => ok !== null && celebrateIfRight(flow, { type: 'verdict', ok, value: null })} canCheck={ok !== null} missing="Toca «Sí, es razonable» o «No, no es razonable»." />}>
+    <ExerciseLayout workClassName={s.view} prompt={'¿Puede ser verdad lo que dice?'} actions={<AnswerBar flow={flow} onCheck={() => ok !== null && celebrateIfRight(flow, { type: 'verdict', ok, value: null })} canCheck={ok !== null} missing="Toca «Sí, es razonable» o «No, no es razonable»." />}>
       <div className={m.stage}>
         <span className={r.objectEmoji} aria-hidden>{ex.emoji}</span>
         <span className={r.claim}>{ex.claim}</span>

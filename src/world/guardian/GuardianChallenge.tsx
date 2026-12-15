@@ -193,7 +193,7 @@ export default function GuardianChallenge({ guardian, world, onPass, onFail, onE
               exercise={spell}
               allowHints={false}
               okLabel={host.t('¡Cristal conseguido!')}
-              wrongLabel={spellTry + 1 < SPELL_TRIES ? host.t('Probar otra vez') : host.t('Seguir')}
+              wrongLabel={spellTry + 1 < SPELL_TRIES ? host.t('Inténtalo otra vez') : host.t('Seguir')}
               feedbackFor={(o) => {
                 if (o.check.correct) return undefined
                 const decoy = decoyLetterFor(o.check.given)
@@ -258,7 +258,7 @@ export default function GuardianChallenge({ guardian, world, onPass, onFail, onE
                 {host.t('Repasar lo que fallaste')}
               </Button>
             )}
-            <Button size="lg" variant="magic" onClick={retry}>{host.t('Intentarlo otra vez')}</Button>
+            <Button size="lg" variant="magic" onClick={retry}>{host.t('Inténtalo otra vez')}</Button>
             <Button size="lg" variant="secondary" onClick={onExit}>{host.t('Volver al mapa')}</Button>
           </div>
         </div>

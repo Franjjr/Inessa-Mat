@@ -77,7 +77,7 @@ describe('LabelView', () => {
     const onAnswered = vi.fn()
     cleanup()
     render(<LabelView exercise={ex} onAnswered={onAnswered} showFeedback={false} />)
-    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta escribir el nombre del hueco 1.')
+    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta el hueco 1: tócalo y escribe su nombre.')
     for (const a of ex.answer) expect(pageText()).not.toContain(a)
   })
 
@@ -89,7 +89,7 @@ describe('LabelView', () => {
       for (const ch of text) fireEvent.keyDown(screen.getByRole('textbox'), { key: ch })
     }
     type(1, 'evaporacion')
-    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta escribir el nombre del hueco 2.')
+    expect(expectCheckWaits(comprobar(), onAnswered)).toBe('Te falta el hueco 2: tócalo y escribe su nombre.')
     type(2, 'condensación')
     expect(screen.getByRole('button', { name: /Hueco 1/ }).textContent).toContain('evaporacion')
     fireEvent.click(comprobar())

@@ -58,7 +58,7 @@ describe('TrySlot: the copy step is not a new miss', () => {
   it('a miss, a retry, then a copy written right: the copy ends the step with no «Casi» left on screen', () => {
     const onSettled = renderTry({ seedKey: 'reveal-after-miss' })
     fireEvent.click(screen.getByRole('button', { name: 'Responder mal' }))
-    expect(screen.getByText(/Casi\. Fíjate/)).toBeTruthy()
+    expect(screen.getByText(/Todavía no\. Fíjate/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     fireEvent.click(screen.getByRole('button', { name: 'Copia bien' }))
     expect(onSettled).toHaveBeenCalledTimes(1)

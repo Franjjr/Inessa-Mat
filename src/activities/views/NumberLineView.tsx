@@ -56,7 +56,7 @@ function LineRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Nu
       aria-label="Recta numérica"
       data-kind={ex.kind}
       data-mode={ex.mode}
-      prompt={isJump ? `Salta ${fmt(ex.step)} ${word}. ¿En qué número caes?` : '¿Qué número va en la marca del «?»?'}
+      prompt={isJump ? `Salta ${fmt(ex.step)} ${word}. ¿En qué número caes?` : '¿Qué número va en la marca vacía?'}
       sub={isJump ? undefined : `Las marcas van de ${fmt(ex.step)} en ${fmt(ex.step)}.`}
       actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={value !== null} missing={MISSING_NUMBER} />}
     >

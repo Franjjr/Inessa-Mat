@@ -32,7 +32,7 @@ function PunctuationRound({ ex, onAnswered, showFeedback, allowHints }: {
 
   return (
     <section className={s.view} aria-label="Poner los signos" data-kind={ex.kind} data-status={status}>
-      <p className={s.prompt}>Escribe la frase con sus signos: puntos, comas, ¿? y ¡!</p>
+      <p className={s.prompt}>Escribe la frase con sus signos: puntos, comas y signos de pregunta o de exclamación</p>
       <div className={s.card + ' ' + s.sentenceCard} aria-label={`Frase: ${ex.bare}`}>{ex.bare}</div>
       <div className={s.typedFrame}>
         <TextInput

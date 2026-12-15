@@ -56,7 +56,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
 
   return (
     <section className={s.view} aria-label="Unir palabras y dibujos" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>Une cada palabra con su dibujo</p>
+      <p className={s.prompt}>Toca una palabra y después su dibujo</p>
       <div className={s.matchGrid}>
         <div className={s.matchCol} role="group" aria-label="Palabras">
           {ex.words.map((w, i) => (
@@ -90,7 +90,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints }: {
       </div>
       <AnswerBar
         flow={flow} onCheck={submit} canCheck={full}
-        missing={selected !== null ? 'Ahora toca su dibujo.' : `${marked.filter((c) => c === NONE).length === 1 ? 'Te falta una palabra' : `Te faltan ${marked.filter((c) => c === NONE).length} palabras`}: toca una palabra y luego su dibujo.`}
+        missing={selected !== null ? 'Ahora toca su dibujo.' : `${marked.filter((c) => c === NONE).length === 1 ? 'Te falta una palabra' : `Te faltan ${marked.filter((c) => c === NONE).length} palabras`}: toca una palabra y después su dibujo.`}
       />
     </section>
   )

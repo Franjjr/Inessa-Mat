@@ -224,7 +224,7 @@ const TIP: Record<MentalFamily, string> = {
   parentesis: 'Primero se hace lo que está entre paréntesis; después, lo demás.',
   asociativa: 'Puedes agrupar los factores como quieras: busca los que sean fáciles de juntar.',
   distributiva: 'Para multiplicar un número grande, pártelo en decenas y unidades: multiplica cada parte y suma los dos resultados.',
-  estimar: 'Redondea los dos números al lugar que pide el enunciado y opera con los redondeados.',
+  estimar: 'Redondea los dos números como pide el ejercicio. Después haz la cuenta con los números redondeados.',
   dobles: 'Parte el número en decenas y unidades, y dobla cada parte.',
   triples: 'Parte el número en decenas y unidades, y triplica cada parte.',
   mitades: 'Reparte el número en dos partes iguales: primero las decenas, luego las unidades.',
@@ -696,17 +696,17 @@ export function checkMental(ex: MentalExercise, answer: Answer): CheckResult {
   }
   const near = Math.abs(v - ex.answer) === 1
   const tip = mentalTip(ex)
-  const feedback = near ? `¡Casi! Revisa la cuenta: ${tip.charAt(0).toLowerCase()}${tip.slice(1)}` : `¡Casi! ${tip}`
+  const feedback = near ? `¡Casi! Revisa la cuenta: ${tip.charAt(0).toLowerCase()}${tip.slice(1)}` : tip
   return res(false, given, expected, { errorType: near ? 'fact' : 'other', feedback })
 }
 
 /** eq:same: the child taps = or ≠. The feedback never names the right sign. */
 function checkSame(ex: EquationExercise, answer: Answer): CheckResult {
   const expected = String(ex.answer)
-  if (answer.type !== 'sign') return res(false, '', expected, { errorType: 'other', feedback: 'Elige = o ≠.' })
-  if (answer.sign === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige el signo: = o ≠.' })
+  if (answer.type !== 'sign') return res(false, '', expected, { errorType: 'other', feedback: 'Toca el signo = o el signo ≠.' })
+  if (answer.sign === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca el signo = o el signo ≠.' })
   if (answer.sign === ex.answer) return res(true, answer.sign, expected, { feedback: '¡Muy bien! Has comparado los dos lados.' })
-  return res(false, answer.sign, expected, { errorType: 'other', feedback: '¡Casi! Calcula cuánto vale cada lado y compáralos.' })
+  return res(false, answer.sign, expected, { errorType: 'other', feedback: 'Calcula cuánto vale cada lado y compáralos.' })
 }
 
 export function checkEquation(ex: EquationExercise, answer: Answer): CheckResult {
@@ -719,8 +719,8 @@ export function checkEquation(ex: EquationExercise, answer: Answer): CheckResult
   if (v === ex.answer) return res(true, given, expected, { feedback: '¡Muy bien! Los dos lados valen lo mismo.' })
   const visible = [...ex.left, ...ex.right].filter(NUM).reduce((s, n) => s + n, 0)
   const feedback = v === visible
-    ? '¡Casi! Has sumado todos los números. El signo = pide que los dos lados valgan lo mismo.'
-    : '¡Casi! Calcula primero el lado que está completo. Después mira qué número hace que el otro lado valga lo mismo.'
+    ? 'Has sumado todos los números. El signo = pide que los dos lados valgan lo mismo.'
+    : 'Calcula primero el lado que está completo. Después mira qué número hace que el otro lado valga lo mismo.'
   return res(false, given, expected, { errorType: v === visible ? 'operation' : 'other', feedback })
 }
 

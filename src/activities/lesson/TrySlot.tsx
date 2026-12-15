@@ -17,6 +17,7 @@ import { speech } from '@/audio'
 import { createRng, ENGLISH_LISTENING_KINDS, generate, hintsFor, methodFor } from '@/engine'
 import { solutionFor } from '@/engine/solution'
 import { statementFor } from '@/engine/statement'
+import { subjectOfSkill } from '@/engine/subjects'
 import type { Answer, DivMethod, Exercise, ExerciseOutcome, SkillSelector, SubMethod, TableMethod } from '@/types'
 import { Button } from '@/ui'
 import { answerOf } from './TrySlotRetry'
@@ -29,7 +30,7 @@ export const MAX_MISSES = 2
 export const MIN_FIT_SCALE = 0.8
 
 /** The line under a missed try: what to do now, before the corrector's own message. */
-export const MISSED_LINE = 'Casi. Fíjate en lo que te digo y corrígelo.'
+export const MISSED_LINE = 'Todavía no. Fíjate en lo que te digo y corrígelo.'
 /** The line over the solution after the last miss (and when the child comes back to that step). */
 export const SOLVED_LINE = 'Así se hace. Lo vemos otra vez más adelante.'
 /** A wrong copy of the answer after the solution: said, never a silent wipe. */
@@ -272,13 +273,13 @@ export default function TrySlot({ selector, seedKey, onSettled, settled, method,
       return
     }
     if (check.correct) {
-      host.react('correct')
+      host.react('correct', { subject: subjectOfSkill(exercise.skill) })
       setStatus('correct')
       onSettled(true)
       say('¡Muy bien!')
       return
     }
-    host.react('wrong', { errorType: check.errorType })
+    host.react('wrong', { errorType: check.errorType, subject: subjectOfSkill(exercise.skill) })
     const nextMisses = misses + 1
     setMisses(nextMisses)
     if (nextMisses >= MAX_MISSES) {
@@ -378,7 +379,7 @@ export default function TrySlot({ selector, seedKey, onSettled, settled, method,
             <SolutionPanel exercise={exercise} opts={solutionOpts} />
             {status === 'gaveUp' && exercise.kind !== 'fact-mul' && copy === 'idle' && (
               <>
-                <p className={s.hint}>Si quieres escribirla tú, pulsa «Escribirla otra vez».</p>
+                <p className={s.hint}>Si quieres escribirla tú, toca «Escribirla otra vez».</p>
                 <Button variant="secondary" size="sm" onClick={copyAgain}>Escribirla otra vez</Button>
               </>
             )}

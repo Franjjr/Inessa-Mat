@@ -16,7 +16,7 @@ import { ExerciseView, useActivityHost } from '@/activities'
 import { SolutionPanel } from '@/activities/shared/SolutionPanel'
 import { ScienceArt } from '@/activities/views/ciencias/ScienceArt'
 import { HintVisual } from '@/activities/facts/shared/HintPanel'
-import { pickPhrase } from '@/content'
+import { pickPhraseForSubject, subjectOfExercise } from '../host/subjectPhrases'
 import { ENGLISH_LISTENING_KINDS, hintsFor, isCompletionOnly, methodFor } from '@/engine'
 import { statementFor } from '@/engine/statement'
 import { ListenButton } from '@/activities/shared/ListenButton'
@@ -86,10 +86,6 @@ function readsItself(kind: Exercise['kind'], voice: boolean): boolean {
   if (kind === 'eng-speak' || kind === 'lng-dictation' || ENGLISH_LISTENING_KINDS.includes(kind)) return true
   return voice && (kind === 'word-problem' || kind === 'bar-problem')
 }
-
-/** A short cheer in front of the corrector's message, never longer than the message itself (not for Ciencias, whose
-    message is why the answer is the answer: «Casi.» in front of it would sound like a near miss). */
-const CHEER = 'Casi.'
 
 export function ExerciseStep({
   exercise, allowHints, okLabel, wrongLabel, feedbackFor, report = true, onContinue, onSkip, allowRetry = false, allowDontKnow = false,
@@ -185,16 +181,17 @@ export function ExerciseStep({
       : undefined
     // The corrector's own message says what went wrong in THIS exercise: it is the message (a generic phrase only when
     // the corrector has none).
-    const fromCheck = o.check.feedback?.trim()
-    const plain = o.check.correct || /^¡?casi/i.test(fromCheck ?? '') || ex.kind.startsWith('sci-')
-    const checkLine = fromCheck ? (plain ? fromCheck : `${CHEER} ${fromCheck}`) : undefined
+    // Nothing is put in front of it: a fixed «Casi.» told the child the answer was close when it was not.
+    const checkLine = o.check.feedback?.trim() || undefined
     const custom = feedbackFor?.(o) ?? (ex.kind === 'eng-speak' ? o.check.feedback : factLine ?? checkLine)
+    // Out of Maths, never a phrase about tricks or numbers (subjectPhrases.ts).
+    const subject = subjectOfExercise(ex)
     const phrase = o.check.correct
-      ? pickPhrase('correct', hostRef.current.rng)
-      : pickPhrase('wrong', hostRef.current.rng, o.check.errorType)
+      ? pickPhraseForSubject('lumi', 'correct', hostRef.current.rng, undefined, subject)
+      : pickPhraseForSubject('lumi', 'wrong', hostRef.current.rng, o.check.errorType, subject)
     setMessage(hostRef.current.t(custom ?? phrase))
     setLatest(o)
-    hostRef.current.react(o.check.correct ? 'correct' : 'wrong', { errorType: o.check.errorType })
+    hostRef.current.react(o.check.correct ? 'correct' : 'wrong', { errorType: o.check.errorType, subject })
   }
 
   const handleAnswered = (raw: ExerciseOutcome) => {

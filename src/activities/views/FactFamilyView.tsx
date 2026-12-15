@@ -47,7 +47,7 @@ export default function FactFamilyView({ exercise, onAnswered, guided, allowHint
       const [v0, v1, v2, v3] = values.map((x) => x ?? 0)
       return { type: 'facts', facts: [`${a}x${b}=${v0}`, `${b}x${a}=${v1}`, `${p}/${a}=${v2}`, `${p}/${b}=${v3}`] }
     },
-    clueFor: () => '¡Casi! Piensa en la familia de números: ¿qué multiplicado da el total?',
+    clueFor: () => 'Piensa en la familia de números: ¿qué multiplicado da el total?',
   })
   // «Inténtalo otra vez»: each line starts with what she wrote on the previous try, marked when it was wrong.
   const priorAt = (slot: number): number | null => {

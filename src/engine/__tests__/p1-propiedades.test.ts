@@ -172,7 +172,7 @@ describe('resta por partes: el último número escrito es la respuesta', () => {
   it('[252, 232, 224] → mal, con el mensaje del paso', () => {
     const r = check(ex, parts([252, 232, 224]), { method: 'parts' })
     expect(r.correct).toBe(false)
-    expect(r.feedback).toBe('¡Casi! Revisa el paso 3: a 232 hay que quitarle 7.')
+    expect(r.feedback).toBe('Revisa el paso 3: a 232 hay que quitarle 7.')
   })
   it('[225, null, 999]: el resultado ya estaba en el paso 1; se nombra el último paso, no el 1', () => {
     const r = check(ex, parts([225, null, 999]), { method: 'parts' })
@@ -205,7 +205,7 @@ describe('multiplicar por partes: el total decide', () => {
     expect(swapped.correct).toBe(false)
     expect(swapped.feedback).not.toMatch(/23 × 4|23 × 10/)
     expect(check(ex, nums([92, 23, 115])).feedback).toContain('no olvides el cero')
-    expect(check(ex, nums([93, 230, 323])).feedback).toBe('¡Casi! Revisa 23 × 4.')
+    expect(check(ex, nums([93, 230, 323])).feedback).toBe('Revisa 23 × 4.')
   })
 })
 
@@ -263,7 +263,7 @@ describe('multiplicar hacia arriba: el cociente y el resto deciden', () => {
   it('28 ÷ 4 filas [4, 8, 120] → mal, nombra la fila 3; corregidas, correcta', () => {
     const r = check(makeDivision(28, 4), climb([4, 8, 120], null))
     expect(r.correct).toBe(false)
-    expect(r.feedback).toBe('¡Casi! Revisa la fila 3: ¿cuánto es 4 por 3?')
+    expect(r.feedback).toBe('Revisa la fila 3: ¿cuánto es 4 por 3?')
     expect(check(makeDivision(28, 4), climb([4, 8, 12, 16, 20, 24, 28], null)).correct).toBe(true)
   })
   it('un cociente escrito equivocado no se da por bueno', () => {

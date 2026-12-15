@@ -329,7 +329,7 @@ export function useAnswerFlow(opts: FlowOptions): AnswerFlow {
       return
     }
     setPhase('retry')
-    setClue(withWrote(res.given, core.text(res.feedback, '¡Casi! Piénsalo otra vez.')))
+    setClue(withWrote(res.given, core.text(res.feedback, 'Todavía no. Piénsalo otra vez.')))
     if (opts.clueCountsAsHint) core.countHint()
     setAttemptKey((k) => k + 1)
     setCanDispute(!disputed.current && core.disputable(answer, res))
@@ -484,7 +484,7 @@ export function useSlotFlow(opts: SlotOptions): SlotView {
       ...cur,
       tries,
       phase: 'retry',
-      clue: withWrote(String(value), clueFor ? clueFor(i) : '¡Casi! Piénsalo otra vez.'),
+      clue: withWrote(String(value), clueFor ? clueFor(i) : 'Todavía no. Piénsalo otra vez.'),
       attemptKey: cur.attemptKey + 1,
     })
   }

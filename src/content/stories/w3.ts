@@ -18,8 +18,8 @@ export const w3Arrival = story('w3-arrival', 'Las mariquitas luminosas', [
     narrate('A {child} la tabla del 6 le parece difícil. Pero Lumi le guiña un ojo.'),
     say('lumi', 'Tranquilidad. Tengo dos trucos secretos para ti.', 'happy'),
     say('ladybug', 'Si conquistas la tabla del 6, mis mariquitas abrirán el túnel para {pet}.', 'talk'),
-    say('companion', '¡Daos prisa, que me pica la nariz y no me la puedo rascar!', 'worried'),
     say('lumi', 'Las piedras de esta cueva tienen formas: triángulos, cuadrados… ¡Fíjate bien en sus lados!', 'happy'),
+    say('companion', '¡Daos prisa, que me pica la nariz y no me la puedo rascar!', 'worried'),
   ]),
 ])
 
@@ -28,7 +28,7 @@ export const w3Mid = story('w3-mid', '¡Se apagan las luces!', [
     narrate('De repente, la cueva se queda a oscuras.', 'whoosh'),
     say('borron', '¡Ji, ji! ¡He apagado las mariquitas! ¡A ver cómo bailáis ahora!', 'happy'),
     say('lumi', 'Cada resultado de la tabla del 6 enciende una mariquita. ¡Vamos, {child}!', 'talk'),
-    narrate('—Seis por siete, cuarenta y dos —dice {child}. ¡Y la cueva vuelve a brillar!', 'sparkle'),
+    narrate('—Cinco sietes, treinta y cinco, y un siete más… ¡cuarenta y dos! —dice {child}. ¡Y la cueva vuelve a brillar!', 'sparkle'),
     say('borron', '¿Otra vez? ¡{cg:Esta niña|Este niño} sabe demasiado!', 'surprised', 'whoosh'),
     say('companion', '¡El túnel se ensancha! ¡Ya puedo mover una pata!', 'happy'),
   ]),

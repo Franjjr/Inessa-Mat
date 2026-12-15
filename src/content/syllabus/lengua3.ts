@@ -33,7 +33,7 @@ const BLOCKS: SyllabusBlock[] = [
       topic('clases-sustantivo', 'Clases de sustantivos: individual y colectivo, concreto y abstracto', [
         lenguaSkill('gram', 'sustantivo', 'colectivo'), lenguaSkill('gram', 'sustantivo', 'abstracto'),
       ], {
-        concreto: 'Una oveja y un rebaño de juguete; una piedra y un abrazo', dibujo: 'Dos cajas: lo que es uno y lo que es un grupo', numeros: 'Oveja → rebaño; mesa (se toca), alegría (se siente)', uso: 'Los grupos y los sentimientos de una historia',
+        concreto: 'Una oveja y un rebaño de juguete; una piedra y un abrazo', dibujo: 'Dos cajas: lo que es uno y lo que es un grupo', numeros: 'Oveja → rebaño; mesa (se ve o se toca), alegría (se siente)', uso: 'Los grupos y los sentimientos de una historia',
       }, true),
       topic('articulo', 'Artículo: el, la, los, las, un, una', [lenguaSkill('gram', 'articulo')], {
         concreto: 'Objetos con su artículo delante', dibujo: 'Tarjetas de artículo con el sustantivo', numeros: 'El artículo que cambia con el género y el número', uso: 'Artículo y sustantivo en una frase',

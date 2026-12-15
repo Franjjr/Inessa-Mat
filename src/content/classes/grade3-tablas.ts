@@ -155,10 +155,17 @@ const tabla6 = clase({
   mapLessonId: 'w3-five',
   title: 'La tabla del 6',
   para: [
-    show('known-facts', { table: 6 }, '¡Ya sabes 6 × 1, 6 × 2, 6 × 3, 6 × 4, 6 × 5 y 6 × 10! Solo quedan 4 nuevas: 6 × 6, 6 × 7, 6 × 8 y 6 × 9.', 'frog'),
+    show('groups', { groups: 4, perGroup: 6, emoji: '🐞' }, 'En cada hoja hay 6 mariquitas. Para contarlas todas sin ir de una en una, hace falta la tabla del 6.', 'ladybug'),
+    show('known-facts', { table: 6 }, '¡Ya sabes más de media tabla del 6! Solo te quedan 4 nuevas: 6 × 6, 6 × 7, 6 × 8 y 6 × 9.', 'ladybug'),
   ],
-  // The first step of the map lesson says what is known again; the opening of this class already did.
-  ejemplo: w3Five.steps.slice(1, 5),
+  // The map lesson's steps without its «known-facts» opening (this class already said it) and without «Truco 1» (this
+  // class has no trick 2); the second example is one of the new facts, not 6 × 3, which the class takes as known.
+  ejemplo: [
+    w3Five.steps[1],
+    show('five-plus-one', { b: 7 }, 'El truco: el 6 es el 5 y uno más. 6 grupos son 5 grupos y un grupo más.'),
+    w3Five.steps[3],
+    show('five-plus-one', { b: 6 }, 'Otro ejemplo, 6 × 6. Cinco grupos de 6 son 30. Y un grupo más de 6: 30 más 6 son 36.'),
+  ],
   guiada: [
     tryIt('big-text', { text: 'Tabla del 6' }, '¡Te toca! Piensa en el 5 y suma uno más.', facts(6, 1, 5)),
     tryIt('big-text', { text: 'Tabla del 6' }, '¡Otra! Si te ayuda, usa el 5 y uno más.', facts(6, 1, 5)),
@@ -168,7 +175,7 @@ const tabla6 = clase({
     tryIt('big-text', { text: 'Tabla del 6' }, '¡Tu turno! Piensa en el 5 y suma uno más, o cuenta de 6 en 6.', facts(6, 6, 10)),
     tryIt('big-text', { text: 'Tabla del 6' }, '¡Tu turno! Sin ayudas: calcula tú.', facts(6, 8, 10)),
   ],
-  cierre: show('five-plus-one', { b: 8 }, 'La regla: 6 × un número es 5 veces ese número, y una vez más. 6 × 8 = 40 + 8 = 48.'),
+  cierre: show('five-plus-one', { b: 8 }, 'La regla: el 6 es el 5 y uno más. 6 × 8: cinco ochos son 40, y un ocho más, 48.'),
 })
 
 /** La tabla del 8: el patrón de las unidades (lección del mapa «Los secretos del 8»). */
@@ -205,7 +212,7 @@ const tabla7 = clase({
   mapLessonId: 'w6-seven',
   title: 'La tabla del 7',
   para: [
-    show('known-facts', { table: 7 }, 'Ya sabes casi toda: 7 × 1, 7 × 2, 7 × 3, 7 × 4, 7 × 5, 7 × 6, 7 × 8 y 7 × 10. Solo quedan 2 nuevas: 7 × 7 y 7 × 9. La del 9 la verás en su tabla.', 'fairy'),
+    show('known-facts', { table: 7 }, '¡Ya sabes casi toda la tabla del 7! Solo te quedan 2 nuevas: 7 × 7 y 7 × 9. Hoy aprendes 7 × 7, y 7 × 9 llegará con la tabla del 9.', 'fairy'),
   ],
   // Own steps: the map lesson's «known-facts» marks what the map has taught (map: 1), not the order of the classes.
   ejemplo: [
@@ -222,7 +229,7 @@ const tabla7 = clase({
     tryIt('big-text', { text: 'Tabla del 7' }, '¡Tu turno! Sin ayudas: calcula tú.', factsIn(7, [6, 8, 10])),
     tryIt('big-text', { text: 'Tabla del 7' }, '¡Tu turno! La última, sin ayudas.', factsIn(7, [8, 10])),
   ],
-  cierre: show('square-rhyme', undefined, 'La regla: la tabla del 7 tiene pocas multiplicaciones nuevas. Si ya sabes 6 × 7, también sabes 7 × 6.'),
+  cierre: show('square-rhyme', undefined, 'La regla: si la sabes al revés, ya la sabes. Y la nueva, con su rima: «Siete por siete, cuarenta y nueve, ¡y el arcoíris llueve!»'),
 })
 
 /** La tabla del 9: uno menos, y las cifras suman 9 (lección del mapa «El truco del 9»). */

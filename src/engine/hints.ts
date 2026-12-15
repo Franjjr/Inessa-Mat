@@ -46,9 +46,7 @@ function factHints(a: number, b: number, tableMethod?: TableMethod | null): Hint
 const UNIT_OF_COLUMN = ['1 unidad', '1 decena', '1 centena', '1 millar', '1 decena de millar']
 function lendText(i: number): string {
   const lender = i + 1
-  const keeps = lender === 3 ? 'él se queda con 1 menos' : 'ella se queda con 1 menos'
-  const who = lender === 3 ? 'El vecino' : 'La vecina'
-  return `${who} de ${columnWithArticle(lender)} te presta ${UNIT_OF_COLUMN[lender] ?? '1'}, que son 10 ${columnName(i)}: tú ganas 10 ${columnName(i)} y ${keeps}.`
+  return `La vecina de ${columnWithArticle(lender)} te presta ${UNIT_OF_COLUMN[lender] ?? '1'}. Son 10 ${columnName(i)} para ti. Ella se queda con 1 menos.`
 }
 
 function columnAddHints(ex: ColumnAddExercise): Hint[] {
@@ -103,7 +101,7 @@ function columnSubHints(ex: ColumnSubExercise): Hint[] {
     hint(1, 'Empieza por las unidades. Si arriba hay menos que abajo, ¡pide prestado a la vecina!', 'none'),
     hint(2, zero
       ? 'Si la vecina es un 0, no tiene nada que prestar: pide a la siguiente. El 0 se convierte en 10, presta 1 y se queda en 9.'
-      : `${lendText(i)} ¡Táchala!`, 'borrow', { ...params, column: i }),
+      : `${lendText(i)} Apunta arriba lo que le queda.`, 'borrow', { ...params, column: i }),
     hint(3, worked, 'borrow', { ...params, column: i }),
   ]
 }
@@ -125,8 +123,8 @@ function carrySubHints(ex: ColumnSubExercise): Hint[] {
   const next = i + 1
   const top = digitAt(m, i) + 10
   return [
-    hint(1, 'Si arriba hay menos que abajo: ¡me llevo una! Súmale 10 al de arriba, y a la cifra de abajo de la casa de al lado súmale 1.', 'none'),
-    hint(2, 'Si arriba hay menos que abajo, pon un 1 delante del de arriba (suma 10) y escribe un 1 pequeño junto a la cifra de abajo de la casa siguiente.', 'borrow', { ...params, column: i }),
+    hint(1, 'Si arriba hay menos que abajo: ¡me llevo una! Súmale 10 al número de arriba. Después, en la casa de al lado, súmale 1 a la cifra de abajo.', 'none'),
+    hint(2, 'Si arriba hay menos que abajo, pon un 1 delante del número de arriba: así le sumas 10. Luego escribe un 1 pequeño junto a la cifra de abajo de la casa de al lado.', 'borrow', { ...params, column: i }),
     hint(3, `${cap(columnName(i))}: ${digitAt(m, i)} + 10 = ${top}. Resta ${top} − ${digitAt(s, i)} = ? Y abajo, en ${columnWithArticle(next)}: ${digitAt(s, next)} + 1 = ${adjusted[next]}.`, 'borrow', { ...params, column: i }),
   ]
 }
@@ -251,9 +249,9 @@ function firstStepText(n: number, d: number, answers: number[]): string {
   return safeText([...candidates, 'Mira la primera cifra. Si el número entre el que repartes (el divisor) no cabe, coge una cifra más. ¿Cuántas veces cabe?'], answers)
 }
 
-const GALERA_STEP = 'Escribe ese número debajo de el número entre el que repartes (el divisor). Multiplícalo por ese mismo número, réstalo y baja la cifra siguiente.'
-const SHORT_GALERA_STEP = 'Escribe ese número debajo de el número entre el que repartes (el divisor). Lo que sobra, calcúlalo de cabeza y escríbelo pequeño, y baja la cifra siguiente.'
-const LEFT_FIRST = 'Empieza por la izquierda: coge las cifras que hagan falta para que quepa el número entre el que repartes (el divisor).'
+const GALERA_STEP = 'Escribe ese número debajo del divisor, el número entre el que repartes. Multiplica los dos. Resta lo que te dé y baja la cifra siguiente.'
+const SHORT_GALERA_STEP = 'Escribe ese número debajo del divisor, el número entre el que repartes. Calcula de cabeza lo que sobra y escríbelo pequeño. Después baja la cifra siguiente.'
+const LEFT_FIRST = 'Empieza por la izquierda. Coge las cifras que hagan falta para que quepa el divisor, el número entre el que repartes.'
 /** The galera without subtractions: the first hint never asks for a written «resta», it says what is done in the head. */
 const SHORT_LEFT_FIRST = 'Empieza por la izquierda, como siempre. Hazlo de cabeza: lo que sobra al repartir se junta con la cifra siguiente. Escribe solo lo que sale en cada paso.'
 

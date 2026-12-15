@@ -26,7 +26,7 @@ export default function DoubleChainView({ exercise, onAnswered, guided, allowHin
     makeAnswer: (values) => ({ type: 'numbers', values }),
     clueFor: (slot) => {
       const prev = slot === 0 ? ex.start : ex.answer[slot - 1]
-      return `¡Casi! Dobla el ${prev}: ${prev} + ${prev} = ?`
+      return `Dobla el ${prev}: ${prev} + ${prev} = ?`
     },
   })
   // «Inténtalo otra vez»: each link starts with what she wrote on the previous try, marked when it was wrong.

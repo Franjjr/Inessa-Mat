@@ -257,6 +257,11 @@ export function toSpeakable(input: string, lang: SpeechLang = 'es', opts: Speaka
 
   // Spanish only: the English voice reads digits and maths itself.
   if (lang === 'es') {
+    // «¿?» and «¡!» alone are said as their names: the voice would read nothing ("puntos, comas, ¿? y ¡!").
+    s = s.replace(/¿\s*\?/g, ' signos de pregunta ').replace(/¡\s*!/g, ' signos de exclamación ')
+    // «Hmm…», «Mmm»: the voice hums or spells them; a teacher says «A ver…».
+    s = s.replace(/(^|[^\p{L}])(?:hm{2,}|m{3,})(?![\p{L}])/giu, '$1A ver')
+
     // Capitalised words → lower case (V15).
     s = s.replace(/(^|[^\p{L}])(\p{Lu}{3,})(?![\p{L}])/gu, (m, pre: string, w: string) =>
       ROMAN.test(w) || ACRONYMS.has(w) ? m : `${pre}${w.toLocaleLowerCase('es-ES')}`)
@@ -377,6 +382,8 @@ export function toSpeakable(input: string, lang: SpeechLang = 'es', opts: Speaka
   // Markdown emphasis, bullets, arrows and other symbols. ">" is kept: "3 > 2" was handled above, a stray one is dropped
   // by UNSAFE_RE.
   s = s
+    // A blank in a sentence («la capa de ___ que rodea…»): a pause, not nothing (the maths blanks were read above).
+    .replace(/_{2,}/g, ' … ')
     .replace(/[*_~`#|]+/g, ' ')
     .replace(/[→➜⇒⟶↦➔➡]/g, ', ')
     .replace(/\s[•·]\s/g, ', ')

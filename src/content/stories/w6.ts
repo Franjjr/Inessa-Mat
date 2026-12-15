@@ -14,12 +14,12 @@ export const w6Arrival = story('w6-arrival', 'Un jardín sin colores', [
   ]),
   scene('rainbow-garden', [cast('lumi', 'happy', 'left'), cast('companion', 'sad', 'center', 'fog'), cast('fairy', 'worried', 'right')], [
     say('fairy', 'Soy el Hada Iris. Un arcoíris tiene 7 colores y una semana tiene 7 días.', 'worried'),
-    say('fairy', 'Necesito la tabla del 7 para volver a pintarlo todo.', 'sad'),
+    say('fairy', 'Tengo 7 parterres y cada uno lleva 7 colores. ¡Sin la tabla del 7 no sé cuántos botes necesito!', 'sad'),
     narrate('—La tabla del 7 es la más difícil… —dice {child} en voz bajita.'),
     say('lumi', '¿{cg:Segura|Seguro}? Mira bien… ¡ya te sabes casi toda!', 'happy'),
     say('fairy', 'Si pintas mi jardín con la tabla del 7, el cristal rosa será tuyo.', 'talk'),
-    say('companion', '¡Y píntame a mí también, porfa! ¡Con muchos colores!', 'sad'),
     say('lumi', 'Los parterres del jardín están partidos en partes iguales. ¡Son fracciones!', 'happy'),
+    say('companion', '¡Y píntame a mí también, porfa! ¡Con muchos colores!', 'sad'),
   ]),
 ])
 
@@ -35,7 +35,7 @@ export const w6Mid = story('w6-mid', 'La rima del arcoíris', [
 
 export const w6Rescue = story('w6-rescue', 'Siete colores', [
   scene('rainbow-garden', [cast('lumi', 'happy', 'left'), cast('companion', 'surprised', 'center', 'fog'), cast('fairy', 'cheer', 'right')], [
-    say('fairy', '¡Mi jardín vuelve a tener colores! ¡Mira cuántas flores!', 'cheer'),
+    say('fairy', '¡Mi jardín vuelve a tener colores! Cuarenta y nueve botes: justo los que hacían falta.', 'cheer'),
     narrate('Una lluvia de colores cae sobre {pet}: rojo, naranja, amarillo, verde, azul, añil y violeta.', 'rescue'),
   ]),
   scene('rainbow-garden', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('fairy', 'happy', 'right')], [

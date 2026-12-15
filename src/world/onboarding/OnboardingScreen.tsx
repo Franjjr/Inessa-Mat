@@ -216,7 +216,7 @@ export default function OnboardingScreen() {
             )}
 
             {step === 'species' && (
-              <Question lumi={t('Ahora elige a tu compañero de aventuras. ¡Se meterá en líos, así que lo necesitarás!')}>
+              <Question lumi={t('Ahora elige a tu compañero de aventuras. ¡Se mete en muchos líos y te va a necesitar!')}>
                 <div className={s.species} role="group" aria-label="Compañeros">
                   {COMPANION_SPECIES.map((sp) => (
                     <button

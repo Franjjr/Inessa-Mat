@@ -35,14 +35,14 @@ const SESSION_KICKER: Partial<Record<SubjectId, string>> = {
   science: 'Ahora, Ciencias',
 }
 const SESSION_TEXT: Partial<Record<SubjectId, string>> = {
-  math: 'Calentamiento, lo nuevo, mezcla y un problema.',
+  math: 'Un calentamiento, algo nuevo, un poco de todo y un problema.',
   language: 'Lectura, ortografía y palabras.',
   english: 'Palabras, frases y números, y un juego al final.',
   science: 'Cuentos, juegos y exámenes de prueba de Ciencias.',
 }
 
 const SYNC_LABEL: Record<SyncStatus['state'], string> = {
-  'local-only': 'Guardado en este dispositivo',
+  'local-only': 'Guardado en esta tablet',
   offline: 'Sin conexión: se guarda aquí',
   idle: 'Todo guardado',
   syncing: 'Guardando…',

@@ -313,11 +313,11 @@ function GaleraRound({ ex, onAnswered, guided, allowHints, showFeedback, compact
   const other = ex.dividend === 85 && ex.divisor === 4
   const sub = short
     ? (other
-      ? 'Ejemplo con 97 ÷ 4: en 9 cabe 2 y sobra 1; bajo el 7, en 17 caben 4 y sobra 1. Escribo 24 y resto 1.'
-      : 'Ejemplo con 85 ÷ 4: en 8 cabe 2 y no sobra nada; bajo el 5 cabe 1 y sobra 1. Escribo 21 y resto 1.')
+      ? 'Ejemplo con 97 ÷ 4. El 4 cabe 2 veces en 9 y sobra 1. Bajamos el 7: el 4 cabe 4 veces en 17 y sobra 1. Sale 24 y sobra 1.'
+      : 'Ejemplo con 85 ÷ 4. El 4 cabe 2 veces en 8 y no sobra nada. Bajamos el 5: el 4 cabe 1 vez en 5 y sobra 1. Sale 21 y sobra 1.')
     : (other
-      ? 'Ejemplo con 97 ÷ 4: en 9 cabe 2 (4 × 2 = 8) y sobra 1; bajo el 7, en 17 caben 4 (4 × 4 = 16) y sobra 1. Sale 24 y resto 1.'
-      : 'Ejemplo con 85 ÷ 4: en 8 cabe 2 (4 × 2 = 8) y no sobra nada; bajo el 5 cabe 1 (4 × 1 = 4) y sobra 1. Sale 21 y resto 1.')
+      ? 'Ejemplo con 97 ÷ 4. El 4 cabe 2 veces en 9, porque 4 × 2 = 8, y sobra 1. Bajamos el 7: el 4 cabe 4 veces en 17, porque 4 × 4 = 16, y sobra 1. Sale 24 y sobra 1.'
+      : 'Ejemplo con 85 ÷ 4. El 4 cabe 2 veces en 8, porque 4 × 2 = 8, y no sobra nada. Bajamos el 5: el 4 cabe 1 vez en 5, porque 4 × 1 = 4, y sobra 1. Sale 21 y sobra 1.')
 
   return (
     <ExerciseLayout

@@ -131,3 +131,19 @@ describe('toSpeakable: palabras de Ciencias', () => {
     expect(toSpeakable(`Hola, ${word}: aquí estamos.`)).toBe(`Hola, ${word}: aquí estamos.`)
   })
 })
+
+describe('toSpeakable: lo que la voz no sabía leer', () => {
+  it('un hueco «___» en una frase es una pausa, no se borra sin más', () => {
+    expect(toSpeakable('Completa la frase: La capa de ___ que rodea la Tierra.')).toBe('Completa la frase: La capa de… que rodea la Tierra.')
+  })
+  it('«¿?» y «¡!» sueltos se dicen por su nombre', () => {
+    expect(toSpeakable('Punto, coma, ¿? y ¡!')).toBe('Punto, coma, signos de pregunta y signos de exclamación')
+  })
+  it('«Hmm» y «Mmm» se dicen «A ver»', () => {
+    expect(toSpeakable('Hmm… algo se ha escapado.')).toBe('A ver… algo se ha escapado.')
+    expect(toSpeakable('Mmm, no lo sé.')).toBe('A ver, no lo sé.')
+  })
+  it('«Toca el signo =» se lee «el signo igual»', () => {
+    expect(toSpeakable('Toca el signo = si valen lo mismo, o el signo ≠ si no valen lo mismo.')).toBe('Toca el signo igual si valen lo mismo, o el signo distinto si no valen lo mismo.')
+  })
+})

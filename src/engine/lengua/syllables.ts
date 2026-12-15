@@ -5,6 +5,7 @@
    kl, kr, pl, pr, tl, tr) empiezan la sílaba siguiente. ch, ll, rr, qu y gu (ante e, i) son un solo sonido. */
 import type { Answer, CheckResult, Hint, LngStressExercise, LngSyllablesExercise, Rng, SkillKey } from '@/types'
 import { hashString, pick, range, shuffle } from '../rng'
+import { praiseLengua } from './text'
 
 /** t is the letters written; v is the vowel it sounds like (a final y sounds like i). */
 interface Unit { t: string; kind: 'V' | 'C' | 'H'; v?: string }
@@ -185,14 +186,13 @@ export function buildStress(skill: SkillKey, rng: Rng): LngStressExercise {
 
 // ---------------------------------------------------------------- check, hints, statement
 
-const CHILD = '¡Muy bien, {child}!'
 
 export function checkSyllables(ex: LngSyllablesExercise, answer: Answer): CheckResult {
   if (answer.type !== 'choice' || answer.index === null) {
-    return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+    return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   }
   const given = ex.options[answer.index] ?? ''
-  if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: CHILD }
+  if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: praiseLengua(`syllables:${ex.answer}`) }
   return {
     correct: false, given, expected: ex.answer, errorType: 'syllable',
     feedback: ex.mode === 'count'
@@ -207,7 +207,7 @@ export function checkStress(ex: LngStressExercise, answer: Answer): CheckResult 
     return { correct: false, given: '', expected, errorType: 'incomplete', feedback: 'Toca la sílaba que se dice con más fuerza.' }
   }
   const given = answer.marked.map((i) => ex.syllables[i]).join('-')
-  if (answer.marked.length === 1 && answer.marked[0] === ex.stressed) return { correct: true, given, expected, feedback: CHILD }
+  if (answer.marked.length === 1 && answer.marked[0] === ex.stressed) return { correct: true, given, expected, feedback: praiseLengua(`syllables:${expected}`) }
   return { correct: false, given, expected, errorType: 'stress', feedback: 'Esa sílaba no es la fuerte. Dila despacio y busca la que suena más.' }
 }
 
@@ -225,8 +225,8 @@ export function hintsSyllables(ex: LngSyllablesExercise | LngStressExercise): Hi
   if (ex.kind === 'lng-stress') {
     return [
       hint(1, 'Cada palabra tiene una sílaba con más fuerza. Dila despacio y escucha cuál suena más.'),
-      hint(2, 'Estas pistas ayudan a encontrarla:', 'words', { words: ['llana: acaba en vocal, n o s', 'aguda: acaba en otra letra', 'con tilde: el acento escrito marca esa sílaba'] }),
-      hint(3, 'Si hay tilde escrita, ese golpe es el fuerte. Si no, cuenta desde el final: ¿acaba en vocal, n o s? Entonces el fuerte es el golpe de antes del último; si no, es el último.'),
+      hint(2, 'Estas pistas ayudan a encontrarla:', 'words', { words: ['si acaba en vocal, n o s: el golpe de antes del último', 'si acaba en otra letra: el último golpe', 'con tilde: el acento escrito marca esa sílaba'] }),
+      hint(3, 'Si hay tilde, esa sílaba es el golpe fuerte. Si no hay tilde, mira cómo acaba esa palabra. ¿Acaba en vocal, n o s? El golpe fuerte es el de antes del último. ¿Acaba en otra letra? El golpe fuerte es el último.'),
     ]
   }
   if (ex.mode === 'count') {
@@ -239,7 +239,7 @@ export function hintsSyllables(ex: LngSyllablesExercise | LngStressExercise): Hi
   return [
     hint(1, 'Di la palabra despacio y busca los golpes de voz: cada sílaba es un golpe.'),
     hint(2, 'Así se separan otras palabras:', 'words', { words: modelsFor(ex.word, ex.id) }),
-    hint(3, 'Corta después de una vocal cuando la consonante va sola. Si hay dos consonantes que no van juntas, la primera cierra una sílaba y la segunda empieza otra. ¿Dónde corta la voz?'),
+    hint(3, 'Si entre dos vocales hay una consonante sola, corta antes de ella. Si hay dos consonantes que no van juntas, corta entre las dos. ¿Dónde corta tu voz?'),
   ]
 }
 

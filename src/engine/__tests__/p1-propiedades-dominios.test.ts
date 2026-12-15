@@ -658,7 +658,7 @@ describe('reloj y tiempo (auditoría p1-medida-problemas H7, H18; P4-13)', () =>
     for (const ex of of(clocks, 'time-duration')) {
       const bad = wrongAnswers(ex)[0]
       const r = check(ex, bad)
-      expect(r.feedback, ex.id).toBe('¡Casi! Cuenta cuánto tiempo pasa desde que empieza: suma las horas y luego los minutos.')
+      expect(r.feedback, ex.id).toBe('Cuenta cuánto tiempo pasa desde que empieza: suma las horas y luego los minutos.')
     }
   })
 

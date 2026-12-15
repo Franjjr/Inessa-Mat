@@ -80,7 +80,7 @@ function PracticeRunner({ child, exam, topic, onBack, onAgain }: {
             <h2 className={s.title}>{finished.good ? childText(child, '¡Tema practicado, {child}!') : childText(child, '¡Buen trabajo, {child}!')}</h2>
             <p className={s.text}>
               Has acertado {finished.right} de {finished.total} a la primera.
-              {finished.good ? ' Este tema ya tiene su marca ✓.' : ` Con ${Math.min(PRACTICE_GOOD, finished.total)} aciertos a la primera, el tema queda practicado.`}
+              {finished.good ? ' Este tema ya está practicado ✓.' : ` Con ${Math.min(PRACTICE_GOOD, finished.total)} aciertos a la primera, el tema queda practicado.`}
             </p>
             <div className={s.actions}>
               <Button size="lg" variant="success" onClick={onAgain}>Otra tanda</Button>

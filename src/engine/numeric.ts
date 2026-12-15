@@ -370,7 +370,7 @@ function wrongRound(ex: RoundExercise, v: number): CheckResult {
   const w = roundWords(ex.to)
   const feedback = v === other && other !== ex.answer
     ? `¡Casi! Ese es el número cortado, sin redondear. Mira la cifra de ${w.look}: ¿es 5 o más?`
-    : `¡Casi! Redondea ${ex.to === 1000 ? 'al millar más cercano' : `a la ${w.one} más cercana`}: mira la cifra de al lado.`
+    : `Redondea ${ex.to === 1000 ? 'al millar más cercano' : `a la ${w.one} más cercana`}: mira la cifra de al lado.`
   return res(false, given, expected, { errorType: 'other', feedback })
 }
 
@@ -386,22 +386,22 @@ function wrongLine(ex: NumberLineExercise, v: number): CheckResult {
   const word = SIGN_WORD[ex.step]
   const feedback = ex.mode === 'jump'
     ? (jumpCrosses(ex)
-      ? `¡Casi! Aquí ${word} pasan ${ex.jump > 0 ? 'de 9 a 0' : 'de 0 a 9'} y cambia también la cifra de la izquierda. Cuenta ${fmt(ex.step)} ${ex.jump > 0 ? 'más' : 'menos'} desde ${fmt(ex.start ?? 0)}.`
-      : `¡Casi! Un salto de ${fmt(ex.step)} cambia solo ${word}. El resto de cifras se queda igual.`)
-    : `¡Casi! Las marcas van de ${fmt(ex.step)} en ${fmt(ex.step)}. Mira la marca de al lado.`
+      ? `Aquí ${word} pasan ${ex.jump > 0 ? 'de 9 a 0' : 'de 0 a 9'} y cambia también la cifra de la izquierda. Cuenta ${fmt(ex.step)} ${ex.jump > 0 ? 'más' : 'menos'} desde ${fmt(ex.start ?? 0)}.`
+      : `Un salto de ${fmt(ex.step)} cambia solo ${word}. El resto de cifras se queda igual.`)
+    : `Las marcas van de ${fmt(ex.step)} en ${fmt(ex.step)}. Mira la marca de al lado.`
   return res(false, given, expected, { errorType: 'fact', feedback })
 }
 
 function checkCompare(ex: CompareExercise, answer: Answer): CheckResult {
   const expected = ex.answer
   if (answer.type !== 'sign') return res(false, '', expected, { errorType: 'other', feedback: 'Toca <, > o =.' })
-  if (answer.sign === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige un signo: <, > o =.' })
+  if (answer.sign === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca uno de los signos.' })
   const given = answer.sign
   if (given === expected) {
     const word = expected === '=' ? 'son iguales' : expected === '>' ? `es mayor que ${fmt(ex.right)}` : `es menor que ${fmt(ex.right)}`
     return res(true, given, expected, { feedback: expected === '=' ? OK.compare : `¡Muy bien! ${fmt(ex.left)} ${word}.` })
   }
-  const feedback = given === '=' ? '¡Casi! No son iguales: mira la primera casa donde cambian las cifras.' : '¡Casi! Compara casa por casa, empezando por la de más a la izquierda.'
+  const feedback = given === '=' ? 'No son iguales: mira la primera casa donde cambian las cifras.' : 'Compara casa por casa, empezando por la de más a la izquierda.'
   return res(false, given, expected, { errorType: 'other', feedback })
 }
 
@@ -417,8 +417,8 @@ function checkOrder(ex: OrderExercise, answer: Answer): CheckResult {
   if (wrong.length === 0) return res(true, given, expected, { feedback: OK.order })
   const top = topPlaceOf(ex.answer)
   const feedback = ex.direction === 'asc'
-    ? `¡Casi! Empieza por el más pequeño: mira ${top} y, si empatan, sigue hacia la derecha.`
-    : `¡Casi! Empieza por el más grande: mira ${top} y, si empatan, sigue hacia la derecha.`
+    ? `Empieza por el más pequeño: mira ${top} y, si empatan, sigue hacia la derecha.`
+    : `Empieza por el más grande: mira ${top} y, si empatan, sigue hacia la derecha.`
   return res(false, given, expected, { errorType: 'other', wrongColumns: wrong, feedback })
 }
 
@@ -441,7 +441,7 @@ function checkPlaceValue(ex: PlaceValueExercise, answer: Answer): CheckResult {
     const names = wrong.map((i) => placeName(ex.parts.length - 1 - i))
     return res(false, given, expected, {
       errorType: 'other', wrongColumns: wrong,
-      feedback: `¡Casi! Revisa ${names.length > 1 ? 'las casillas' : 'la casilla'} de ${names.join(' y ')}: cada cifra vale según el lugar donde está.`,
+      feedback: `Revisa ${names.length > 1 ? 'las casillas' : 'la casilla'} de ${names.join(' y ')}: cada cifra vale según el lugar donde está.`,
     })
   }
   const expected = String(ex.value)
@@ -454,8 +454,8 @@ function checkPlaceValue(ex: PlaceValueExercise, answer: Answer): CheckResult {
   if (sameDigits) return res(false, given, expected, { errorType: 'misaligned', feedback: '¡Casi! Tienes las mismas cifras: revisa en qué lugar va cada una.' })
   const five = ex.value >= 10000
   const feedback = ex.mode === 'words'
-    ? `¡Casi! Lee despacio: primero ${five ? 'las decenas de millar y los millares' : 'los millares'}, luego las centenas, las decenas y las unidades.`
-    : `¡Casi! Cuenta cada clase de bloque: ${blockClasses(five)}.`
+    ? `Lee despacio: primero ${five ? 'las decenas de millar y los millares' : 'los millares'}, luego las centenas, las decenas y las unidades.`
+    : `Cuenta cada clase de bloque: ${blockClasses(five)}.`
   return res(false, given, expected, { errorType: 'other', feedback })
 }
 

@@ -145,7 +145,7 @@ export function hintsClassifyNoun(ex: LngClassifyExercise): Hint[] {
     ]
   }
   return [
-    hint(1, 'Un sustantivo individual nombra a un solo ser; uno colectivo nombra, en singular, a un grupo de seres iguales.'),
+    hint(1, 'Un sustantivo individual nombra a uno solo. Un sustantivo colectivo nombra a un grupo entero, aunque esté en singular.'),
     hint(2, 'Mira estas parejas: la primera palabra nombra a uno, y la segunda, a todo el grupo.', 'words', { words: collectiveChips(ex.id, [ex.word]) }),
     hint(3, 'Pregúntate: esta palabra, aunque esté en singular, ¿habla de muchos a la vez?'),
   ]

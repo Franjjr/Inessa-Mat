@@ -37,7 +37,7 @@ export interface AnswerBarProps {
 }
 
 /** What a tap on Comprobar says when the view gives no words of its own for what is missing. */
-export const MISSING_DEFAULT = 'Todavía falta algo. Termina tu respuesta y pulsa Comprobar.'
+export const MISSING_DEFAULT = 'Todavía falta algo. Termina tu respuesta y toca «Comprobar».'
 /** Ink written that could not be read, when no question can be shown about it. */
 export const MISSING_UNREAD = 'No he podido leer lo que has escrito. Toca el número para elegirlo o escríbelo otra vez.'
 

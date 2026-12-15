@@ -4,7 +4,7 @@
    Las pistas nunca dan la frase ni las palabras de un hueco. */
 import type { Answer, CheckResult, Hint, LngCopyExercise, LngGuidedExercise, Rng, SkillKey } from '@/types'
 import { pick } from '../rng'
-import { compareText, normalizeAnswer } from './text'
+import { compareText, normalizeAnswer, praiseLengua } from './text'
 
 /** Sentences to copy: capitals, accents, ñ and the final mark are part of what is written. Masculine generic. */
 export const COPY_SENTENCES: string[] = [
@@ -26,7 +26,7 @@ function checkCopy(ex: LngCopyExercise, answer: Answer): CheckResult {
   const value = normalizeAnswer(answer.value ?? '')
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la frase entera.' }
   const r = compareText(value, ex.answer, 'exact')
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: '¡Muy bien, {child}!' }
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`writing:${ex.answer}`) }
   if (r.caseOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'capital', feedback: 'Revisa las mayúsculas: al empezar y en los nombres.' }
   if (r.accentOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'spelling', feedback: '¡Casi! Mira las tildes de la frase.' }
   return { correct: false, given: value, expected: ex.answer, errorType: 'spelling', feedback: 'Compara palabra a palabra con la frase de arriba.' }
@@ -72,7 +72,7 @@ function checkGuided(ex: LngGuidedExercise, answer: Answer): CheckResult {
   if (answer.type !== 'text') return { correct: false, given: '', expected: ex.task, errorType: 'other', feedback: 'Escribe el texto.' }
   const value = normalizeAnswer(answer.value ?? '')
   if (!value) return { correct: false, given: '', expected: ex.task, errorType: 'incomplete', feedback: 'Escribe lo que falta en cada hueco.' }
-  return { correct: true, given: value, expected: ex.task, feedback: '¡Muy bien, {child}! Tu texto está listo.' }
+  return { correct: true, given: value, expected: ex.task, feedback: `${praiseLengua(`writing:${ex.task}`)} Tu texto está listo.` }
 }
 
 /** A guided text is not graded: its attempt is recorded with graded: false (outside accuracy and the session counts). */
@@ -96,7 +96,7 @@ export function hintsWriting(ex: LngCopyExercise | LngGuidedExercise): Hint[] {
   return [
     hint(1, 'Lee el modelo: cada hueco es una pregunta. Responde a una por una, con palabras tuyas.'),
     hint(2, 'Una frase corta tiene una idea. Empieza con mayúscula y acaba con punto.', 'words', { words: ['una idea por frase', 'mayúscula al empezar', 'punto al final'] }),
-    hint(3, 'Escribe cada hueco con una palabra o una frase corta. ¿Están todos escritos? Entonces pulsa para terminar.'),
+    hint(3, 'Escribe en cada hueco una palabra o una frase corta. ¿Están todos? Entonces toca «Comprobar».'),
   ]
 }
 

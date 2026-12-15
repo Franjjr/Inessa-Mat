@@ -71,16 +71,16 @@ export function checkOrdinal(ex: OrdinalExercise, answer: Answer): CheckResult {
   const expected = ex.mode === 'read' ? ordinalWord(ex.n) : ordinalNumeral(ex.n)
   if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca tu respuesta.' }
   if (answer.index === null || answer.index === undefined) {
-    return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+    return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   }
   if (ex.mode === 'row') {
     const given = ordinalNumeral(answer.index + 1)
     if (answer.index === ex.answer) return { correct: true, given, expected, feedback: '¡Muy bien! Has contado desde el principio.' }
-    return { correct: false, given, expected, errorType: 'other', feedback: `¡Casi! Has tocado el ${given}. Cuenta desde la salida, uno a uno.` }
+    return { correct: false, given, expected, errorType: 'other', feedback: `Has tocado el ${given}. Cuenta desde la salida, uno a uno.` }
   }
   const given = ex.options[answer.index] ?? '?'
   if (answer.index === ex.answer) return { correct: true, given, expected, feedback: '¡Muy bien! Ese es el número del ordinal.' }
-  return { correct: false, given, expected, errorType: 'other', feedback: `¡Casi! Cuenta hasta el ${ordinalNumeral(ex.n)} y mira qué palabra o número le toca.` }
+  return { correct: false, given, expected, errorType: 'other', feedback: `Cuenta hasta el ${ordinalNumeral(ex.n)} y mira qué palabra o número le toca.` }
 }
 
 /** A different number of the same family, for the worked example (never the one asked). */

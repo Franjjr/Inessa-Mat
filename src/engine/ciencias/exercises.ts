@@ -145,7 +145,7 @@ export function checkScience(ex: ScienceExercise, answer: Answer): CheckResult {
     case 'sci-choice': {
       const index = answer.type === 'choice' ? answer.index : null
       const expected = ex.options[ex.answer]
-      if (index === null || index === undefined) return wrong(ex, '', expected, 'incomplete', 'Elige una respuesta.')
+      if (index === null || index === undefined) return wrong(ex, '', expected, 'incomplete', 'Toca una respuesta.')
       return index === ex.answer ? { correct: true, given: expected, expected } : wrong(ex, ex.options[index] ?? '', expected, 'sci-confusion')
     }
     case 'sci-complete': {
@@ -199,9 +199,9 @@ export function hintsScience(ex: ScienceExercise): Hint[] {
 
 export function statementScience(ex: ScienceExercise): string {
   switch (ex.kind) {
-    case 'sci-label': return ex.bank ? 'Pon cada nombre en su sitio del dibujo.' : 'Escribe el nombre de cada zona del dibujo.'
+    case 'sci-label': return ex.bank ? 'Toca un nombre y después su hueco en el dibujo.' : 'Toca un hueco del dibujo y escribe su nombre.'
     case 'sci-order': return ex.prompt
-    case 'sci-match': return 'Une cada cosa con su pareja.'
+    case 'sci-match': return 'Toca una cosa y después su pareja.'
     case 'sci-choice': return ex.question
     case 'sci-complete': return `Completa la frase: ${ex.sentence}`
   }

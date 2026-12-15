@@ -85,7 +85,7 @@ function SameRound({ ex, onAnswered, showFeedback, allowHints, retry }: RoundPro
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} data-status={status} prompt="¿Valen lo mismo los dos lados?" sub="Toca = si valen lo mismo, o ≠ si no." actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca = o ≠." />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Igualdad" data-kind={ex.kind} data-status={status} prompt="¿Valen lo mismo los dos lados?" sub="Toca el signo = si valen lo mismo, o el signo ≠ si no valen lo mismo." actions={<AnswerBar flow={flow} onCheck={submit} canCheck={picked !== null} missing="Toca = o ≠." />}>
       <div className={s.eq}>
         <span className={s.eqSide}>{sideNodes(ex.left, null)}</span>
         <span className={s.sign} aria-hidden>{picked ?? '?'}</span>

@@ -225,7 +225,7 @@ function PatternRound({ ex, flow }: { ex: PatternExercise; flow: AnswerFlow }) {
     </ul>
   )
   if (ex.mode === 'shapes') return <ChoiceRound flow={flow} options={ex.options} question="¿Qué figura va en el hueco?" emoji>{tiles}</ChoiceRound>
-  const question = ex.mode === 'predict' ? `Si la serie sigue igual, ¿qué número estará en el puesto ${ex.position}?` : '¿Qué número falta en la serie?'
+  const question = ex.mode === 'predict' ? `Si la serie sigue igual, ¿qué número estará en el lugar ${ex.position}?` : '¿Qué número falta en la serie?'
   return <NumberRound flow={flow} question={question} ariaLabel="Número" maxDigits={4}>{tiles}</NumberRound>
 }
 

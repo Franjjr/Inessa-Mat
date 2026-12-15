@@ -34,7 +34,7 @@ function ReadRound({ ex, onAnswered, showFeedback, allowHints, retry }: { ex: Fr
   }
 
   return (
-    <ExerciseLayout workClassName={s.view} aria-label="Leer fracciones" data-kind={ex.kind} data-status={status} prompt={'¿Qué fracción está coloreada?'} sub={'Arriba, las partes de color. Abajo, todas las partes iguales.'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={top !== null && bottom !== null} missing={top === null ? 'Escribe el número de arriba: las partes de color.' : 'Te falta el número de abajo.'} />}>
+    <ExerciseLayout workClassName={s.view} aria-label="Leer fracciones" data-kind={ex.kind} data-status={status} prompt={'¿Qué fracción está coloreada?'} sub={'Arriba, cuántas partes tienen color. Abajo, cuántas partes hay en total.'} actions={<AnswerBar flow={flow} onCheck={() => submit()} canCheck={top !== null && bottom !== null} missing={top === null ? 'Escribe el número de arriba: las partes de color.' : 'Te falta el número de abajo.'} />}>
       <div className={s.figureBox}>
         <FigureSvg figure={ex.figure} label="Figura con partes de color" className={s.figure} />
       </div>

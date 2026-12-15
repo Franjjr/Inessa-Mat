@@ -76,11 +76,11 @@ export function buildAgreement(skill: SkillKey, rng: Rng, box: number): LngPairW
     const answer = adjectiveFor(gr.adj, gr.noun.g, plural)
     const shown = `«${articleFor(gr.noun.g, plural)} ${nounFor(gr.noun, plural)} ___» (${gr.adj.m})`
     const key = `${nounFor(gr.noun, plural)}-${answer}`
-    if (form === 'escribe') return make(key, `Escribe el adjetivo para que concuerde: ${shown}`, 'text', answer, [])
+    if (form === 'escribe') return make(key, `Escribe el adjetivo para que concuerde, en el mismo género y número: ${shown}`, 'text', answer, [])
     const forms = formsOf(gr.adj)
     // An adjective that only changes in number has two forms; with -z the usual slip (felizes) is the third option.
     const slip = gr.adj.m.endsWith('z') ? [`${gr.adj.m}es`] : []
-    return make(key, `Elige el adjetivo que concuerda: ${shown}`, 'choice', answer, [...forms, ...slip].slice(0, 4))
+    return make(key, `Toca el adjetivo que concuerda: ${shown}`, 'choice', answer, [...forms, ...slip].slice(0, 4))
   }
 
   if (form === 'bien') {

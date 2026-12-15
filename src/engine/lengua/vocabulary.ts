@@ -7,7 +7,7 @@
 import type { Answer, CheckResult, ErrorType, Hint, LngAlphabetExercise, LngPairWordsExercise, Rng, SkillKey } from '@/types'
 import { hashString, pick, shuffle } from '../rng'
 import { parseSkill } from '../skills'
-import { compareText, missingMark, normalizeAnswer } from './text'
+import { compareText, missingMark, normalizeAnswer, praiseLengua } from './text'
 import { affixFeedback, buildAffix, hintsAffix } from './affixes'
 import { agreementFeedback, buildAgreement, hintsAgreement } from './agreement'
 import { buildNounPair, hintsNounPair } from './nounClasses'
@@ -165,13 +165,12 @@ export function buildPair(skill: SkillKey, rng: Rng, box = 0): LngPairWordsExerc
 
 // ---------------------------------------------------------------- check
 
-const CHILD = '¡Muy bien, {child}!'
 
 export function checkAlphabet(ex: LngAlphabetExercise, answer: Answer): CheckResult {
   const expected = ex.targets.map((i) => ex.words[i]).join(', ')
   if (answer.type !== 'marks') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca las palabras en orden.' }
   const given = answer.marked.map((i) => ex.words[i]).join(', ') || '—'
-  if (answer.marked.length === ex.targets.length && answer.marked.every((v, i) => v === ex.targets[i])) return { correct: true, given, expected, feedback: CHILD }
+  if (answer.marked.length === ex.targets.length && answer.marked.every((v, i) => v === ex.targets[i])) return { correct: true, given, expected, feedback: praiseLengua(`vocabulary:${expected}`) }
   if (answer.marked.length < ex.targets.length) return { correct: false, given, expected, errorType: 'incomplete', feedback: 'Te faltan palabras: sigue con las que quedan.' }
   return { correct: false, given, expected, errorType: 'alphabet', feedback: 'Mira la primera letra de cada palabra. Si empiezan igual, mira la segunda.' }
 }
@@ -191,18 +190,18 @@ function wrongPair(ex: LngPairWordsExercise, typed: boolean): { errorType: Error
 
 export function checkPair(ex: LngPairWordsExercise, answer: Answer): CheckResult {
   if (ex.mode === 'choice') {
-    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
     const given = ex.options[answer.index] ?? ''
-    if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: CHILD }
+    if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: praiseLengua(`vocabulary:${ex.answer}`) }
     return { correct: false, given, expected: ex.answer, ...wrongPair(ex, false) }
   }
   if (answer.type !== 'text') return { correct: false, given: '', expected: ex.answer, errorType: 'other', feedback: 'Escribe la palabra.' }
   const value = normalizeAnswer(answer.value ?? '')
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la palabra.' }
   const r = compareText(value, ex.answer, 'ignore-case')
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`vocabulary:${ex.answer}`) }
   if (r.accentOnly) {
-    const feedback = missingMark(value, ex.answer) === 'diéresis' ? '¡Casi! Mira la diéresis: las dos puntos de la ü.' : '¡Casi! Mira la tilde.'
+    const feedback = missingMark(value, ex.answer) === 'diéresis' ? '¡Casi! Mira la diéresis: los dos puntitos de la ü.' : '¡Casi! Mira la tilde.'
     return { correct: false, given: value, expected: ex.answer, errorType: wrongPair(ex, true).errorType, feedback }
   }
   return { correct: false, given: value, expected: ex.answer, ...wrongPair(ex, true) }
@@ -215,8 +214,8 @@ const hint = (level: 1 | 2 | 3, text: string, visual: Hint['visual'] = 'none', p
 
 const PAIR_TEXT: Record<string, [string, string]> = {
   sinonimos: ['Busca la palabra que quiere decir casi lo mismo.', 'Di cada opción en una frase en lugar de la palabra: ¿suena igual?'],
-  antonimos: ['Busca la palabra que quiere decir lo contrario.', 'Piensa en lo que es lo opuesto a lo que dice la pregunta. ¿Cuál tiene el sentido contrario?'],
-  familias: ['Las palabras de una familia vienen de la misma raíz: se parecen en el principio.', 'Mira qué palabra empieza igual y tiene la misma parte que la de la pregunta. ¿Cuál tiene la misma raíz?'],
+  antonimos: ['Busca la palabra que quiere decir lo contrario.', 'Piensa en lo contrario de esa palabra. ¿Qué opción dice justo lo opuesto?'],
+  familias: ['Las palabras de una familia comparten un trozo, casi siempre el del principio.', 'Mira qué palabra empieza igual y tiene la misma parte que la de la pregunta. ¿Cuál tiene la misma raíz?'],
   compuestas: ['Una palabra compuesta une dos palabras en una sola.', 'Di las dos palabras seguidas, sin pausa. ¿Cuál de ellas es una palabra de verdad?'],
   diminutivos: ['Piensa si la palabra se hace más pequeña y cariñosa.', 'Quita la última vocal de la palabra y prueba a ponerle la terminación de lo pequeño. ¿Cuál suena bien?'],
   aumentativos: ['Piensa si la palabra se hace más grande.', 'Quita la última vocal de la palabra y prueba a ponerle la terminación de lo grande. ¿Cuál suena bien?'],
@@ -226,7 +225,7 @@ export function hintsVocabulary(ex: LngAlphabetExercise | LngPairWordsExercise):
   if (ex.kind === 'lng-alphabet') {
     if (ex.mode === 'first') {
       return [
-        hint(1, 'En el diccionario va primero la palabra cuya primera letra está antes en el abecedario.'),
+        hint(1, 'En el diccionario va primero la palabra que empieza por una letra que va antes en el abecedario.'),
         hint(2, 'Este es el orden de las letras. Mira en él cuál de las dos va antes.', 'words', { words: ['a b c d e f g h i j k l m n ñ o p q r s t u v w x y z'] }),
         hint(3, '¿Qué letra va antes en el abecedario? Mira la primera letra de cada palabra y, si es la misma, la segunda.'),
       ]

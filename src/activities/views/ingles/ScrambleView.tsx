@@ -44,7 +44,7 @@ function ScrambleRound({ ex, onAnswered, showFeedback, allowHints }: {
 
   return (
     <section className={s.view} aria-label="Ordenar las letras" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>Ordena las letras y escribe la palabra en inglés</p>
+      <p className={s.prompt}>Toca las letras en orden para formar la palabra en inglés</p>
       <div className={s.card} aria-label={`Palabra: ${ex.card.es}`}>
         <PictureFace card={ex.card} />
         {ex.card.emoji && ex.card.theme !== 'familia' && <span className={s.gloss}>{ex.card.es}</span>}

@@ -134,7 +134,7 @@ export default function MemoryActivity({ config, onDone, onExit }: ActivityProps
     sfx.play('wrong')
     haptics.error()
     host.react('wrong', { errorType: res.errorType })
-    setClue(res.feedback ? host.t(res.feedback) : '¡Casi! Esa pareja no encaja. ¡Prueba otra!')
+    setClue(res.feedback ? host.t(res.feedback) : 'Esa pareja no va junta. ¡Prueba otra!')
   }
 
   return (

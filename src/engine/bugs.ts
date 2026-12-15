@@ -319,7 +319,7 @@ export const HUNT_FEEDBACK = {
 export const CHECK_FEEDBACK = {
   correct: '¡Muy bien! Has comprobado con la operación contraria.',
   falseAlarm: 'La cuenta estaba bien: la prueba sale igual. ¡No dudes de ti!',
-  value: '¡Casi! Escribe bien la cuenta de comprobación.',
+  value: 'Escribe bien la cuenta de comprobación.',
   incomplete: 'Escribe la cuenta de comprobación y di si la cuenta está bien.',
 }
 
@@ -441,7 +441,7 @@ export const HUNT_WORKED: Record<ErrorType, string> = {
   'clock-hour': 'Revisa la aguja corta: ¿qué hora marca?',
   'clock-minute': 'Revisa la aguja larga: ¿cuántos minutos cuenta?',
   'clock-period': 'Revisa el momento del día.',
-  'quotient-off': 'Revisa cuántas veces cabe el divisor (el número entre el que repartes) en el número que repartes.',
+  'quotient-off': 'Revisa cuántas veces cabe el divisor en el número que repartes. El divisor es el número entre el que repartes.',
   'remainder-too-big': 'Revisa que lo que sobra (el resto) sea menor que el número entre el que repartes (el divisor).',
   'false-alarm': 'Repasa la cuenta columna a columna.',
   'bar-placement': 'Repasa la cuenta columna a columna.',

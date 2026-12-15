@@ -536,7 +536,7 @@ function Closing({ child, progress, subject, summary, missed, topicName, practis
             {summary.answered === 0
               ? 'Hoy no has llegado a contestar ninguno.'
               : summary.total > 0 ? `Has acertado ${summary.correct} de ${summary.total} ejercicios.` : 'Hoy has hablado en inglés.'}
-            {' '}{finished ? 'Descansa y vuelve mañana.' : summary.answered > 0 && `Hoy has trabajado ${summary.answered} ${summary.answered === 1 ? 'ejercicio' : 'ejercicios'}. Mañana sigues desde aquí.`}
+            {' '}{finished ? 'Descansa y vuelve mañana.' : summary.answered > 0 && `Hoy has hecho ${summary.answered} ${summary.answered === 1 ? 'ejercicio' : 'ejercicios'}. Mañana sigues desde aquí.`}
           </p>
           {topicName && <p className={s.topicChip}>Hoy has trabajado: <strong>{topicName}</strong></p>}
           {rule && <p className={s.text}>{rule}</p>}

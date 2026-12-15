@@ -72,7 +72,7 @@ export function praiseFact(seed: string, strategy: FactStrategy, usedTrick = fal
 export const FEEDBACK = {
   incomplete: '¡Te falta alguna casilla por rellenar! Complétalas todas y vuelve a probar.',
   empty: '¡Escribe tu respuesta! Tómate tu tiempo.',
-  factWrong: (strategy: FactStrategy) => `¡Casi! Prueba el truco. ${strategy.text}`,
+  factWrong: (strategy: FactStrategy) => `Ese no es. Prueba el truco. ${strategy.text}`,
   /** The child wrote the product of a neighbouring fact: it names that fact's table, then the trick of the asked fact
       (which never gives its result). */
   factNeighbour: (given: number, a: number, b: number, strategy: FactStrategy) => {
@@ -81,16 +81,16 @@ export const FEEDBACK = {
   },
   factAdded: (a: number, b: number) => `¡Ojo! Has sumado ${a} + ${b}. Multiplicar es hacer ${a} grupos de ${b}.`,
   divWrong: (dividend: number, divisor: number) =>
-    `¡Casi! Piensa en la tabla del ${divisor}: ¿${divisor} por cuánto da ${dividend}?`,
+    `Piensa en la tabla del ${divisor}: ¿${divisor} por cuánto da ${dividend}?`,
   divOperation: (dividend: number, divisor: number) =>
     `¡Ojo! Aquí hay que dividir: ¿cuántas veces cabe el ${divisor} en el ${dividend}?`,
   missingWrong: (known: number, product: number) =>
-    `¡Casi! ¿${known} por cuánto da ${product}? Cuenta de ${known} en ${known} hasta llegar.`,
+    `¿${known} por cuánto da ${product}? Cuenta de ${known} en ${known} hasta llegar.`,
   missingProduct: (product: number) => `¡Ojo! El ${product} ya está escrito: busca el número que falta en la multiplicación.`,
-  skipWrong: (step: number) => `¡Casi! Cuenta de ${step} en ${step}: cada número es ${step} más que el anterior.`,
+  skipWrong: (step: number) => `Cuenta de ${step} en ${step}: cada número es ${step} más que el anterior.`,
   chainWrong: 'Cada número es el doble del anterior: súmalo consigo mismo. ¡Tú puedes!',
-  groupsWrong: (groups: number, per: number) => `¡Casi! Hay ${groups} grupos de ${per}. Cuenta de ${per} en ${per}.`,
-  arrayWrong: (rows: number, cols: number) => `¡Casi! Hay ${rows} filas de ${cols}. Cuenta fila a fila.`,
+  groupsWrong: (groups: number, per: number) => `Hay ${groups} grupos de ${per}. Cuenta de ${per} en ${per}.`,
+  arrayWrong: (rows: number, cols: number) => `Hay ${rows} filas de ${cols}. Cuenta fila a fila.`,
   groupsAdded: 'Has sumado los dos números. ¡Mira bien: hay que contar todos los objetos!',
   familyFact: 'Revisa las cuentas: alguna no da el resultado correcto.',
   familyIncomplete: (a: number, b: number, p: number) =>
@@ -100,7 +100,7 @@ export const FEEDBACK = {
     `Usa solo los números ${a}, ${b} y ${p}. En la división, el número grande va primero.`,
   carryForgot: (cols: number[]) =>
     cols.length ? `¡Ojo con la mochila! Te has dejado la llevada en ${columnList(cols)}.` : '¡Ojo con la mochila! No te olvides de sumar la llevada.',
-  carryWrong: 'En cada casa solo cabe una cifra: escribe las unidades y la decena salta a la casa de al lado.',
+  carryWrong: 'En cada casilla solo cabe una cifra. Escribe las unidades y lleva la decena a la casa de al lado.',
   carryWrongMul: 'Primero multiplica y después suma la llevada. ¡La llevada no se multiplica!',
   /** Multiplication: a result cell holding a whole number (10 written in one box): its units stay, the rest is carried. */
   oneDigitMul: (value: number) =>
@@ -110,15 +110,15 @@ export const FEEDBACK = {
   /** Subtraction: a result cell holding two digits (e.g. "15"). */
   oneDigitPerCell: 'En cada casa del resultado solo cabe una cifra. ¡Revisa la resta casa por casa!',
   mulAdded: (bottom: number) => `¡Ojo! Has sumado los números. Aquí hay que multiplicar cada cifra por ${bottom}.`,
-  addFact: (cols: number[]) => `¡Casi! Revisa la suma de ${columnList(cols)}.`,
+  addFact: (cols: number[]) => `Revisa la suma de ${columnList(cols)}.`,
   misaligned: 'Coloca las cifras empezando por la derecha: unidades debajo de unidades, decenas debajo de decenas.',
   smallerFromLarger: 'Arriba hay un número más pequeño: ¡pide ayuda a la vecina!',
-  borrowForgot: 'Si la vecina te presta, ella se queda con 1 menos. ¡Táchala y réstale 1!',
+  borrowForgot: 'Si la vecina te presta, se queda con 1 menos. Apunta arriba, en su casilla pequeña, lo que le queda.',
   /** The lender column is known (1 = decenas…): it lends one of its own units, worth 10 of the column on its right. */
   borrowForgotAt: (lender: number) =>
     lender >= 1 && lender < COLUMN_SINGULAR.length
-      ? `La vecina de ${columnWithArticle(lender)} te presta 1 ${COLUMN_SINGULAR[lender]}, que son 10 ${columnName(lender - 1)}: tú ganas 10 ${columnName(lender - 1)} y ella se queda con 1 menos. ¡Táchala y réstale 1!`
-      : 'Si la vecina te presta, ella se queda con 1 menos. ¡Táchala y réstale 1!',
+      ? `La vecina de ${columnWithArticle(lender)} te presta 1 ${COLUMN_SINGULAR[lender]}. Son 10 ${columnName(lender - 1)} para ti. Ella se queda con 1 menos: apunta arriba lo que le queda.`
+      : 'Si la vecina te presta, se queda con 1 menos. Apunta arriba, en su casilla pequeña, lo que le queda.',
   /** A column that had to borrow and was not done (the neighbour is right): the column and its own subtraction. */
   borrowColumn: (col: number, top: number, bottom: number) =>
     `En ${columnWithArticle(col)}, ${top} es menos que ${bottom}: pide prestado a la vecina. ${top + 10} − ${bottom} = ?`,
@@ -128,9 +128,9 @@ export const FEEDBACK = {
   /** «Me llevo una» (the carry method): the ten goes to the top number and the 1 to the bottom of the next column. */
   carryForgotSub: 'Te has olvidado de sumar 1 a la cifra de abajo de la casa de al lado. ¡Me llevo una!',
   zeroBorrow: '¡Cuidado con el cero! No tiene nada que prestar: pide a la primera casa que no sea 0. Cada 0 que pases se convierte en 9.',
-  subFact: (cols: number[]) => `¡Casi! Revisa la resta de ${columnList(cols)}. Puedes comprobarla sumando.`,
+  subFact: (cols: number[]) => `Revisa la resta de ${columnList(cols)}. Puedes comprobarla sumando.`,
   subAdded: '¡Ojo! Es una resta: hay que quitar, no sumar.',
-  mulFact: (cols: number[]) => `¡Casi! Revisa ${columnList(cols)}: multiplica cifra a cifra con calma.`,
+  mulFact: (cols: number[]) => `Revisa ${columnList(cols)}: multiplica cifra a cifra con calma.`,
   remainderTooBig: (divisor: number) => `Lo que sobra (el resto) tiene que ser más pequeño que ${divisor}. ¡Cabe una vez más!`,
   /** The leftover written is as big as the divisor or bigger: there is enough for one more in each group. */
   remainderTooBigBy: (rest: number, divisor: number) =>
@@ -141,7 +141,7 @@ export const FEEDBACK = {
   remainderZero: 'Aquí no sobra nada: el resto es 0.',
   quotientTooBig: (q: number, divisor: number, dividend: number) =>
     `¡Te has pasado! ${q} × ${divisor} = ${q * divisor}, y solo hay ${dividend}. Prueba con uno menos.`,
-  quotientTooSmall: '¡Todavía cabe una vez más! Prueba con uno más en lo que sale en cada grupo.',
+  quotientTooSmall: '¡Todavía cabe una vez más! Prueba a dar uno más a cada grupo.',
   remainderWrong: (dividend: number, used: number) => `¡Lo que sale en cada grupo está bien! Ahora revisa lo que sobra: ${dividend} − ${used}.`,
   bringDown: 'Lo que sobra en las decenas se junta con las unidades: ¡bájalo y sigue repartiendo!',
   divisionStopped: '¡No te pares! Después de las decenas, baja las unidades y sigue repartiendo. Si no cabe ninguna vez, escribe un 0.',
@@ -157,17 +157,17 @@ export const FEEDBACK = {
       : `¡Casi! Busca en la tabla del ${divisor} el número que más se acerca a ${dividend} sin pasarse.`,
   divisionFact: (divisor: number) =>
     divisor >= 10
-      ? `¡Casi! Reparte cifra a cifra. En cada paso, prueba un número y multiplícalo por ${divisor}: si te pasas, prueba uno menos.`
-      : `¡Casi! Reparte cifra a cifra con la tabla del ${divisor}.`,
-  divisionOther: 'Comprueba: multiplica lo que sale por el número por el que divides, y suma lo que sobra. Tiene que dar el número que has repartido.',
+      ? `Reparte cifra a cifra. En cada paso, prueba un número y multiplícalo por ${divisor}: si te pasas, prueba uno menos.`
+      : `Reparte cifra a cifra con la tabla del ${divisor}.`,
+  divisionOther: 'Haz la prueba: multiplica lo que toca a cada uno por el número entre el que repartes. Súmale lo que sobra. Tiene que darte el número del principio.',
   wordOperation: {
-    add: '¡Casi! Lee otra vez: aquí se juntan cosas. ¿Qué operación junta?',
-    sub: '¡Casi! Lee otra vez: aquí se quitan o se comparan cosas. ¿Qué operación quita?',
-    mul: '¡Casi! Lee otra vez: hay grupos iguales que se repiten. ¿Qué operación es?',
-    div: '¡Casi! Lee otra vez: hay que repartir en partes iguales. ¿Qué operación reparte?',
+    add: 'Esa operación no es. Lee otra vez: aquí se juntan cosas. ¿Qué operación junta?',
+    sub: 'Esa operación no es. Lee otra vez: aquí se quitan o se comparan cosas. ¿Qué operación quita?',
+    mul: 'Esa operación no es. Lee otra vez: hay grupos iguales que se repiten. ¿Qué operación es?',
+    div: 'Esa operación no es. Lee otra vez: hay que repartir en partes iguales. ¿Qué operación reparte?',
   },
-  wordFact: '¡Casi! La idea es buena: escribe la operación y revísala con calma.',
-  wrongShape: 'Mmm, no he entendido tu respuesta. ¿La escribes otra vez?',
+  wordFact: 'Vas bien. Escribe la operación y revísala con calma.',
+  wrongShape: 'Vaya, no he entendido tu respuesta. ¿La escribes otra vez?',
   /** Word problem with a leftover: the quotient is right and the «sobra» box is still empty. */
   wordRemainderMissing: 'Te falta escribir lo que sobra.',
   /** Tap games (bubbles…): a neutral message that does not guess what the child did. */

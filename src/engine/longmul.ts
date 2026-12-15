@@ -96,10 +96,10 @@ export function checkLongMul(ex: LongMulExercise, answer: Answer): CheckResult {
     }
     return {
       correct: false, given, expected, errorType: 'fact',
-      feedback: `¡Casi! Revisa la fila de las ${ROW_NAMES[j]}: ${fmt(ex.top)} × ${digitAt(ex.bottom, j)}.`,
+      feedback: `Revisa la fila de las ${ROW_NAMES[j]}: ${fmt(ex.top)} × ${digitAt(ex.bottom, j)}.`,
     }
   }
-  return { correct: false, given, expected, errorType: 'other', feedback: '¡Casi! Revisa la suma de las filas, columna a columna.' }
+  return { correct: false, given, expected, errorType: 'other', feedback: 'Revisa la suma de las filas, columna a columna.' }
 }
 
 /** The first row with the exercise's own numbers («Primera fila: 34 × 2 = ?»). By 1 the row is the top itself, so it

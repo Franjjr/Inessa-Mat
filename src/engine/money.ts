@@ -313,17 +313,17 @@ function judgeAmount(expected: number, answer: Answer): CheckResult {
   const given = euros(v)
   if (v === expected) return res(true, given, exp, { feedback: '¡Muy bien! Has contado bien el dinero.' })
   const feedback = (v - expected) % 100 === 0
-    ? '¡Casi! Los céntimos están bien, revisa los euros.'
-    : '¡Casi! Revisa los céntimos: cuenta cuántos faltan para el euro siguiente.'
+    ? 'Los céntimos están bien, revisa los euros.'
+    : 'Revisa los céntimos: cuenta cuántos faltan para el euro siguiente.'
   return res(false, given, exp, { errorType: 'other', feedback })
 }
 
 function checkRecognise(ex: MoneyRecogniseExercise, answer: Answer): CheckResult {
   const expected = String(ex.answer)
-  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Elige una de las opciones.' })
-  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige una opción.' })
+  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Toca una de las opciones.' })
+  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca una opción.' })
   if (answer.value === expected) return res(true, pieceName(ex.answer), pieceName(ex.answer), { feedback: `¡Muy bien! Es ${pieceName(ex.answer)}.` })
-  return res(false, answer.value, expected, { errorType: 'other', feedback: '¡Casi! Lee el número que tiene impreso la moneda o el billete.' })
+  return res(false, answer.value, expected, { errorType: 'other', feedback: 'Lee el número que tiene impreso la moneda o el billete.' })
 }
 
 function checkPay(ex: MoneyPayExercise, answer: Answer): CheckResult {
@@ -334,8 +334,8 @@ function checkPay(ex: MoneyPayExercise, answer: Answer): CheckResult {
   const given = answer.pieces.map(pieceName).join(' + ')
   if (total === ex.price) return res(true, given, expected, { feedback: '¡Muy bien! Has pagado justo.' })
   const feedback = total < ex.price
-    ? '¡Casi! Te falta dinero: añade alguna moneda o billete.'
-    : '¡Casi! Te has pasado: quita alguna pieza y mira otra vez.'
+    ? 'Te falta dinero: añade alguna moneda o billete.'
+    : 'Te has pasado: quita alguna pieza y mira otra vez.'
   return res(false, given, expected, { errorType: 'other', feedback })
 }
 
@@ -345,20 +345,20 @@ function checkChange(ex: MoneyChangeExercise, answer: Answer): CheckResult {
 
 function checkAdd(ex: MoneyAddExercise, answer: Answer): CheckResult {
   const r = judgeAmount(ex.answer, answer)
-  if (ex.whole && !r.correct && r.errorType === 'other') return { ...r, feedback: '¡Casi! Suma otra vez los euros de cada cosa, de uno en uno.' }
+  if (ex.whole && !r.correct && r.errorType === 'other') return { ...r, feedback: 'Suma otra vez los euros de cada cosa, de uno en uno.' }
   if (!r.correct && r.errorType === 'other' && r.given !== '?' && r.given !== '') {
-    return { ...r, feedback: r.feedback === '¡Casi! Revisa los céntimos: cuenta cuántos faltan para el euro siguiente.'
-      ? '¡Casi! Suma primero los céntimos: si pasan de 100, cambia 100 céntimos por 1 €.'
+    return { ...r, feedback: r.feedback === 'Revisa los céntimos: cuenta cuántos faltan para el euro siguiente.'
+      ? 'Suma primero los céntimos: si pasan de 100, cambia 100 céntimos por 1 €.'
       : r.feedback }
   }
   return r
 }
 
 function checkCompare(ex: MoneyCompareExercise, answer: Answer): CheckResult {
-  if (answer.type !== 'option') return res(false, '', ex.answer, { errorType: 'other', feedback: 'Elige una de las dos cosas.' })
-  if (answer.value === null) return res(false, '?', ex.answer, { errorType: 'incomplete', feedback: 'Elige una opción.' })
+  if (answer.type !== 'option') return res(false, '', ex.answer, { errorType: 'other', feedback: 'Toca una de las dos cosas.' })
+  if (answer.value === null) return res(false, '?', ex.answer, { errorType: 'incomplete', feedback: 'Toca una opción.' })
   if (answer.value === ex.answer) return res(true, answer.value, ex.answer, { feedback: '¡Muy bien! Has comparado los precios.' })
-  return res(false, answer.value, ex.answer, { errorType: 'other', feedback: '¡Casi! Compara primero los euros de cada precio y, si son iguales, los céntimos.' })
+  return res(false, answer.value, ex.answer, { errorType: 'other', feedback: 'Compara primero los euros de cada precio y, si son iguales, los céntimos.' })
 }
 
 function checkConvert(ex: MoneyConvertExercise, answer: Answer): CheckResult {
@@ -366,14 +366,14 @@ function checkConvert(ex: MoneyConvertExercise, answer: Answer): CheckResult {
     const expected = euros(ex.amount)
     const r = judgeAmount(ex.amount, answer)
     if (r.correct) return r
-    return { ...r, feedback: '¡Casi! Cada 100 céntimos son 1 €: cuenta cuántos grupos de cien caben, y lo que sobra son céntimos.', expected }
+    return { ...r, feedback: 'Cada 100 céntimos son 1 €: cuenta cuántos grupos de cien caben, y lo que sobra son céntimos.', expected }
   }
   const expected = String(ex.answer)
   const v = answer.type === 'number' ? answer.value : answer.type === 'numbers' && answer.values.length === 1 ? answer.values[0] : undefined
   if (v === undefined) return res(false, '', expected, { errorType: 'other', feedback: 'Escribe solo el número de céntimos.' })
   if (v === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Escribe el número de céntimos.' })
   if (v === ex.answer) return res(true, String(v), expected, { feedback: '¡Muy bien! Ya sabes cambiar euros por céntimos.' })
-  return res(false, String(v), expected, { errorType: 'other', feedback: '¡Casi! Recuerda que un euro tiene cien céntimos.' })
+  return res(false, String(v), expected, { errorType: 'other', feedback: 'Recuerda que un euro tiene cien céntimos.' })
 }
 
 function checkBudget(ex: MoneyBudgetExercise, answer: Answer): CheckResult {
@@ -381,17 +381,17 @@ function checkBudget(ex: MoneyBudgetExercise, answer: Answer): CheckResult {
     const r = judgeAmount(ex.answer as number, answer)
     if (r.correct || r.errorType !== 'other') return r
     const feedback = ex.ask === 'left'
-      ? '¡Casi! Resta: el dinero que tienes menos lo que cuesta todo. Euros con euros y céntimos con céntimos.'
-      : '¡Casi! Resta: lo que cuesta todo menos el dinero que tienes. Euros con euros y céntimos con céntimos.'
+      ? 'Resta: el dinero que tienes menos lo que cuesta todo. Euros con euros y céntimos con céntimos.'
+      : 'Resta: lo que cuesta todo menos el dinero que tienes. Euros con euros y céntimos con céntimos.'
     return { ...r, feedback }
   }
   const expected = String(ex.answer)
-  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Elige una opción.' })
-  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige una opción.' })
+  if (answer.type !== 'option') return res(false, '', expected, { errorType: 'other', feedback: 'Toca una opción.' })
+  if (answer.value === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca una opción.' })
   if (answer.value === expected) return res(true, answer.value, expected, { feedback: '¡Muy bien! Has comparado el total con tu dinero.' })
   const feedback = ex.ask === 'enough'
-    ? '¡Casi! Suma los precios de todo y compara el total con el dinero que tienes.'
-    : '¡Casi! Busca la cosa que cuesta lo mismo que tienes o menos.'
+    ? 'Suma los precios de todo y compara el total con el dinero que tienes.'
+    : 'Busca la cosa que cuesta lo mismo que tienes o menos.'
   return res(false, answer.value, expected, { errorType: 'other', feedback })
 }
 
@@ -481,7 +481,7 @@ function hintsBudget(ex: MoneyBudgetExercise): Hint[] {
     case 'afford': return [
       hint(1, 'Mira el precio de cada cosa y compáralo con el dinero que tienes.'),
       hint(2, 'Puedes comprar una cosa si cuesta lo mismo que tienes o menos. Revisa las cosas una a una.'),
-      hint(3, 'Ejemplo con otros números: con 3 € no te cabe una pulsera de 3,50 €, pero un sombrero de 2,80 € cabe.'),
+      hint(3, 'Ejemplo con otros números: con 3 € no te llega para una pulsera de 3,50 €, pero sí para un sombrero de 2,80 €.'),
     ]
   }
 }

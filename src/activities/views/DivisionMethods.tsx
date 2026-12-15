@@ -168,7 +168,7 @@ function ClimbRound({ ex, onAnswered, allowHints, showFeedback, compact }: Round
       )}
       <AnswerBar
         flow={flow} onCheck={() => submit()} canCheck={canCheck}
-        missing={draft !== null ? 'Pulsa «Fila lista» para guardar la fila.' : `Escribe la fila siguiente: sube hasta llegar al ${ex.dividend} o pasarte.`}
+        missing={draft !== null ? 'Toca «Fila lista» para guardar la fila.' : `Escribe la fila siguiente: sube hasta llegar al ${ex.dividend} o pasarte.`}
       />
     </section>
   )

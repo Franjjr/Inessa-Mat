@@ -148,7 +148,7 @@ export default function RewardOverlay({ kind, stars, bestStars, improved = false
         {kind === 'node' && bestStars !== undefined && bestStars > 0 && (
           <p className={s.best}>
             {improved
-              ? childText(child, `¡Has mejorado tu marca! Tu mejor ahora son ${bestStars} de 3 estrellas.`)
+              ? childText(child, `¡Has mejorado! Ahora tu mejor resultado es ${bestStars} de 3 estrellas.`)
               : childText(child, `Tu mejor marca: ${bestStars} de 3 estrellas.`)}
           </p>
         )}

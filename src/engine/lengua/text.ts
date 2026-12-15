@@ -1,5 +1,6 @@
 /* Comparing what a child typed with the expected word. Spaces at the ends and doubled spaces do not count; capitals and
    accents count only where the item asks for them ('exact'), and 'ignore-case' still counts accents. */
+import { hashString } from '../rng'
 
 /** Trims the ends and collapses runs of spaces into one. */
 export function normalizeAnswer(s: string): string {
@@ -45,4 +46,12 @@ export function compareText(given: string, expected: string, rule: 'exact' | 'ig
     caseOnly: !correct && lower(g) === lower(e),
     accentOnly: !correct && unaccent(g) === unaccent(e),
   }
+}
+
+/* The praise for a right Lengua answer. It was always «¡Muy bien, {child}!»: now it changes from one exercise to the next
+   (the same answer always gets the same one), and the child's name is only in one of them. */
+const PRAISE = ['¡Muy bien, {child}!', '¡Eso es!', '¡Bien hecho!', '¡Correcto!', '¡Así se hace!', '¡Perfecto!', '¡Lo has conseguido!']
+
+export function praiseLengua(seed: string): string {
+  return PRAISE[hashString(seed) % PRAISE.length]
 }

@@ -141,8 +141,8 @@ export function buildPosition(variant: PositionSkill, rng: Rng): PositionExercis
 
 export function checkPosition(ex: PositionExercise, answer: Answer): CheckResult {
   const expected = ex.options[ex.answer]
-  if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Elige una de las respuestas.' }
-  if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+  if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca una de las respuestas.' }
+  if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   const given = ex.options[answer.index] ?? '?'
   if (answer.index === ex.answer) return { correct: true, given, expected, feedback: '¡Muy bien! Te has orientado muy bien.' }
   if (ex.mode === 'relative') {
@@ -150,13 +150,13 @@ export function checkPosition(ex: PositionExercise, answer: Answer): CheckResult
     return {
       correct: false, given, expected, errorType: swapped ? 'left-right' : 'other',
       feedback: swapped
-        ? (ex.answer < 2 ? '¡Casi! Has cambiado la izquierda y la derecha. Mira las flechas de debajo de la cuadrícula.' : '¡Casi! Has cambiado encima y debajo: mira cuál está más arriba.')
-        : '¡Casi! Mira si están en la misma fila (al lado) o en la misma columna (arriba y abajo).',
+        ? (ex.answer < 2 ? 'Has cambiado la izquierda y la derecha. Mira las flechas de debajo de la cuadrícula.' : 'Has cambiado encima y debajo: mira cuál está más arriba.')
+        : 'Mira si están en la misma fila (al lado) o en la misma columna (arriba y abajo).',
     }
   }
   return { correct: false, given, expected, errorType: 'other', feedback: ex.mode === 'route'
-    ? '¡Casi! Pon el dedo en la salida y muévelo casilla a casilla, siguiendo las flechas.'
-    : '¡Casi! Pon el dedo en la casilla y muévelo solo una casilla hacia ese lado.' }
+    ? 'Pon el dedo en la salida y muévelo casilla a casilla, siguiendo las flechas.'
+    : 'Pon el dedo en la casilla y muévelo solo una casilla hacia ese lado.' }
 }
 
 const hint = (level: 1 | 2 | 3, text: string): Hint => ({ level, text, visual: 'none' })

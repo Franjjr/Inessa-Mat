@@ -8,7 +8,7 @@ import type {
 } from '@/types'
 import { hashString, pick, range, shuffle } from '../rng'
 import { parseSkill, type ParsedSkill } from '../skills'
-import { compareText, missingMark, normalizeAnswer } from './text'
+import { compareText, missingMark, normalizeAnswer, praiseLengua } from './text'
 import { ADJECTIVES, NOUNS, PROPER_NAMES, SENTENCES, VERBS, wordClass, type Noun, type Tense, type Verb } from './words'
 import { classifyNoun, hintsClassifyNoun } from './nounClasses'
 
@@ -18,7 +18,6 @@ export type GrammarExercise = Extract<LenguaExercise, { kind: 'lng-tap-words' | 
 type Wanted = LngTapWordsExercise['wanted']
 type Change = LngTransformExercise['change']
 
-const CHILD = '¡Muy bien, {child}!'
 const hint = (level: 1 | 2 | 3, text: string, visual: Hint['visual'] = 'none', params?: Hint['params']): Hint =>
   params ? { level, text, visual, params } : { level, text, visual }
 
@@ -182,7 +181,7 @@ function checkTap(ex: LngTapWordsExercise | LngSentencePartsExercise, answer: An
   if (answer.type !== 'marks') return wrongShape(expected)
   const marked = [...new Set(answer.marked)].filter((i) => Number.isInteger(i) && i >= 0 && i < ex.words.length).sort((a, b) => a - b)
   const given = marked.map((i) => ex.words[i]).join(', ') || '—'
-  if (marked.length === ex.targets.length && marked.every((v, i) => v === ex.targets[i])) return { correct: true, given, expected, feedback: CHILD }
+  if (marked.length === ex.targets.length && marked.every((v, i) => v === ex.targets[i])) return { correct: true, given, expected, feedback: praiseLengua(`grammar:${expected}`) }
   const wrongTap = marked.some((i) => !ex.targets.includes(i))
   if (ex.kind === 'lng-sentence-parts') {
     return {
@@ -199,10 +198,10 @@ function checkTap(ex: LngTapWordsExercise | LngSentencePartsExercise, answer: An
 function checkClassify(ex: LngClassifyExercise, answer: Answer): CheckResult {
   const expected = ex.options[ex.answer]
   if (answer.type !== 'choice' || answer.index === null) {
-    return { correct: false, given: '', expected, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+    return { correct: false, given: '', expected, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   }
   const given = ex.options[answer.index] ?? ''
-  if (answer.index === ex.answer) return { correct: true, given, expected, feedback: CHILD }
+  if (answer.index === ex.answer) return { correct: true, given, expected, feedback: praiseLengua(`grammar:${expected}`) }
   return { correct: false, given, expected, errorType: 'word-class', feedback: 'Mira la palabra otra vez y piénsalo despacio.' }
 }
 
@@ -212,8 +211,8 @@ function checkTransform(ex: LngTransformExercise, answer: Answer): CheckResult {
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la palabra.' }
   // Capitals are forgiven (a name or a sentence start); accents count.
   const r = compareText(value, ex.answer, 'ignore-case')
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
-  const feedback = r.accentOnly ? (missingMark(value, ex.answer) === 'diéresis' ? '¡Casi! Mira la diéresis: las dos puntos de la ü.' : '¡Casi! Mira la tilde.') : 'Revisa la terminación de la palabra.'
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`grammar:${ex.answer}`) }
+  const feedback = r.accentOnly ? (missingMark(value, ex.answer) === 'diéresis' ? '¡Casi! Mira la diéresis: los dos puntitos de la ü.' : '¡Casi! Mira la tilde.') : 'Revisa la terminación de la palabra.'
   return { correct: false, given: value, expected: ex.answer, errorType: 'word-form', feedback }
 }
 
@@ -271,7 +270,7 @@ const PART_TEXT: Record<LngSentencePartsExercise['part'], [string, string, strin
     'Suele estar al principio, antes del verbo: ¿qué palabras son?',
   ],
   predicado: [
-    'Dice qué hace o qué pasa, lo que viene tras quien lo hace.',
+    'Cuenta qué hace o qué pasa. Va detrás de quien lo hace.',
     'Pregúntate: ¿qué hace? ¿qué pasa?',
     'Viene después y cuenta lo que pasa: ¿qué palabras son?',
   ],
@@ -280,12 +279,12 @@ const PART_TEXT: Record<LngSentencePartsExercise['part'], [string, string, strin
 type ClassifyTopic = 'clase' | 'genero' | 'numero' | 'verbo'
 const CLASSIFY_TEXT: Record<ClassifyTopic, [string, string, string]> = {
   clase: [
-    'Hay nombres que valen para muchos seres iguales, y otros que son de uno solo.',
+    'Unos nombres sirven para cualquiera. Otros son el nombre de uno solo.',
     'Pregúntate: ¿nombra a una persona concreta, a alguien por su nombre?',
     'Mira: ¿es el nombre de alguien en particular o de cualquiera de su clase?',
   ],
   genero: [
-    'Cada nombre tiene un género: puede ser de niño o de niña, aunque sea una cosa.',
+    'Los nombres son masculinos o femeninos, también los de las cosas. Prueba a ponerles «el» o «la» delante.',
     'Pregúntate: ¿qué artículo le iría delante, el o la?',
     'Fíjate en cómo termina la palabra, pero hay excepciones: ¿qué artículo suena bien delante?',
   ],
@@ -343,9 +342,9 @@ const TRANSFORM_TEXT: Record<Change, [string, string, string]> = {
     '¿De qué grupo es el verbo, -ar, -er o -ir? ¿Cómo termina en pasado cada grupo?',
   ],
   futuro: [
-    'Futuro es lo que todavía no pasa: el verbo cambia su final.',
+    'El futuro es lo que todavía no ha pasado: el verbo cambia su final.',
     'Mira estos ejemplos y fíjate en cómo termina cada verbo.',
-    'Imagina que es mañana: ¿qué palabra usarías? Piensa en el infinitivo.',
+    'Imagina que es mañana: ¿cómo lo dirías? En futuro, el final se pega al verbo entero, el que acaba en -ar, -er o -ir.',
   ],
   presente: [
     'Presente es lo que pasa ahora: el verbo cambia su final.',

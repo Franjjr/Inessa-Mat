@@ -47,7 +47,7 @@ export default function ScienceTopicScreen() {
                   <span className={x.stepNum} aria-hidden="true">{st === 'hecho' ? '✓' : i + 1}</span>
                   <span className={x.stepGlyph} aria-hidden="true">{GLYPH[step]}</span>
                   <span className={x.stepName}>{STEP_NAME[step]}</span>
-                  <span className={x.stepNote}>{step === 'examen' && exams.mastered ? 'Dominado · otro' : st === 'hecho' ? (step === 'examen' ? 'Hecho · otro examen' : 'Hecho · otra vez') : st === 'cerrado' ? STEP_NEEDS_TEXT[step] : '¡Toca aquí!'}</span>
+                  <span className={x.stepNote}>{step === 'examen' && exams.mastered ? 'Dominado · otro examen' : st === 'hecho' ? (step === 'examen' ? 'Hecho · otro examen' : 'Hecho · otra vez') : st === 'cerrado' ? STEP_NEEDS_TEXT[step] : '¡Toca aquí!'}</span>
                 </button>
               </li>
             )

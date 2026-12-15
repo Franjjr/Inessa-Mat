@@ -38,7 +38,7 @@ export function ExamGone({ onBack, children }: { onBack: () => void; children?: 
       <div className={s.stage}>
         <div className={`${s.card} ${s.calm}`}>
           <p className={s.title}>{children ?? 'Este examen ya no está en la lista.'}</p>
-          <Button size="lg" variant="success" onClick={onBack}>Ir al inicio</Button>
+          <Button size="lg" variant="success" onClick={onBack}>Volver al inicio</Button>
         </div>
       </div>
     </Screen>

@@ -99,7 +99,7 @@ const FB = {
   right: '¡Muy bien! Ese es el número.',
   money: '¡Muy bien! Ya sabes cuántos euros y céntimos son.',
   moneyWrong: 'Recuerda: un euro son cien céntimos. Los céntimos son las cifras que van después de la coma.',
-  compare: '¡Casi! Compara primero la parte entera; si es igual, las décimas, y después las centésimas.',
+  compare: 'Compara primero la parte entera; si es igual, las décimas, y después las centésimas.',
   opWhole: 'Revisa la columna de las unidades. Pon las comas una debajo de otra.',
   opDecimal: 'Revisa las columnas de las décimas. Pon las comas una debajo de otra y empieza por la derecha.',
 }

@@ -65,7 +65,7 @@ describe('lesson try w4-bars: one help ladder on the same exercise', () => {
     const statement = screen.getByTestId('statement').textContent
 
     fireEvent.click(screen.getByRole('button', { name: 'Responder mal' }))
-    const footer = screen.getByText(/Casi\. Fíjate en lo que te digo y corrígelo\./).parentElement!
+    const footer = screen.getByText(/Todavía no\. Fíjate en lo que te digo y corrígelo\./).parentElement!
     // Under the line, the corrector's own message (see the next test) and the first hint, each in its own paragraph.
     const lines = within(footer).getAllByText((_, el) => el?.tagName === 'P').map((p) => p.textContent)
     expect(lines.length).toBeGreaterThanOrEqual(2)
@@ -138,14 +138,14 @@ describe('TrySlot: giving up a division shows the result and what is left over',
 })
 
 describe('TrySlot: writing the answer after the solution', () => {
-  it('says to press «Escribirla otra vez», and a wrong copy is told, never wiped in silence', () => {
+  it('says to tap «Escribirla otra vez», and a wrong copy is told, never wiped in silence', () => {
     const onSettled = vi.fn()
     render(<TrySlot selector={{ skills: ['div:2x1:rem'] }} seedKey="div-copy" onSettled={onSettled} />)
     fireEvent.click(screen.getByRole('button', { name: 'Responder mal' }))
     fireEvent.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     fireEvent.click(screen.getByRole('button', { name: 'Responder mal' }))
     expect(onSettled).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Si quieres escribirla tú, pulsa «Escribirla otra vez».')
+    expect(screen.getByRole('status')).toHaveTextContent('Si quieres escribirla tú, toca «Escribirla otra vez».')
     expect(screen.queryByText(/escribe tú la respuesta arriba/)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Escribirla otra vez' }))

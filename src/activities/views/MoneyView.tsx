@@ -186,7 +186,7 @@ function Pay({ ex, flow }: { ex: MoneyPayExercise; flow: AnswerFlow }) {
           flow={flow}
           onCheck={() => { if (tray.length > 0) submitWith(flow, { type: 'pieces', pieces: tray }) }}
           canCheck={tray.length > 0}
-          missing="Pon en la bandeja las monedas y los billetes con los que pagas."
+          missing="Toca las monedas y los billetes con los que pagas."
         />
       )}
     >

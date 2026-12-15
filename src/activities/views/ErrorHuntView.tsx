@@ -18,7 +18,7 @@ import { ExerciseLayout } from './ExerciseLayout'
 import s from './BugViews.module.css'
 
 /** The sign above a calculation made wrong on purpose (p1n-01). */
-export const HUNT_SIGN = 'Dani ha hecho esta cuenta. Puede tener un fallo a propósito.'
+export const HUNT_SIGN = 'Dani ha hecho esta cuenta. Puede estar bien o tener un error.'
 
 const SIGN: Record<ErrorHuntExercise['op'], string> = { add: '+', sub: '−', mul: '×' }
 
@@ -80,7 +80,7 @@ function HuntRound({ ex, onAnswered, allowHints, showFeedback, compact, retry, m
   const canCheck = verdict === 'ok' || (verdict === 'error' && column !== null && value !== null)
 
   // What a tap on Comprobar says while a step is missing: the steps go one at a time.
-  const missing = verdict === null ? 'Primero elige: «Está bien» o «Hay un error».'
+  const missing = verdict === null ? 'Primero toca «Está bien» o «Hay un error».'
     : column === null ? 'Toca en la cuenta la columna donde está el error.'
       : 'Escribe en la casilla el resultado bien hecho.'
 

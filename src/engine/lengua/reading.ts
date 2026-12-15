@@ -8,11 +8,10 @@ import type {
   ReadingQuestion, Rng, SkillKey,
 } from '@/types'
 import { createRng, hashString, shuffle } from '../rng'
-import { compareText, normalizeAnswer } from './text'
+import { compareText, normalizeAnswer, praiseLengua } from './text'
 
 export type ReadingExercise = LngReadChoiceExercise | LngReadTextExercise | LngReadOrderExercise
 
-const CHILD = '¡Muy bien, {child}!'
 const RIDDLE_SKILL: SkillKey = 'lng:lit:adivinanzas'
 
 /** The exercise kind of a question. */
@@ -71,10 +70,10 @@ export function buildReading(kind: ExerciseKind, skill: SkillKey, rng: Rng): Rea
 export function checkReading(ex: ReadingExercise, answer: Answer): CheckResult {
   if (ex.kind === 'lng-read-choice') {
     if (answer.type !== 'choice' || answer.index === null) {
-      return { correct: false, given: '', expected: ex.options[ex.answer], errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+      return { correct: false, given: '', expected: ex.options[ex.answer], errorType: 'incomplete', feedback: 'Toca una respuesta.' }
     }
     const given = ex.options[answer.index] ?? ''
-    if (answer.index === ex.answer) return { correct: true, given, expected: ex.options[ex.answer], feedback: CHILD }
+    if (answer.index === ex.answer) return { correct: true, given, expected: ex.options[ex.answer], feedback: praiseLengua(`reading:${ex.options[ex.answer]}`) }
     return {
       correct: false, given, expected: ex.options[ex.answer], errorType: 'reading',
       feedback: 'Vuelve a leer el texto y busca la frase que responde a la pregunta.',
@@ -85,7 +84,7 @@ export function checkReading(ex: ReadingExercise, answer: Answer): CheckResult {
     const value = normalizeAnswer(answer.value ?? '')
     if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la palabra.' }
     const r = compareText(value, ex.answer, 'ignore-case')
-    if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
+    if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`reading:${ex.answer}`) }
     if (r.accentOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'reading', feedback: '¡Casi! Mira la tilde.' }
     return {
       correct: false, given: value, expected: ex.answer, errorType: 'reading',
@@ -96,7 +95,7 @@ export function checkReading(ex: ReadingExercise, answer: Answer): CheckResult {
   if (answer.type !== 'marks') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca las frases en orden.' }
   const given = answer.marked.map((i) => ex.events[i]).join(' · ') || '—'
   if (answer.marked.length === ex.targets.length && answer.marked.every((v, i) => v === ex.targets[i])) {
-    return { correct: true, given, expected, feedback: CHILD }
+    return { correct: true, given, expected, feedback: praiseLengua(`reading:${expected}`) }
   }
   if (answer.marked.length < ex.targets.length) {
     return { correct: false, given, expected, errorType: 'incomplete', feedback: 'Te faltan frases: sigue con las que quedan.' }
@@ -108,7 +107,7 @@ export function hintsReading(ex: ReadingExercise): Hint[] {
   if (ex.kind === 'lng-read-choice') {
     return [
       { level: 1, text: 'Lee otra vez el texto despacio. ¿Qué frase responde a la pregunta?', visual: 'none' },
-      { level: 2, text: 'Mira las opciones una a una: alguna no aparece en el texto y otra no tiene nada que ver con la pregunta.', visual: 'none' },
+      { level: 2, text: 'Mira las opciones una a una. Descarta las que no salen en el texto.', visual: 'none' },
       { level: 3, text: 'Busca en el texto la frase que habla de eso y compárala con cada opción.', visual: 'none' },
     ]
   }
@@ -123,13 +122,13 @@ export function hintsReading(ex: ReadingExercise): Hint[] {
     return [
       { level: 1, text: 'Lee la pregunta otra vez y busca en el texto la frase donde se habla de eso.', visual: 'none' },
       { level: 2, text: 'Fíjate en lo que hace o cómo es la persona, el animal o la cosa de esa frase.', visual: 'none' },
-      { level: 3, text: 'Busca una palabra que signifique lo mismo que la pregunta y escríbela tal como aparece en el texto.', visual: 'none' },
+      { level: 3, text: 'Busca en el texto la palabra que responde a la pregunta. Escríbela igual que está en el texto.', visual: 'none' },
     ]
   }
   return [
     { level: 1, text: 'Piensa qué pasa primero en la historia y qué pasa al final.', visual: 'none' },
     { level: 2, text: 'Busca las palabras que dicen cuándo pasa algo: primero, después, luego, al final.', visual: 'none' },
-    { level: 3, text: 'Ordena las frases de la primera a la última, como las cuenta el texto.', visual: 'none' },
+    { level: 3, text: 'Toca las frases en orden, de la primera a la última, como las cuenta el texto.', visual: 'none' },
   ]
 }
 

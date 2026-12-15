@@ -22,9 +22,9 @@ export const CHECK_SIGN = 'Esta cuenta puede estar bien o mal. ¿Lo compruebas?'
 
 /** The name of the school's proof for each operation (p1n-02). */
 const PROOF: Record<CheckCalcExercise['op'], string> = {
-  add: 'La prueba: el resultado menos un sumando',
-  sub: 'La prueba: el resultado más lo que se quita',
-  div: 'La prueba: divisor × cociente + resto',
+  add: 'La prueba: al resultado, réstale uno de los números',
+  sub: 'La prueba: suma el resultado y el número que se quita',
+  div: 'La prueba: multiplica el divisor por el cociente y súmale el resto',
 }
 
 /** Whether the engine grades a verdict without the proof written (then the box is optional). Both verdicts are asked

@@ -41,7 +41,7 @@ function CompleteRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
 
   return (
     <section className={s.view} aria-label="Completar la frase" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>{options ? 'Elige la palabra que completa la frase' : 'Escribe la palabra que falta'}</p>
+      <p className={s.prompt}>{options ? 'Toca la palabra que completa la frase' : 'Escribe la palabra que falta'}</p>
       <p className={s.sentence}>
         <span>{before}</span>
         <span className={clsx(s.gap, shown && s.gapFilled)}>{shown || '___'}</span>

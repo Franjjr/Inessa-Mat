@@ -653,7 +653,7 @@ export function genTranslate(rng: Rng): ShapeChoiceExercise {
       question: '¿Cuántas casillas se ha movido la figura de color, y hacia dónde?', figures: [figure], options, answer,
       hints: [
         'Compara la figura de color con la de contorno: ¿hacia qué lado se ha desplazado, sin girar?',
-        'Elige un cuadradito de la figura y cuenta cuántas casillas hay hasta su copia de color, en la misma fila o en la misma columna.',
+        'Elige un cuadradito de la figura. Busca ese mismo cuadradito en la copia de color. Cuenta las casillas que hay entre los dos.',
         example,
       ],
     }
@@ -868,7 +868,7 @@ export function checkArea(ex: AreaExercise, answer: Answer): CheckResult {
   if (v === undefined) return wrongShape(expected)
   if (v === null || !Number.isFinite(v)) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Escribe cuántos cuadraditos ocupa.' }
   if (v === ex.answer) return { correct: true, given: String(v), expected, feedback: '¡Muy bien! Has medido la superficie.' }
-  return { correct: false, given: String(v), expected, errorType: 'other', feedback: '¡Casi! Cuenta fila a fila y ve tachando con el dedo los que ya has contado.' }
+  return { correct: false, given: String(v), expected, errorType: 'other', feedback: 'Cuenta fila a fila y ve tachando con el dedo los que ya has contado.' }
 }
 
 export const AREA_HINTS = [
@@ -881,7 +881,7 @@ export const AREA_HINTS = [
 
 const MISS = {
   right: '¡Muy bien! Lo has visto en la figura.',
-  incomplete: 'Elige una respuesta antes de comprobar.',
+  incomplete: 'Toca una respuesta.',
   cornerNotRight: 'Esa esquina no encaja con la de un papel: mírala otra vez.',
   cornerMissed: 'Te falta alguna esquina recta: compara cada esquina con la de un papel.',
   count: 'Cuenta las esquinas una a una, sin repetir ninguna.',

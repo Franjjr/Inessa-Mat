@@ -35,11 +35,11 @@ describe('resta en columna: el mensaje sigue al método que eligió el niño (3.
     const r = check(makeColumnSub(734, 459), byCarry([5, 8, 3]))
     expect(r).toMatchObject({ correct: false, errorType: 'borrow-forgot' })
     expect(r.feedback).toContain('Te has olvidado de sumar 1 a la cifra de abajo de la casa de al lado')
-    expect(r.feedback).not.toMatch(/Táchala|réstale/)
+    expect(r.feedback).not.toMatch(/Táchala|réstale|lo que le queda/)
   })
   it('el método de pedir prestado conserva su mensaje', () => {
     const r = check(makeColumnSub(734, 459), { type: 'digits', digits: [5, 8, 3], method: 'borrow' })
-    expect(r.feedback).toContain('Táchala')
+    expect(r.feedback).toContain('apunta arriba lo que le queda')
   })
   it('un resultado correcto es correcto con cualquier método', () => {
     expect(check(makeColumnSub(734, 459), { type: 'digits', digits: [5, 7, 2], method: 'carry' }).correct).toBe(true)
@@ -133,11 +133,11 @@ describe('resta: la vecina que presta se nombra con lo que presta (P4-10)', () =
     expect(r.errorType).toBe('borrow-forgot')
     expect(r.feedback).toContain('centena')
     expect(r.feedback).not.toContain('te presta una decena')
-    expect(r.feedback).toBe('La vecina de las centenas te presta 1 centena, que son 10 decenas: tú ganas 10 decenas y ella se queda con 1 menos. ¡Táchala y réstale 1!')
+    expect(r.feedback).toBe('La vecina de las centenas te presta 1 centena. Son 10 decenas para ti. Ella se queda con 1 menos: apunta arriba lo que le queda.')
   })
   it('la decena que presta a las unidades también se nombra: el niño sabe qué casa arreglar (P3PE-13)', () => {
-    expect(check(makeColumnSub(734, 459), dig(385)).feedback).toBe('La vecina de las decenas te presta 1 decena, que son 10 unidades: tú ganas 10 unidades y ella se queda con 1 menos. ¡Táchala y réstale 1!')
-    expect(FEEDBACK.borrowForgot).toBe('Si la vecina te presta, ella se queda con 1 menos. ¡Táchala y réstale 1!')
+    expect(check(makeColumnSub(734, 459), dig(385)).feedback).toBe('La vecina de las decenas te presta 1 decena. Son 10 unidades para ti. Ella se queda con 1 menos: apunta arriba lo que le queda.')
+    expect(FEEDBACK.borrowForgot).toBe('Si la vecina te presta, se queda con 1 menos. Apunta arriba, en su casilla pequeña, lo que le queda.')
   })
 })
 

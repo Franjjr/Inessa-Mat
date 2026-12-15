@@ -38,7 +38,7 @@ export function noBreakSigns(text: string): string {
 }
 
 /** What «Siguiente» says when tapped before the try is settled: the exercise is above, and «No lo sé» is always there. */
-export const TRY_FIRST = 'Primero haz el ejercicio de arriba y pulsa Comprobar. Si no lo sabes, pulsa «No lo sé».'
+export const TRY_FIRST = 'Primero haz el ejercicio de arriba y toca «Comprobar». Si no lo sabes, toca «No lo sé».'
 /** What «Siguiente» says when tapped before an option is chosen. */
 export const CHOOSE_FIRST = 'Primero elige una de las opciones de arriba.'
 

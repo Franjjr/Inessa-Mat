@@ -94,7 +94,7 @@ function ReviewSession({ onDone, onExit }: DailyReviewProps) {
             <p className={s.text}>{host.t(`Has acertado ${correct} de ${total}. ¡Cada repaso te hace más fuerte!`)}</p>
             <div className={s.actions}>
               <Button size="lg" variant="success" onClick={() => onDone({ correct, total, stars })}>
-                {childText(child, 'Continuar')}
+                {childText(child, 'Seguir')}
               </Button>
             </div>
           </div>

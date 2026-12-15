@@ -68,10 +68,10 @@ export function columnPrompt(kind: ColEx['kind'], subMethod: 'borrow' | 'carry')
 export function columnAuxCaption(kind: ColEx['kind'], subMethod: 'borrow' | 'carry'): string {
   if (kind === 'column-sub') {
     return subMethod === 'carry'
-      ? 'Las casillas pequeñas de abajo: aquí apunta la que te llevas (si hace falta).'
-      : 'Las casillas pequeñas de arriba: aquí apunta lo que queda al pedir prestado (si hace falta).'
+      ? 'En las casillas pequeñas de abajo, apunta la que te llevas.'
+      : 'En las casillas pequeñas de arriba, apunta lo que queda al pedir prestado.'
   }
-  return 'Las casillas pequeñas de arriba: aquí apunta la que te llevas (si hace falta).'
+  return 'En las casillas pequeñas de arriba, apunta la que te llevas.'
 }
 
 export default function ColumnView(props: ColumnViewProps) {

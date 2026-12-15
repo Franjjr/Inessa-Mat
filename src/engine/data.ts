@@ -290,8 +290,8 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 
 function judgeChoice(options: string[], expected: number, answer: Answer, wrongFeedback: string): CheckResult {
   const exp = options[expected]
-  if (answer.type !== 'choice') return { correct: false, given: '', expected: exp, errorType: 'other', feedback: 'Elige una de las respuestas.' }
-  if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected: exp, errorType: 'incomplete', feedback: 'Elige una respuesta.' }
+  if (answer.type !== 'choice') return { correct: false, given: '', expected: exp, errorType: 'other', feedback: 'Toca una de las respuestas.' }
+  if (answer.index === null || answer.index === undefined) return { correct: false, given: '?', expected: exp, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   const given = options[answer.index] ?? '?'
   if (answer.index === expected) return { correct: true, given, expected: exp, feedback: '¡Muy bien! Lo has leído bien.' }
   return { correct: false, given, expected: exp, errorType: 'other', feedback: wrongFeedback }
@@ -300,27 +300,27 @@ function judgeChoice(options: string[], expected: number, answer: Answer, wrongF
 export function checkChart(ex: ChartExercise, answer: Answer): CheckResult {
   if (ex.ask === 'most' || ex.ask === 'least') {
     return judgeChoice(ex.options, ex.answer, answer, ex.ask === 'most'
-      ? '¡Casi! Busca la fila o la barra más larga.'
-      : '¡Casi! Busca la fila o la barra más corta.')
+      ? 'Busca la fila o la barra más larga.'
+      : 'Busca la fila o la barra más corta.')
   }
   const expected = String(ex.answer)
   const v = answer.type === 'number' ? answer.value : answer.type === 'numbers' && answer.values.length === 1 ? answer.values[0] : undefined
   if (v === undefined) return { correct: false, given: '', expected, errorType: 'other', feedback: 'Escribe un número.' }
   if (!isNum(v)) return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Escribe el número.' }
   if (v === ex.answer) return { correct: true, given: String(v), expected, feedback: '¡Muy bien! Has leído bien el gráfico.' }
-  let feedback = '¡Casi! Vuelve a contar con el dedo.'
-  if (ex.ask === 'mode') feedback = '¡Casi! Cuenta cuántas veces sale cada número: la moda es el que más veces aparece.'
-  else if (ex.ask === 'freq') feedback = '¡Casi! Cuenta solo las veces que sale ese número, una a una.'
-  else if (ex.ask === 'cell') feedback = '¡Casi! Busca la fila del grupo y la columna de la opción: el número donde se cruzan.'
-  else if (ex.mode === 'pictogram' && ex.per > 1) feedback = `¡Casi! Recuerda que cada dibujo vale ${ex.per}.`
-  else if (ex.ask === 'difference') feedback = '¡Casi! Busca cuánto le falta a la más corta para llegar a la más larga.'
-  else if (ex.ask === 'total') feedback = '¡Casi! Suma lo que tiene cada una, sin dejarte ninguna.'
+  let feedback = 'Vuelve a contar con el dedo.'
+  if (ex.ask === 'mode') feedback = 'Cuenta cuántas veces sale cada número: la moda es el que más veces aparece.'
+  else if (ex.ask === 'freq') feedback = 'Cuenta solo las veces que sale ese número, una a una.'
+  else if (ex.ask === 'cell') feedback = 'Busca la fila del grupo y la columna de la opción: el número donde se cruzan.'
+  else if (ex.mode === 'pictogram' && ex.per > 1) feedback = `Recuerda que cada dibujo vale ${ex.per}.`
+  else if (ex.ask === 'difference') feedback = 'Busca cuánto le falta a la más corta para llegar a la más larga.'
+  else if (ex.ask === 'total') feedback = 'Suma lo que tiene cada una, sin dejarte ninguna.'
   return { correct: false, given: String(v), expected, errorType: 'other', feedback }
 }
 
 export function checkChance(ex: ChanceExercise, answer: Answer): CheckResult {
-  if (ex.ask) return judgeChoice(ex.options, ex.answer, answer, `¡Casi! Cuenta cuántas bolas hay de cada color: gana el que tiene ${ex.ask === 'more' ? 'más' : 'menos'}.`)
-  return judgeChoice(ex.options, ex.answer, answer, '¡Casi! Mira qué bolas hay en la bolsa: ¿hay alguna de ese color? ¿Son todas de ese color?')
+  if (ex.ask) return judgeChoice(ex.options, ex.answer, answer, `Cuenta cuántas bolas hay de cada color: gana el que tiene ${ex.ask === 'more' ? 'más' : 'menos'}.`)
+  return judgeChoice(ex.options, ex.answer, answer, 'Mira qué bolas hay en la bolsa: ¿hay alguna de ese color? ¿Son todas de ese color?')
 }
 
 // ---------------------------------------------------------------- hints

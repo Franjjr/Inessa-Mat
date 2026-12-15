@@ -198,7 +198,7 @@ describe('NodeScreen rewards and passing', () => {
     const after = await getProgress(childId)
     expect(after.worlds.w1.nodes.groups?.done).toBe(false)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Volver a intentarlo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     expect(await screen.findByTestId('activity')).toBeInTheDocument()
   })
 
@@ -208,7 +208,7 @@ describe('NodeScreen rewards and passing', () => {
     activityResult.value = { correct: 4, total: 6, stars: 1, ms: 900 }
     for (let i = 0; i < 3; i++) {
       await userEvent.click(await screen.findByRole('button', { name: 'Terminar actividad' }))
-      if (i < 2) await userEvent.click(await screen.findByRole('button', { name: 'Volver a intentarlo' }))
+      if (i < 2) await userEvent.click(await screen.findByRole('button', { name: 'Inténtalo otra vez' }))
     }
     await userEvent.click(await screen.findByRole('button', { name: 'Seguir por ahora' }))
     expect(await screen.findByTestId('reward')).toBeInTheDocument()
@@ -259,7 +259,7 @@ describe('NodeScreen rewards and passing', () => {
     expect(screen.queryByTestId('reward')).not.toBeInTheDocument()
     expect((await getProgress(childId)).worlds.w7.nodes.review).toBeUndefined()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Volver a intentarlo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     expect(await screen.findByTestId('review')).toBeInTheDocument()
   })
 

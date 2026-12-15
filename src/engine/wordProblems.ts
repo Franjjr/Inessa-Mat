@@ -163,17 +163,17 @@ const EXACT_OPTIONS = ['Sí, es correcta', 'No, no es correcta'] as const
 
 /** The hints of the ordinary proposals: the strategy, the rounding, and a worked example in words (other numbers). */
 const SENSE_HINTS: [string, string, string] = [
-  'Antes de calcular, piensa si la respuesta tiene un tamaño razonable para lo que cuenta el cuento.',
-  'Redondea los números del cuento a decenas o a centenas, haz la cuenta de cabeza y mira si la respuesta que dan está cerca de ese resultado o muy lejos.',
+  'Antes de hacer la cuenta, piensa: ¿puede ser tan grande o tan pequeña la respuesta, con lo que pasa en la historia?',
+  'Redondea los números de la historia a decenas o a centenas. Haz la cuenta de cabeza. ¿La respuesta de Lumi está cerca de tu resultado o muy lejos?',
   'Ejemplo con otros números: dos mil más tres mil son unos cinco mil; diez mil sería demasiado. Compara igual la respuesta con esa cuenta redondeada.',
 ]
 
 /** The hints of a close proposal (a forgotten carry, a digit slip): rounding cannot tell it apart, so the method is the full calculation.
     The worked examples use thousands only, which no story gives (a story's result is under 2 000), so they never spell out an answer. */
 const SENSE_HINTS_CLOSE: [string, string, string] = [
-  'Antes de calcular, piensa si la respuesta tiene un tamaño razonable para lo que cuenta el cuento.',
+  'Antes de hacer la cuenta, piensa: ¿puede ser tan grande o tan pequeña la respuesta, con lo que pasa en la historia?',
   'Haz la cuenta completa, columna a columna y sin redondear, y compara con la respuesta. Fíjate sobre todo en las cifras donde más se suele fallar.',
-  'Ejemplo con otros números: dos mil más dos mil son cuatro mil. La estimación solo sirve para ver el tamaño; la cuenta completa da el resultado.',
+  'Ejemplo con otros números: dos mil más dos mil son cuatro mil. Redondear sirve para ver si la respuesta es más o menos así. El número exacto sale con la cuenta completa.',
 ]
 
 /** A wrong answer for the story, and whether it is close to the right result. Absurd ones: off by an order of magnitude
@@ -268,14 +268,14 @@ export function buildSense(rng: Rng): SenseProblem {
 /** Grades a word:sense answer: the option tapped against the right one. */
 export function checkSense(ex: ShapeChoiceExercise, answer: Answer): CheckResult {
   const expected = ex.options[ex.answer]
-  if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: '¿Me lo escribes otra vez?' }
+  if (answer.type !== 'choice') return { correct: false, given: '', expected, errorType: 'other', feedback: 'Toca una de las respuestas.' }
   if (answer.index === null || answer.index === undefined) {
-    return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Elige una respuesta antes de comprobar.' }
+    return { correct: false, given: '?', expected, errorType: 'incomplete', feedback: 'Toca una respuesta.' }
   }
   const given = ex.options[answer.index] ?? '?'
   if (answer.index === ex.answer) return { correct: true, given, expected, feedback: '¡Muy bien! Has comparado la respuesta con el cuento.' }
   return {
     correct: false, given, expected, errorType: 'other',
-    feedback: '¡Casi! Haz la cuenta completa y compara con la respuesta que da Lumi.',
+    feedback: 'Haz la cuenta completa y compara con la respuesta que da Lumi.',
   }
 }

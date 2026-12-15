@@ -63,13 +63,13 @@ describe('column calculations explain themselves (P3PE-13)', () => {
   it('the names of the columns are always on top, whole words', () => {
     const { container } = render(<ColumnView exercise={makeColumnAdd([368, 257])} onAnswered={() => {}} showFeedback={false} />)
     for (const name of ['unidades', 'decenas', 'centenas']) expect(screen.getByText(name)).toBeTruthy()
-    expect(container.querySelector('[data-aux-caption]')?.textContent).toBe('Las casillas pequeñas de arriba: aquí apunta la que te llevas (si hace falta).')
+    expect(container.querySelector('[data-aux-caption]')?.textContent).toBe('En las casillas pequeñas de arriba, apunta la que te llevas.')
   })
 
   it('the subtraction statement says where to start and what to do when the top digit is smaller', () => {
     expect(columnPrompt('column-sub', 'borrow')).toMatchInlineSnapshot(`"Resta en columna. Empieza por la derecha, por las unidades. Si arriba hay menos que abajo, pide 1 a la vecina."`)
     expect(columnPrompt('column-sub', 'carry')).toMatchInlineSnapshot(`"Resta en columna. Empieza por la derecha, por las unidades. Si arriba hay menos que abajo, pon un 1 delante y me llevo una abajo."`)
-    expect(columnAuxCaption('column-sub', 'carry')).toMatch(/^Las casillas pequeñas de abajo/)
+    expect(columnAuxCaption('column-sub', 'carry')).toMatch(/^En las casillas pequeñas de abajo/)
     const { container } = render(<ColumnView exercise={makeColumnSub(704, 258)} onAnswered={() => {}} showFeedback={false} method="borrow" />)
     expect(container.querySelector('.ex-prompt')?.textContent).toBe(columnPrompt('column-sub', 'borrow'))
   })
@@ -124,11 +124,11 @@ describe('texts of the screens (P3PE-17)', () => {
     expect(container.textContent).not.toContain('¿? ')
   })
 
-  it('equation, same or not: «¿Valen lo mismo los dos lados? Toca = si valen lo mismo, o ≠ si no»', () => {
+  it('equation, same or not: «¿Valen lo mismo los dos lados? Toca el signo = si valen lo mismo, o el signo ≠ si no valen lo mismo»', () => {
     const ex: EquationExercise = { id: 'eq:same', kind: 'equation', skill: 'eq:flex', difficulty: 2, mode: 'same', left: [5, '+', 3], right: [4, '+', 4], answer: '=' }
     const { container } = render(<EquationView exercise={ex} onAnswered={() => {}} showFeedback={false} />)
     expect(container.querySelector('.ex-prompt')?.textContent).toMatchInlineSnapshot(`"¿Valen lo mismo los dos lados?"`)
-    expect(container.querySelector('.ex-prompt-sub')?.textContent).toMatchInlineSnapshot(`"Toca = si valen lo mismo, o ≠ si no."`)
+    expect(container.querySelector('.ex-prompt-sub')?.textContent).toMatchInlineSnapshot(`"Toca el signo = si valen lo mismo, o el signo ≠ si no valen lo mismo."`)
   })
 
   it('setting the clock with «menos»: the short hand is almost on the number of the phrase (H8)', () => {

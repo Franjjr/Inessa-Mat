@@ -179,12 +179,12 @@ describe('messages: praise, the mirror, the zero, carrying and the division', ()
 
   it('«me llevo una» has its own message, apart from «pedir prestado»', () => {
     expect(FEEDBACK.carryForgotSub).toBe('Te has olvidado de sumar 1 a la cifra de abajo de la casa de al lado. ¡Me llevo una!')
-    expect(FEEDBACK.borrowForgot).toContain('Táchala')
-    expect(FEEDBACK.carryForgotSub).not.toContain('Táchala')
+    expect(FEEDBACK.borrowForgot).toContain('lo que le queda')
+    expect(FEEDBACK.carryForgotSub).not.toContain('lo que le queda')
   })
 
   it('the wrong-answer messages say the trick after «Prueba el truco.» with no label in front of it', () => {
-    expect(FEEDBACK.factWrong(strategyForFact(3, 3))).toBe('¡Casi! Prueba el truco. El doble de 3, y otro 3 más.')
+    expect(FEEDBACK.factWrong(strategyForFact(3, 3))).toBe('Ese no es. Prueba el truco. El doble de 3, y otro 3 más.')
     expect(FEEDBACK.factNeighbour(49, 7, 7, strategyForFact(7, 8))).not.toMatch(/: [^ ]+: /)
     expect(FEEDBACK.factNeighbour(49, 7, 7, strategyForFact(7, 8))).toContain('de la tabla del 7. Prueba el truco. Parte el 8 en 5 y 3')
   })
@@ -195,7 +195,7 @@ describe('messages: praise, the mirror, the zero, carrying and the division', ()
     expect(FEEDBACK.remainderWrong(17, 15)).not.toMatch(/cociente/)
     expect(FEEDBACK.divisionReversed).not.toMatch(/cociente/)
     expect(FEEDBACK.quotientTooSmall).not.toMatch(/cociente/)
-    expect(FEEDBACK.quotientTooSmall).toBe('¡Todavía cabe una vez más! Prueba con uno más en lo que sale en cada grupo.')
+    expect(FEEDBACK.quotientTooSmall).toBe('¡Todavía cabe una vez más! Prueba a dar uno más a cada grupo.')
   })
 })
 

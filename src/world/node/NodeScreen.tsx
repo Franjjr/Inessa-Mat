@@ -355,12 +355,12 @@ function NotYetPassed({ correct, total, canMoveOn, onRetry, onReview, onMoveOn, 
   return (
     <div className={s.missing}>
       <Card>
-        <p className={s.missingText}>¡Casi lo tienes!</p>
+        <p className={s.missingText}>¡Sigue practicando!</p>
         <p className={s.missingText}>
-          {`Has acertado ${correct} de ${total}. Para seguir al siguiente paso hacen falta ${need}. Repasa lo que te ha costado y vuelve a intentarlo.`}
+          {`Has acertado ${correct} de ${total}. Para pasar al siguiente paso necesitas ${need}. Repasa lo que te ha costado y vuelve a intentarlo.`}
         </p>
         {onReview && <Button variant="secondary" onClick={onReview}>Repasar con Lumi</Button>}
-        <Button onClick={onRetry}>Volver a intentarlo</Button>
+        <Button onClick={onRetry}>Inténtalo otra vez</Button>
         {canMoveOn && <Button variant="ghost" onClick={onMoveOn}>Seguir por ahora</Button>}
         <Button variant="ghost" onClick={onExit}>Volver al mapa</Button>
       </Card>

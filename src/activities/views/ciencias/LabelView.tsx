@@ -47,7 +47,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
   // What a tap on Comprobar says while a gap is empty: which one (its number is on the drawing).
   const firstEmpty = facts.findIndex((f) => f.trim() === '')
   const gapName = ex.zones.length > 1 ? `hueco ${firstEmpty + 1}` : 'hueco'
-  const missing = bank ? `Te falta poner una palabra en el ${gapName}.` : `Te falta escribir el nombre del ${gapName}.`
+  const missing = bank ? `Te falta una palabra en el ${gapName}. Toca una palabra y después ese hueco.` : `Te falta el ${gapName}: tócalo y escribe su nombre.`
   const inArt = hasArt(ex.topic) && ex.zones.every((z) => labelZonesOf(ex.topic).includes(z))
 
   // After a mistake the drawing shows the right names and each gap says whether it was right.
@@ -110,7 +110,7 @@ function LabelRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
 
   return (
     <section className={s.view} aria-label="Poner nombre al dibujo" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>{bank ? 'Pon cada palabra en su hueco' : 'Escribe el nombre de cada hueco'}</p>
+      <p className={s.prompt}>{bank ? 'Toca una palabra y después su hueco' : 'Toca un hueco y escribe su nombre'}</p>
       {/* Writing: the drawing and the keyboard side by side on a short landscape screen (Ciencias.module.css), so the gap
           she fills and the keys are both in view. */}
       <div className={bank ? s.contents : s.writeLayout}>

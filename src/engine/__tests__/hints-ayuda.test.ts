@@ -84,7 +84,7 @@ describe('division hints', () => {
     expect(hintsFor(makeDivision3(5248, 8))[2].text).toContain('Mira la primera cifra, 5: el 8 no cabe. Coge dos cifras: 52.')
     expect(hintsFor(makeDivision3(894, 3))[2].text).toContain('en el 8')
     expect(hintsFor(makeDivision3(8940, 3))[2].text).toContain('en el 8')
-    expect(hintsFor(makeDivision3(894, 3))[0].text).toBe('Empieza por la izquierda: coge las cifras que hagan falta para que quepa el número entre el que repartes (el divisor).')
+    expect(hintsFor(makeDivision3(894, 3))[0].text).toBe('Empieza por la izquierda. Coge las cifras que hagan falta para que quepa el divisor, el número entre el que repartes.')
   })
 
   it('no division hint says «arriba» or «fila», and «galera sin restas» does not speak of subtracting', () => {
@@ -136,12 +136,13 @@ describe('division hints', () => {
     }
   })
 
-  it('no division hint uses «dividendo», «divisor», «cociente» or «resto» without explaining it in brackets', () => {
+  it('no division hint uses «dividendo», «divisor», «cociente» or «resto» without explaining it', () => {
     const kinds: ExerciseKind[] = ['division', 'fact-div', 'word-problem']
     for (let seed = 1; seed <= 20; seed++) {
       for (const ex of generate({ kinds }, 6, { rng: createRng(seed) })) {
         for (const h of texts(ex)) {
-          const bare = h.replace(/\([^)]*\)/g, '')
+          // Explained in brackets or right after it («el divisor, el número entre el que repartes»).
+          const bare = h.replace(/\([^)]*\)/g, '').replace(/divisor, el número entre el que repartes/gi, '')
           expect(bare, `${ex.id}: ${h}`).not.toMatch(/dividendo|divisor|cociente|resto/i)
         }
       }
@@ -153,13 +154,13 @@ describe('column hints', () => {
   it('a borrow names the lending column: 841 − 390 borrows 1 centena, which is 10 decenas', () => {
     const hs = texts(makeColumnSub(841, 390))
     expect(hs[1]).toContain('centena')
-    expect(hs[1]).toContain('La vecina de las centenas te presta 1 centena, que son 10 decenas')
+    expect(hs[1]).toContain('La vecina de las centenas te presta 1 centena. Son 10 decenas para ti.')
   })
 
   it('«me llevo una» says what to write, without «no te quedes parado»', () => {
     const hs = texts(makeColumnSub(352, 127), {}, 'carry')
     expect(hs[1]).not.toContain('no te quedes parado')
-    expect(hs[1]).toBe('Si arriba hay menos que abajo, pon un 1 delante del de arriba (suma 10) y escribe un 1 pequeño junto a la cifra de abajo de la casa siguiente.')
+    expect(hs[1]).toBe('Si arriba hay menos que abajo, pon un 1 delante del número de arriba: así le sumas 10. Luego escribe un 1 pequeño junto a la cifra de abajo de la casa de al lado.')
   })
 
   it('a column multiplication is worked house by house: 525 × 8 never says «52 × 8»', () => {

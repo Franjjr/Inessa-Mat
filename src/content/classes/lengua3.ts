@@ -54,26 +54,26 @@ const sustantivo = clase({
   topicId: 'lng-sustantivo',
   title: 'Sustantivos: nombres, género y número',
   para: [
-    show('lng-sentence', sen('Mi globo se llama Pepa.'), 'Hoy {pet} ha comprado un globo en la feria y lo ha llamado Pepa. El globo no contesta.'),
-    show('lng-sentence', sen('¿Pepa es un nombre de cosa o de persona?'), 'Lumi pregunta: ¿Pepa es el nombre de una cosa o de una persona? Para saberlo, hay que mirar.'),
+    show('lng-sentence', sen('Mi globo se llama Pepa.'), 'En la feria hay cien globos rojos. {pet} compra uno y, para no perderlo, le pone un nombre: Pepa.'),
+    show('lng-sentence', sen('un globo · Pepa'), '«Globo» sirve para todos los globos. «Pepa» es solo el suyo. Las dos palabras son sustantivos.'),
   ],
   ejemplo: [
-    show('lng-sentence', sen('El perro come pan en el parque.', 'perro', 'noun'), 'Los sustantivos nombran cosas, animales, personas y lugares. «Perro» sirve para todos los perros.'),
-    show('lng-sentence', sen('El perro come pan en el parque.', 'pan', 'noun'), 'Pan también es un sustantivo común, porque nombra algo que se puede comer.'),
+    show('lng-sentence', sen('El perro come pan en el parque.', 'perro', 'noun'), 'Los sustantivos nombran personas, animales, cosas y lugares. «Perro» es un sustantivo común: sirve para todos los perros.'),
+    show('lng-sentence', sen('El perro come pan en el parque.', 'pan', 'noun'), 'Pan también es un sustantivo común: con «pan» nombramos cualquier pan.'),
     show('lng-sentence', sen('Lucía vive en Madrid.', 'Lucía', 'noun'), 'Lucía es un nombre propio: nombra a una sola persona y empieza con mayúscula.'),
     show('lng-sentence', sen('La gata duerme en la cama.', 'gata', 'noun'), 'Gata es femenino: va con la. Gato es masculino: va con el.'),
     show('lng-sentence', sen('Las gatas duermen juntas.', 'gatas', 'noun'), 'Gatas está en plural, porque hay más de una. Gata está en singular.'),
   ],
   guiada: [
-    tryIt('lng-sentence', rule('¿Común o propio? ¿Él o ella? ¿Uno o muchos?'), '¡Te toca! ¿El nombre es de una persona concreta, o sirve para muchas cosas?', { skills: [lenguaSkill('gram', 'sustantivo', 'clase')] }),
-    tryIt('lng-sentence', rule('¿Común o propio? ¿Él o ella? ¿Uno o muchos?'), '¡Otra! Piensa si el nombre es de una sola persona, lugar o cosa concreta.', { skills: [lenguaSkill('gram', 'sustantivo', 'clase')] }),
+    tryIt('lng-sentence', rule('¿Común o propio? ¿El o la? ¿Uno o varios?'), '¡Te toca! ¿El nombre sirve para todos, o es de uno solo?', { skills: [lenguaSkill('gram', 'sustantivo', 'clase')] }),
+    tryIt('lng-sentence', rule('¿Común o propio? ¿El o la? ¿Uno o varios?'), '¡Otra! Piensa si el nombre es de una sola persona, de un solo lugar o de una sola cosa.', { skills: [lenguaSkill('gram', 'sustantivo', 'clase')] }),
   ],
   sola: [
-    tryIt('lng-sentence', rule('¿Común o propio? ¿Él o ella? ¿Uno o muchos?'), '¡Tu turno! Fíjate si el nombre va con el o con la.', { skills: [lenguaSkill('gram', 'sustantivo', 'genero')] }),
-    tryIt('lng-sentence', rule('¿Común o propio? ¿Él o ella? ¿Uno o muchos?'), '¡Tu turno! Escribe el nombre como te pida la pregunta.', { skills: [lenguaSkill('gram', 'sustantivo', 'genero')], kinds: ['lng-transform'] }),
-    tryIt('lng-sentence', rule('¿Común o propio? ¿Él o ella? ¿Uno o muchos?'), '¡Tu turno! ¿Hay uno o hay varios?', { skills: [lenguaSkill('gram', 'sustantivo', 'numero')] }),
+    tryIt('lng-sentence', rule('¿Común o propio? ¿El o la? ¿Uno o varios?'), '¡Tu turno! Fíjate si el nombre va con el o con la.', { skills: [lenguaSkill('gram', 'sustantivo', 'genero')] }),
+    tryIt('lng-sentence', rule('¿Común o propio? ¿El o la? ¿Uno o varios?'), '¡Tu turno! Escribe el nombre como te pida la pregunta.', { skills: [lenguaSkill('gram', 'sustantivo', 'genero')], kinds: ['lng-transform'] }),
+    tryIt('lng-sentence', rule('¿Común o propio? ¿El o la? ¿Uno o varios?'), '¡Tu turno! ¿Hay uno o hay varios?', { skills: [lenguaSkill('gram', 'sustantivo', 'numero')] }),
   ],
-  cierre: show('lng-sentence', sen('Lucía compra pan para el perro.', 'Lucía', 'noun'), 'Los sustantivos nombran cosas y personas; los propios llevan mayúscula, y todos tienen género y número.'),
+  cierre: show('lng-sentence', sen('Lucía compra pan para el perro.', 'Lucía', 'noun'), 'La regla: los comunes sirven para todos y los propios, como Pepa, para uno solo, con mayúscula. Y todos tienen género y número.'),
 })
 
 const clasesSustantivo = clase({
@@ -88,8 +88,8 @@ const clasesSustantivo = clase({
     show('lng-sentence', sen('La oveja come hierba.', 'oveja', 'noun'), 'Oveja es un sustantivo individual: nombra a un solo animal.'),
     show('lng-sentence', sen('El rebaño come hierba.', 'rebaño', 'noun'), 'Rebaño es un sustantivo colectivo: en singular, nombra a un grupo de ovejas.'),
     show('lng-sentence', sen('El enjambre vuela hacia la flor.', 'enjambre', 'noun'), 'Con abejas pasa lo mismo: muchas abejas forman un enjambre. Enjambre es colectivo.'),
-    show('lng-sentence', sen('La mesa es de madera.', 'mesa', 'noun'), 'Ahora otra forma de mirar los nombres: la mesa se puede ver y tocar. Es un sustantivo concreto.'),
-    show('lng-sentence', sen('Siento mucha alegría.', 'alegría', 'noun'), 'La alegría no se puede tocar: se siente por dentro. Es un sustantivo abstracto, como el miedo o la amistad.'),
+    show('lng-sentence', sen('La cama es blandita.', 'cama', 'noun'), 'Hay otra forma de mirar los nombres. La cama de {pet} se puede ver y tocar: es un sustantivo concreto.'),
+    show('lng-sentence', sen('Siento mucha alegría.', 'alegría', 'noun'), 'Por fin, {pet} se duerme con alegría. La alegría no se puede tocar: se siente por dentro. Es un sustantivo abstracto.'),
   ],
   guiada: [
     tryIt('lng-sentence', rule('Individual: uno · Colectivo: un grupo'), '¡Te toca! ¿La palabra nombra a uno solo o a un grupo?', { skills: [lenguaSkill('gram', 'sustantivo', 'colectivo')], kinds: ['lng-classify'] }),
@@ -97,10 +97,10 @@ const clasesSustantivo = clase({
   ],
   sola: [
     tryIt('lng-sentence', rule('Individual: uno · Colectivo: un grupo'), '¡Tu turno! Empareja a cada uno con su grupo.', { skills: [lenguaSkill('gram', 'sustantivo', 'colectivo')], kinds: ['lng-pair-words'] }),
-    tryIt('lng-sentence', rule('Concreto: se toca · Abstracto: se siente o se piensa'), '¡Tu turno! ¿Lo puedes tocar o solo lo sientes?', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-classify'] }),
-    tryIt('lng-sentence', rule('Concreto: se toca · Abstracto: se siente o se piensa'), '¡Tu turno! Sin pistas: busca la palabra de la clase que te piden.', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-pair-words'] }),
+    tryIt('lng-sentence', rule('Concreto: se ve o se toca · Abstracto: se siente o se piensa'), '¡Tu turno! ¿Lo puedes ver o tocar, o solo lo sientes?', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-classify'] }),
+    tryIt('lng-sentence', rule('Concreto: se ve o se toca · Abstracto: se siente o se piensa'), '¡Tu turno! Sin pistas: busca la palabra de la clase que te piden.', { skills: [lenguaSkill('gram', 'sustantivo', 'abstracto')], kinds: ['lng-pair-words'] }),
   ],
-  cierre: show('lng-sentence', sen('oveja → rebaño · mesa · alegría'), 'La regla: individual es uno y colectivo es un grupo; concreto se puede tocar y abstracto solo se siente o se piensa.'),
+  cierre: show('lng-sentence', sen('oveja → rebaño · cama · alegría'), 'La regla: individual es uno y colectivo es un grupo. Concreto se puede ver o tocar, y abstracto solo se siente o se piensa.'),
 })
 
 const articulo = clase({
@@ -134,7 +134,7 @@ const adjetivo = clase({
   topicId: 'lng-adjetivo',
   title: 'El adjetivo: cómo es',
   para: [
-    show('lng-sentence', sen('Mi globo es bonito.'), '{pet} describe a todos los invitados con una sola palabra: «bonito». ¡Hasta el cubo de la basura!'),
+    show('lng-sentence', sen('Mi globo es bonito.'), '{pet} lo describe todo con la misma palabra: el globo es bonito, la tarta es bonita… ¡y hasta el cubo de la basura es bonito!'),
     show('lng-sentence', sen('El globo es rojo, redondo y ligero.', 'rojo', 'adj'), 'Lumi le enseña otras palabras para describir. Los adjetivos dicen cómo es un nombre.'),
   ],
   ejemplo: [
@@ -151,7 +151,7 @@ const adjetivo = clase({
     tryIt('lng-sentence', rule('Dice cómo es: color, tamaño, forma'), '¡Tu turno! Escribe la palabra cambiada como te pida la pregunta.', { skills: [lenguaSkill('gram', 'adjetivo')], kinds: ['lng-transform'] }),
     tryIt('lng-sentence', rule('Dice cómo es: color, tamaño, forma'), '¡Tu turno! Fíjate si el nombre es de uno o de varios.', { skills: [lenguaSkill('gram', 'adjetivo')], kinds: ['lng-transform'] }),
   ],
-  cierre: show('lng-sentence', sen('Las casas son grandes y blancas.', 'grandes', 'adj'), 'El adjetivo dice cómo es el nombre, y concuerda con él en género y en número.'),
+  cierre: show('lng-sentence', sen('Las casas son grandes y blancas.', 'grandes', 'adj'), 'La regla: el adjetivo dice cómo es el nombre, y va a juego con él en género y en número.'),
 })
 
 const concordancia = clase({
@@ -159,8 +159,8 @@ const concordancia = clase({
   topicId: 'lng-concordancia',
   title: 'Concordancia: sustantivo y adjetivo',
   para: [
-    show('lng-sentence', sen('Se venden las casas blanco.'), 'Hoy {pet} escribe un cartel para la feria: «Se venden las casas blanco». A Lumi le chirrían los oídos.'),
-    show('lng-sentence', sen('Se venden las casas blancas.', 'blancas', 'adj'), 'Lumi lo arregla: casas es femenino y plural, así que el adjetivo también: blancas. Eso es la concordancia.'),
+    show('lng-sentence', sen('Se venden las casas blanco.'), 'Hoy {pet} escribe un cartel para la feria: «Se venden las casas blanco». A Lumi le suena fatal.'),
+    show('lng-sentence', sen('Se venden las casas blancas.', 'blancas', 'adj'), 'Lumi lo arregla: casas es femenino y plural, y blancas también. Las palabras van a juego, como un par de calcetines. Eso es la concordancia.'),
   ],
   ejemplo: [
     show('lng-sentence', sen('La casa blanca.', 'blanca', 'adj'), 'Casa es femenino y singular: la y blanca van igual que ella.'),
@@ -186,7 +186,7 @@ const verbo = clase({
   topicId: 'lng-verbo',
   title: 'El verbo: presente, pasado y futuro',
   para: [
-    show('lng-sentence', sen('Quiere saltar la valla.'), 'Hoy {pet} quiere saltar la valla, pero una mariposa lo distrae y el salto se queda a medias.'),
+    show('lng-sentence', sen('Quiere saltar la valla.'), 'Hoy {pet} quiere saltar la valla, pero una mariposa {pg:la|lo} distrae y el salto se queda a medias.'),
     show('lng-sentence', sen('Hoy salta, ayer saltó, mañana saltará.'), 'Lumi dice que el verbo cambia de forma para contar cuándo pasa la acción: ahora, antes o después.'),
   ],
   ejemplo: [
@@ -265,8 +265,8 @@ const cqu = clase({
   topicId: 'lng-c-qu',
   title: 'c y qu',
   para: [
-    show('lng-word', wd('queso', 'que-so', 'que'), 'Hoy {pet} escribe la lista de la compra. La c y la qu se pelean por la e, ¡y nadie gana!'),
-    show('lng-sentence', sen('ca · co · cu  ·  que · qui'), 'Lumi pone paz: la c suena «k» delante de a, o y u; la qu suena igual delante de e e i.'),
+    show('lng-word', wd('queso', 'que-so', 'que'), 'Hoy {pet} quiere escribir «queso» en la nota de la merienda y pone «ceso». Lumi lo lee en voz alta… ¡y empieza como «cena»!'),
+    show('lng-sentence', sen('ca · co · cu  ·  que · qui'), 'Lumi lo arregla: el sonido «k» se escribe con c delante de a, o y u, y con qu delante de e y de i.'),
   ],
   ejemplo: [
     show('lng-word', wd('casa', 'ca-sa', 'ca'), 'Delante de a, o y u, el sonido «k» se escribe con c: ca-sa.'),
@@ -282,7 +282,7 @@ const cqu = clase({
     tryIt('lng-sentence', rule('Mira la vocal que viene después de la letra que falta.'), '¡Tu turno! Cuidado con la u de que y qui: es muda.', { skills: [lenguaSkill('orto', 'c-qu')] }),
     tryIt('lng-sentence', rule('Mira la vocal que viene después de la letra que falta.'), '¡Tu turno! Sin pistas: mira la vocal que viene después.', { skills: [lenguaSkill('orto', 'c-qu')] }),
   ],
-  cierre: show('lng-word', wd('queso', 'que-so', 'que'), 'Delante de a, o y u se escribe c, y delante de e e i se escribe qu.'),
+  cierre: show('lng-word', wd('queso', 'que-so', 'que'), 'La regla: ca, co, cu, con c; que, qui, con qu. Y en que y qui, la u no suena.'),
 })
 
 const zC = clase({
@@ -291,7 +291,7 @@ const zC = clase({
   title: 'z y c',
   para: [
     show('lng-word', wd('zapato', 'za-pa-to', 'za'), 'Hoy {pet} escribe «zapato» y «cielo», y las dos empiezan con el mismo sonido. ¿Con zeta o con ce?'),
-    show('lng-sentence', sen('za · zo · zu  ·  ce · ci'), 'Lumi tiene la clave: con a, o y u se escribe z; con e y con i se escribe c.'),
+    show('lng-sentence', sen('za · zo · zu  ·  ce · ci'), 'Lumi tiene una canción: za, zo, zu; ce, ci. Con a, o y u, se escribe z; con e y con i, se escribe c.'),
   ],
   ejemplo: [
     show('lng-word', wd('zapato', 'za-pa-to', 'za'), 'Delante de a, o y u, el sonido se escribe con z: za-pa-to.'),
@@ -416,14 +416,15 @@ const signos = clase({
   topicId: 'lng-signos',
   title: 'Punto, coma, ¿? y ¡!',
   para: [
-    show('lng-sentence', sen('hoy hace sol vamos al parque'), 'Hoy {pet} manda a Lumi un mensaje sin signos: «hoy hace sol vamos al parque». ¿Invitación o grito?'),
+    show('lng-sentence', sen('hoy hace sol vamos al parque'), 'Hoy {pet} manda a Lumi un mensaje sin signos: «hoy hace sol vamos al parque». ¿Es una pregunta o una orden? ¡Sin signos no se sabe!'),
     show('lng-sentence', sen('Hoy hace sol. ¿Vamos al parque?'), 'Lumi le ayuda a ponerlos. Los signos cambian cómo se lee la frase, como una voz que para o pregunta.'),
   ],
   ejemplo: [
-    show('lng-sentence', sen('Hoy hace sol.', '.'), 'El punto (.) va al final de una frase y la voz para.'),
-    show('lng-sentence', sen('Hoy hace sol, vamos al parque.', ','), 'La coma (,) hace una pausa corta dentro de la frase.'),
-    show('lng-sentence', sen('¿Vienes al parque?'), 'Las preguntas empiezan con ¿ y acaban con ?, y la voz sube al final.'),
-    show('lng-sentence', sen('¡Qué sorpresa!'), 'Las exclamaciones empiezan con ¡ y acaban con !, y la voz se nota más.'),
+    show('lng-sentence', sen('Hoy hace sol.', '.'), 'El punto va al final de la frase: ahí la voz para.'),
+    show('lng-sentence', sen('Compro pan, leche y huevos.', ','), 'La coma hace una pausa corta. Separa las cosas de una lista: pan, leche y huevos. Antes de la y no va coma.'),
+    show('lng-sentence', sen('Pablo, ven aquí.', ','), 'También va coma cuando llamamos a alguien por su nombre: Pablo, ven aquí.'),
+    show('lng-sentence', sen('¿Vienes al parque?'), 'Las preguntas llevan ¿ al principio y ? al final. La voz sube.'),
+    show('lng-sentence', sen('¡Qué sorpresa!'), 'Las exclamaciones llevan ¡ al principio y ! al final. La voz dice sorpresa, alegría o enfado.'),
   ],
   guiada: [
     tryIt('lng-sentence', rule('Lee la frase con voz: ¿para, pregunta o se alegra?'), '¡Te toca! Escribe la frase con sus signos.', { skills: [lenguaSkill('orto', 'signos', 'punto')] }),
@@ -434,7 +435,7 @@ const signos = clase({
     tryIt('lng-sentence', rule('Lee la frase con voz: ¿para, pregunta o se alegra?'), '¡Tu turno! Recuerda: las preguntas se abren con ¿.', { skills: [lenguaSkill('orto', 'signos', 'pregunta')] }),
     tryIt('lng-sentence', rule('Lee la frase con voz: ¿para, pregunta o se alegra?'), '¡Tu turno! Sin pistas: pon todos los signos.', { skills: [lenguaSkill('orto', 'signos', 'exclamacion')] }),
   ],
-  cierre: show('lng-sentence', sen('¡Qué bien, Lumi! ¿Vienes al parque?'), 'El punto para, la coma pausa, y ¿? y ¡! marcan pregunta y exclamación (sorpresa, alegría, enfado).'),
+  cierre: show('lng-sentence', sen('¡Qué bien, Lumi! ¿Vienes al parque?'), 'La regla: el punto para y la coma hace una pausa. Las preguntas y las exclamaciones llevan signo al principio y al final.'),
 })
 
 /* ------------------------------------------------------------------ vocabulario */
@@ -552,10 +553,13 @@ const prefijosSufijos = clase({
   ],
   ejemplo: [
     show('lng-word', wd('deshacer', 'des+hacer', 'des'), 'El prefijo va delante de la palabra. Des- quiere decir lo contrario: deshacer es lo contrario de hacer.'),
-    show('lng-word', wd('rehacer', 're+hacer', 're'), 'Misma palabra, otro prefijo: re- quiere decir otra vez. Rehacer es hacer otra vez.'),
+    show('lng-word', wd('rehacer', 're+hacer', 're'), 'Ahora {pet} tiene que rehacer la cama. Re- quiere decir otra vez: rehacer es hacer otra vez.'),
     show('lng-word', wd('imposible', 'im+posible', 'im'), 'In- también dice lo contrario. Delante de p y de b se escribe im-: imposible, como en campana.'),
+    show('lng-word', wd('precalentar', 'pre+calentar', 'pre'), 'Pre- quiere decir antes: precalentar el horno es calentarlo antes de cocinar.'),
+    show('lng-word', wd('submarino', 'sub+marino', 'sub'), 'Sub- quiere decir debajo: el submarino navega por debajo del mar.'),
     show('lng-word', wd('zapatero', 'zapat+ero', 'ero'), 'Los sufijos van al final. Zapato pierde su última vocal y toma -ero: el zapatero arregla zapatos.'),
     show('lng-word', wd('zapatería', 'zapat+ería', 'ería'), 'Misma palabra, otro sufijo: con -ería es la tienda donde se venden zapatos.'),
+    show('lng-word', wd('pianista', 'pian+ista', 'ista'), 'Con -ista nombramos a una persona: el pianista toca el piano. Con -dor, igual: el jugador juega.'),
     show('lng-word', wd('miedoso', 'mied+oso', 'oso'), 'Con -oso, la palabra dice que alguien tiene mucho de algo: un miedoso tiene mucho miedo.'),
   ],
   guiada: [
@@ -567,7 +571,7 @@ const prefijosSufijos = clase({
     tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Tu turno! Ahora el trocito va al final: busca el sufijo.', { skills: [lenguaSkill('voc', 'sufijos')] }),
     tryIt('lng-sentence', rule('Delante: des-, in-, re-, pre-, sub- · Detrás: -ero, -ería, -dor, -ista, -oso'), '¡Tu turno! Sin pistas: ¿qué nombra la palabra con su sufijo?', { skills: [lenguaSkill('voc', 'sufijos')] }),
   ],
-  cierre: show('lng-sentence', sen('des + hacer · zapat + ero'), 'La regla: el prefijo va delante y el sufijo, detrás, y los dos cambian lo que quiere decir la palabra.'),
+  cierre: show('lng-sentence', sen('des + hacer · zapat + ero'), 'La regla: el prefijo va delante, porque pre quiere decir antes. El sufijo va detrás. Los dos cambian lo que quiere decir la palabra.'),
 })
 
 const compuestas = clase({

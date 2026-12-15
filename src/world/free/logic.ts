@@ -78,7 +78,7 @@ export function tableDrill(table: number): ActivityConfig {
   return {
     kind: 'facts',
     title: `La tabla del ${table}`,
-    instructions: 'Resuelve cada multiplicación. Si necesitas ayuda, usa el truco.',
+    instructions: 'Haz cada multiplicación. Si necesitas ayuda, toca «Ver el truco».',
     selector: { kinds: ['fact-mul'], tables: [table], factorRange: [1, 10] },
     count: 10,
     params: { showTrick: true },

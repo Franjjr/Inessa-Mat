@@ -100,7 +100,7 @@ describe('GuardianChallenge', () => {
     await waitFor(() => expect(onFail).toHaveBeenCalledWith({ correct: 6, total: rounds }))
 
     hooks.decide = () => true
-    await user.click(screen.getByRole('button', { name: 'Intentarlo otra vez' }))
+    await user.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     expect(await screen.findByRole('button', { name: 'Responder' })).toBeInTheDocument()
   })
 
@@ -118,7 +118,7 @@ describe('GuardianChallenge', () => {
     }
 
     await user.click(await screen.findByRole('button', { name: 'Responder' }))
-    await user.click(await screen.findByRole('button', { name: 'Probar otra vez' }))
+    await user.click(await screen.findByRole('button', { name: 'Inténtalo otra vez' }))
     await user.click(await screen.findByRole('button', { name: 'Responder' }))
     await user.click(await screen.findByRole('button', { name: 'Seguir' }))
 
@@ -139,13 +139,13 @@ describe('GuardianChallenge', () => {
     // The spell: wrong twice.
     hooks.decide = () => false
     await user.click(await screen.findByRole('button', { name: 'Responder' }))
-    await user.click(await screen.findByRole('button', { name: 'Probar otra vez' }))
+    await user.click(await screen.findByRole('button', { name: 'Inténtalo otra vez' }))
     await user.click(await screen.findByRole('button', { name: 'Responder' }))
     await user.click(await screen.findByRole('button', { name: 'Seguir' }))
     expect(onFail).toHaveBeenCalledTimes(1)
 
     hooks.decide = () => true
-    await user.click(await screen.findByRole('button', { name: 'Intentarlo otra vez' }))
+    await user.click(await screen.findByRole('button', { name: 'Inténtalo otra vez' }))
     // Straight to the spell, not to the first round.
     expect(await screen.findByText('El Hechizo del Cristal')).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Responder' }))
@@ -184,7 +184,7 @@ describe('GuardianChallenge', () => {
     // Back on the loss screen, and the retry starts the rounds again.
     expect(await screen.findByText(`Has acertado 0 de ${rounds}.`)).toBeInTheDocument()
     hooks.decide = () => true
-    await user.click(screen.getByRole('button', { name: 'Intentarlo otra vez' }))
+    await user.click(screen.getByRole('button', { name: 'Inténtalo otra vez' }))
     expect(await screen.findByRole('button', { name: 'Responder' })).toBeInTheDocument()
   })
 

@@ -38,7 +38,7 @@ function fakeTake() {
 
 const onAnswered = vi.fn<(o: ExerciseOutcome) => void>()
 const renderView = () => render(<SpeakView exercise={ex} onAnswered={onAnswered} showFeedback={false} allowHints={false} />)
-const press = () => screen.getByRole('button', { name: /Pulsa y dilo|Ya he terminado/ })
+const press = () => screen.getByRole('button', { name: /Toca y dilo|Ya he terminado/ })
 
 beforeEach(() => {
   __resetSpeakOffForTests()

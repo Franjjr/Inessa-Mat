@@ -64,29 +64,29 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     case 'array': return `Hay ${ex.rows} filas y ${ex.cols} columnas. ¿Cuántos hay en total?`
     case 'double-chain': return `Empieza en ${ex.start} y haz el doble, ${ex.steps} veces. Escribe cada resultado.`
     case 'fact-family':
-      return `Con los números ${ex.a}, ${ex.b} y ${ex.product}, escribe las cuatro operaciones de la familia: dos de multiplicar y dos de dividir.`
+      return `Con ${ex.a}, ${ex.b} y ${ex.product} salen cuatro cuentas. Escribe las dos de multiplicar y las dos de dividir.`
     case 'column-add': return `Suma en columna: ${ex.operands.map(fmt).join(' + ')}.`
     case 'column-sub': return `Resta en columna: ${fmt(ex.minuend)} − ${fmt(ex.subtrahend)}.`
     case 'column-mul': return `Multiplica en columna: ${fmt(ex.top)} × ${fmt(ex.bottom)}.`
     case 'division':
       return ex.variant === 'exact'
         ? `Divide ${fmt(ex.dividend)} entre ${ex.divisor}. Escribe el cociente.`
-        : `Divide ${fmt(ex.dividend)} entre ${ex.divisor}. Escribe el cociente y el resto.`
+        : `Divide ${fmt(ex.dividend)} entre ${ex.divisor}. Escribe el cociente, lo que toca a cada uno, y el resto, lo que sobra.`
     case 'word-problem': return story(ex.text)
     case 'bar-problem': return story(ex.text)
     case 'error-hunt':
-      return `Dani ha hecho esta cuenta: ${fmt(ex.top)} ${SIGN[ex.op]} ${fmt(ex.bottom)} = ${fmt(ex.shown)}. ¿Está bien hecha? Si tiene un error, tócalo.`
+      return `Dani ha hecho esta cuenta: ${fmt(ex.top)} ${SIGN[ex.op]} ${fmt(ex.bottom)} = ${fmt(ex.shown)}. ¿Está bien hecha? Toca «Está bien» o «Hay un error».`
     case 'check-calc': {
       const rest = ex.remainder ? ` y sobra${ex.remainder === 1 ? '' : 'n'} ${ex.remainder}` : ''
-      return `Dani dice que ${fmt(ex.left)} ${SIGN[ex.op]} ${fmt(ex.right)} = ${fmt(ex.claimed)}${rest}. Escribe la cuenta para comprobarlo y di si está bien.`
+      return `Dani dice que ${fmt(ex.left)} ${SIGN[ex.op]} ${fmt(ex.right)} = ${fmt(ex.claimed)}${rest}. Haz la prueba en la casilla y toca si está bien o no.`
     }
     case 'place-value':
       if (ex.mode === 'blocks') return 'Cuenta los bloques y escribe el número.'
-      if (ex.mode === 'expanded') return `Descompón el número ${fmt(ex.value)}: cuántos millares, centenas, decenas y unidades tiene.`
+      if (ex.mode === 'expanded') return `Descompón el número ${fmt(ex.value)}: escribe cuánto vale cada cifra.`
       return `Escribe con cifras este número: ${numberToSpanish(ex.value)}.`
-    case 'compare': return `¿Qué signo va entre ${fmt(ex.left)} y ${fmt(ex.right)}? Elige mayor que, menor que o igual.`
+    case 'compare': return `¿Qué signo va entre ${fmt(ex.left)} y ${fmt(ex.right)}? Toca mayor que, menor que o igual.`
     case 'order':
-      return `Ordena estos números de ${ex.direction === 'asc' ? 'menor a mayor' : 'mayor a menor'}: ${ex.values.map(fmt).join(', ')}.`
+      return `Escribe estos números de ${ex.direction === 'asc' ? 'menor a mayor' : 'mayor a menor'}: ${ex.values.map(fmt).join(', ')}.`
     case 'round': return `Redondea ${fmt(ex.value)} a ${ROUND_PLACE[ex.to]}.`
     case 'number-line':
       return ex.mode === 'tick'
@@ -96,22 +96,22 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     case 'equation': {
       const side = (terms: (number | '+' | '−' | null)[]) => terms.map((t) => (t === null ? 'un hueco' : String(t))).join(' ')
       return ex.mode === 'same'
-        ? `¿Dan lo mismo estas dos cuentas, ${side(ex.left)} y ${side(ex.right)}? Elige igual o distinto.`
+        ? `¿Dan lo mismo estas dos cuentas, ${side(ex.left)} y ${side(ex.right)}? Toca igual o distinto.`
         : `Busca el número que cabe en el hueco: ${side(ex.left)} es igual a ${side(ex.right)}.`
     }
-    case 'clock-read': return ex.mode === 'phrase' ? 'Mira el reloj. ¿Qué hora es? Elige la frase.' : 'Mira el reloj. ¿Qué hora es? Escribe la hora y los minutos.'
-    case 'clock-set': return `Pon las agujas del reloj a ${ex.prompt}.`
+    case 'clock-read': return ex.mode === 'phrase' ? 'Mira el reloj. ¿Qué hora es? Toca la frase.' : 'Mira el reloj. ¿Qué hora es? Escribe la hora y los minutos.'
+    case 'clock-set': return `Mueve las agujas del reloj hasta ${ex.prompt}.`
     case 'time-convert':
       return ex.direction === 'to-digital'
         ? `Escribe con números, como en un reloj digital: ${ex.phrase}.`
-        : `En un reloj digital pone ${digital(ex.answer)}. ¿Qué frase es? Elige una.`
+        : `En un reloj digital pone ${digital(ex.answer)}. ¿Qué frase es? Toca una.`
     case 'time-duration':
       return ex.ask === 'end'
         ? `Empieza a las ${digital(ex.start)} y dura ${ex.duration} minutos. ¿A qué hora termina?`
         : `Empieza a las ${digital(ex.start)} y termina a las ${digital(ex.end)}. ¿Cuántos minutos pasan?`
     case 'calendar': return sentence(ex.prompt)
-    case 'fraction-shade': return `Colorea ${ex.numerator}/${ex.denominator} de la figura.`
-    case 'fraction-read': return '¿Qué fracción está coloreada? Escribe el numerador arriba y el denominador abajo.'
+    case 'fraction-shade': return `Toca las partes para colorear ${ex.numerator}/${ex.denominator} de la figura.`
+    case 'fraction-read': return '¿Qué fracción está coloreada? Arriba, escribe cuántas partes tienen color. Abajo, cuántas partes hay en total.'
     case 'fraction-of':
       return ex.story ? story(ex.story) : `Calcula ${ex.numerator}/${ex.denominator} de ${fmt(ex.total)}.`
     case 'fraction-equal': return 'Toca las figuras que no están partidas en partes iguales.'
@@ -123,7 +123,7 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     case 'money':
       switch (ex.mode) {
         case 'recognise': return '¿Cuánto vale esta moneda o este billete?'
-        case 'pay': return `Paga ${euros(ex.price)} justos con monedas y billetes.`
+        case 'pay': return `Toca las monedas y billetes que necesitas para pagar justo ${euros(ex.price)}.`
         case 'change': return story(ex.text)
         case 'add': return ex.story ? story(ex.text) : 'Suma los precios. ¿Cuánto cuesta todo?'
         case 'compare': return ex.question === 'more' ? '¿Cuál cuesta más?' : '¿Cuál cuesta menos?'
@@ -140,7 +140,7 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
         case 'convert': return `Cambia ${ex.given} a ${UNIT_NAME[ex.unit] ?? ex.unit}.`
         case 'ruler': return 'Mira la regla. ¿Cuántos centímetros mide el objeto? Fíjate en dónde empieza.'
         case 'add': return story(ex.text)
-        case 'estimate': return `¿Tiene sentido esto? ${sentence(ex.claim)}`
+        case 'estimate': return `Lee esto: ${sentence(ex.claim)} ¿Puede ser verdad?`
       }
       break
     case 'chart': return sentence(ex.question)
@@ -151,21 +151,21 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
       return ex.position === null ? 'Mira la serie de números. ¿Qué número va más adelante?' : `Mira la serie de números. ¿Qué número va en el lugar ${ex.position}?`
     case 'position': return sentence(ex.question)
     case 'mul-parts':
-      return `Multiplica ${ex.top} × ${ex.bottom} por partes: primero ${ex.top} × ${ex.units}, luego ${ex.top} × ${ex.tens}, y suma los dos resultados.`
+      return `Multiplica ${ex.top} × ${ex.bottom} por partes. Primero ${ex.top} × ${ex.units}. Luego ${ex.top} × ${ex.tens}. Al final, suma los dos resultados.`
     case 'area': return 'Cuenta los cuadraditos que ocupa la figura. ¿Cuánto mide su área?'
     case 'fraction-add':
-      return `Calcula ${ex.a}/${ex.denominator} ${SIGN[ex.op]} ${ex.b}/${ex.denominator}. Escribe el numerador y el denominador del resultado.`
+      return `Calcula ${ex.a}/${ex.denominator} ${SIGN[ex.op]} ${ex.b}/${ex.denominator}. Escribe el número de arriba y el de abajo del resultado.`
     case 'long-mul': return `Multiplica en columna: ${fmt(ex.top)} × ${fmt(ex.bottom)}. Escribe cada fila y el total.`
     case 'ordinal':
       if (ex.mode === 'row') return `Toca el ${ex.n}.º de la fila.`
       // The numeral is on the screen: saying it (or its word) would give the answer away.
-      if (ex.mode === 'read') return 'Mira el número con la o pequeña. ¿Cómo se dice? Elige la palabra.'
-      return `¿Qué número es el ${ordinalWord(ex.n)}? Elígelo.`
+      if (ex.mode === 'read') return 'Mira el número con la o pequeña. ¿Cómo se dice? Toca la palabra.'
+      return `¿Qué número es el ${ordinalWord(ex.n)}? Tócalo.`
     case 'decimal':
       switch (ex.mode) {
         case 'shade': return 'Mira lo que está coloreado. ¿Qué número decimal es? Escríbelo.'
         case 'read': return `Escribe con cifras: ${decimalWords(ex)}.`
-        case 'compare': return `¿Qué signo va entre ${decimal(ex.value, ex.places)} y ${decimal(ex.other ?? 0, ex.places)}? Elige mayor que, menor que o igual.`
+        case 'compare': return `¿Qué signo va entre ${decimal(ex.value, ex.places)} y ${decimal(ex.other ?? 0, ex.places)}? Toca mayor que, menor que o igual.`
         case 'money': return 'Mira la cantidad. ¿Cuántos euros y cuántos céntimos son? Escríbelos.'
       }
       break
@@ -178,13 +178,13 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     }
     case 'lng-sentence-parts': return `Toca el ${ex.part} de la frase: ${ex.words.join(' ')}.`
     case 'lng-classify': return sentence(ex.question)
-    case 'lng-transform': return `Escribe la palabra ${ex.word} cambiada: ${ex.change === 'femenino' ? 'en femenino' : ex.change === 'plural' ? 'en plural' : ex.change === 'singular' ? 'en singular' : `en ${ex.change}`}.`
+    case 'lng-transform': return `Escribe «${ex.word}» ${ex.change === 'femenino' ? 'en femenino' : ex.change === 'plural' ? 'en plural' : ex.change === 'singular' ? 'en singular' : `en ${ex.change}`}.`
     case 'lng-missing-letter': return 'Falta una letra. Completa la palabra.'
-    case 'lng-punctuation': return `Escribe la frase con sus signos: ${ex.bare}`
+    case 'lng-punctuation': return `Escribe la frase con los signos que le faltan: ${ex.bare}`
     case 'lng-stress': return `Toca la sílaba que se dice más fuerte: ${ex.syllables.join(', ')}.`
     case 'lng-syllables': return ex.mode === 'count' ? `¿Cuántas sílabas tiene ${ex.word}?` : `¿Cómo se separa ${ex.word} en sílabas?`
     case 'lng-dictation': return 'Escucha con atención y escribe lo que oyes.'
-    case 'lng-alphabet': return ex.mode === 'first' ? 'Toca la palabra que va antes en el diccionario.' : 'Ordena las palabras por el abecedario.'
+    case 'lng-alphabet': return ex.mode === 'first' ? 'Toca la palabra que va antes en el diccionario.' : 'Toca las palabras en el orden del abecedario.'
     case 'lng-pair-words': return sentence(ex.question)
     case 'lng-read-choice': return sentence(ex.question)
     case 'lng-read-text': return sentence(ex.question)
@@ -192,20 +192,20 @@ export function statementFor(ex: Exercise, ctx: TemplateContext = DEFAULT_CONTEX
     case 'lng-copy': return `Copia esta frase con el teclado: ${ex.answer}`
     case 'lng-guided': return sentence(ex.task)
     // Inglés
-    case 'eng-listen-pick': return 'Escucha la palabra en inglés y toca su tarjeta.'
-    case 'eng-match': return 'Une cada palabra en inglés con su dibujo.'
+    case 'eng-listen-pick': return 'Escucha la palabra en inglés y toca su dibujo.'
+    case 'eng-match': return 'Toca una palabra en inglés y después su dibujo.'
     case 'eng-write-word': return 'Escribe en inglés la palabra del dibujo.'
-    case 'eng-complete': return 'Elige la palabra que completa la frase.'
+    case 'eng-complete': return 'Toca la palabra que completa la frase.'
     case 'eng-num-write': return 'Escribe este número en inglés.'
     case 'eng-num-listen': return 'Escucha el número en inglés y escríbelo con cifras.'
     case 'eng-op-listen': return 'Escucha la operación en inglés y escribe el resultado.'
-    case 'eng-memory': return 'Encuentra las parejas de dibujo y palabra.'
-    case 'eng-scramble': return 'Ordena las letras y escribe la palabra del dibujo.'
+    case 'eng-memory': return 'Toca dos cartas para darles la vuelta. Busca cada dibujo con su palabra.'
+    case 'eng-scramble': return 'Toca las letras en orden para formar la palabra del dibujo.'
     case 'eng-speak': return 'Ahora dilo tú: di la palabra en voz alta.'
     // Ciencias: what is read aloud never carries the terms to find
-    case 'sci-label': return ex.bank ? 'Pon cada nombre en su sitio del dibujo.' : 'Escribe el nombre de cada zona del dibujo.'
-    case 'sci-order': return sentence(ex.prompt)
-    case 'sci-match': return 'Une cada cosa con su pareja.'
+    case 'sci-label': return ex.bank ? 'Toca un nombre y después su hueco en el dibujo.' : 'Toca un hueco del dibujo y escribe su nombre.'
+    case 'sci-order': return `Toca las tarjetas en orden. ${sentence(ex.prompt)}`
+    case 'sci-match': return 'Toca una cosa y después su pareja.'
     case 'sci-choice': return sentence(ex.question)
     case 'sci-complete': return `Completa la frase: ${sentence(ex.sentence)}`
   }

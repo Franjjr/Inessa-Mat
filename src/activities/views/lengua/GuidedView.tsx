@@ -56,7 +56,7 @@ function GuidedRound({ ex, onAnswered, showFeedback, allowHints }: {
     if (c.correct) celebrate('small')
   }
   const missing = clean(draft)
-    ? 'Pulsa «Siguiente hueco →» para pasar al hueco siguiente.'
+    ? 'Toca «Siguiente hueco →» para pasar al hueco siguiente.'
     : `Escribe en el hueco ${current + 1} de ${blanks}.`
 
   return (

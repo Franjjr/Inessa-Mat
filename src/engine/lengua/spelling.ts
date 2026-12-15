@@ -8,7 +8,7 @@ import type {
 } from '@/types'
 import { hashString, pick, shuffle } from '../rng'
 import { parseSkill } from '../skills'
-import { compareText, missingMark, normalizeAnswer } from './text'
+import { compareText, missingMark, normalizeAnswer, praiseLengua } from './text'
 
 type Group = 'c-qu' | 'z-c' | 'g-gu' | 'r-rr' | 'mp-mb' | 'mayusculas'
 
@@ -211,19 +211,18 @@ export const dictationRule = (answer: string): 'exact' | 'ignore-case' => (/\s/.
 
 // ---------------------------------------------------------------- check
 
-const CHILD = '¡Muy bien, {child}!'
 
-/** «¡Casi! Mira la tilde.» or, for the ü of güe/güi, «¡Casi! Mira la diéresis: las dos puntos de la ü.» */
+/** «¡Casi! Mira la tilde.» or, for the ü of güe/güi, «¡Casi! Mira la diéresis: los dos puntitos de la ü.» */
 const accentFeedback = (given: string, expected: string) =>
-  missingMark(given, expected) === 'diéresis' ? '¡Casi! Mira la diéresis: las dos puntos de la ü.' : '¡Casi! Mira la tilde.'
+  missingMark(given, expected) === 'diéresis' ? '¡Casi! Mira la diéresis: los dos puntitos de la ü.' : '¡Casi! Mira la tilde.'
 const isCapital = (ex: LngMissingLetterExercise) => ex.skill.endsWith(':mayusculas')
 
 function checkMissing(ex: LngMissingLetterExercise, answer: Answer): CheckResult {
   const capital = isCapital(ex)
   if (ex.mode === 'choose') {
-    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Elige una letra.' }
+    if (answer.type !== 'choice' || answer.index === null) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Toca una letra.' }
     const given = ex.options[answer.index] ?? ''
-    if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: CHILD }
+    if (given === ex.answer) return { correct: true, given, expected: ex.answer, feedback: praiseLengua(`spelling:${ex.answer}`) }
     return capital
       ? { correct: false, given, expected: ex.answer, errorType: 'capital', feedback: 'Mira la primera letra: ¿es el nombre de una persona o de un lugar?' }
       : { correct: false, given, expected: ex.answer, errorType: 'spelling', feedback: 'Di la palabra despacio y mira otra vez la letra que falta.' }
@@ -233,7 +232,7 @@ function checkMissing(ex: LngMissingLetterExercise, answer: Answer): CheckResult
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la palabra completa.' }
   // R12: the capital is graded only in the mayúscula item; the letters of c/qu, g/gu/gü, r/rr, mp/mb ignore case, keep accents.
   const r = compareText(value, ex.answer, capital ? 'exact' : 'ignore-case')
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`spelling:${ex.answer}`) }
   if (r.caseOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'capital', feedback: 'Revisa la mayúscula.' }
   if (r.accentOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'spelling', feedback: accentFeedback(value, ex.answer) }
   return { correct: false, given: value, expected: ex.answer, errorType: capital ? 'capital' : 'spelling', feedback: 'Revisa las letras que faltan.' }
@@ -249,7 +248,7 @@ function checkPunctuation(ex: LngPunctuationExercise, answer: Answer): CheckResu
   const value = normalizeAnswer(answer.value ?? '')
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe la frase con sus signos.' }
   const r = compareText(value, ex.answer, 'exact')
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`spelling:${ex.answer}`) }
   if (stripMarks(value) === stripMarks(ex.answer)) {
     return { correct: false, given: value, expected: ex.answer, errorType: 'punctuation', feedback: 'Las letras están bien. Revisa los signos: ¿falta alguno o sobra?' }
   }
@@ -262,7 +261,7 @@ function checkDictation(ex: LngDictationExercise, answer: Answer): CheckResult {
   const value = normalizeAnswer(answer.value ?? '')
   if (!value) return { correct: false, given: '', expected: ex.answer, errorType: 'incomplete', feedback: 'Escribe lo que oyes.' }
   const r = compareText(value, ex.answer, dictationRule(ex.answer))
-  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: CHILD }
+  if (r.correct) return { correct: true, given: value, expected: ex.answer, feedback: praiseLengua(`spelling:${ex.answer}`) }
   if (r.caseOnly) return { correct: false, given: value, expected: ex.answer, errorType: 'capital', feedback: 'Revisa la mayúscula.' }
   // Same letters, only the marks (or a capital with them) differ: the sounds are right, so do not ask to listen again.
   if (sentence(ex.answer) && stripMarks(value) !== stripMarks(ex.answer) && lower(stripMarks(value)) === lower(stripMarks(ex.answer))) {

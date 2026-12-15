@@ -26,7 +26,7 @@ export default function SkipCountView({ exercise, onAnswered, guided, allowHints
     clueFor: (slot) => {
       const h = hidden[slot]
       const prev = ex.values[h - 1] ?? 0
-      return `¡Casi! Cuenta de ${ex.step} en ${ex.step}: después del ${prev} viene ${prev} + ${ex.step}.`
+      return `Cuenta de ${ex.step} en ${ex.step}: después del ${prev} viene ${prev} + ${ex.step}.`
     },
   })
   // «Inténtalo otra vez»: each bead starts with what she wrote on the previous try, marked when it was wrong.

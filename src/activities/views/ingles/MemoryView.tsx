@@ -54,7 +54,7 @@ function MemoryRound({ ex, onAnswered, showFeedback, allowHints }: {
 
   return (
     <section className={s.view} aria-label="Juego de memoria" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>Gira las cartas y encuentra las parejas</p>
+      <p className={s.prompt}>Toca dos cartas para darles la vuelta y busca las parejas</p>
       <p className={s.count}>Turnos: {turns}</p>
       <div className={s.memoryGrid} role="group" aria-label="Cartas">
         {ex.deck.map((slot, i) => {

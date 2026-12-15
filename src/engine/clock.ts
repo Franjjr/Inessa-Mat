@@ -250,12 +250,12 @@ function timeMistake(expected: ClockTime, given: { hour: number | null; minute: 
   return 'both'
 }
 
-const FEEDBACK_HOUR = '¡Casi! Revisa la hora: la aguja corta marca la hora. Si los minutos ya pasan de la y media, la hora es la siguiente.'
-const FEEDBACK_MINUTE = '¡Casi! La hora está bien. Cuenta los minutos de cinco en cinco con la aguja larga.'
-const FEEDBACK_BOTH = '¡Casi! Mira primero la aguja corta (la hora) y después la larga (los minutos).'
-const PERIOD_FEEDBACK = '¡Casi! Mira el momento del día: en el reloj de 24 horas, lo de la tarde y de la noche sigue contando después de las 12.'
+const FEEDBACK_HOUR = 'Revisa la hora: la aguja corta marca la hora. Si los minutos ya pasan de la y media, la hora es la siguiente.'
+const FEEDBACK_MINUTE = 'La hora está bien. Cuenta los minutos de cinco en cinco con la aguja larga.'
+const FEEDBACK_BOTH = 'Mira primero la aguja corta (la hora) y después la larga (los minutos).'
+const PERIOD_FEEDBACK = 'Mira si es por la mañana, por la tarde o por la noche. En el reloj de 24 horas, después de las 12 se sigue contando.'
 /** A duration has no hands to look at: the time line. */
-const FEEDBACK_DURATION = '¡Casi! Cuenta cuánto tiempo pasa desde que empieza: suma las horas y luego los minutos.'
+const FEEDBACK_DURATION = 'Cuenta cuánto tiempo pasa desde que empieza: suma las horas y luego los minutos.'
 
 /** The message of a wrong phrase, by what is wrong in it. */
 const PHRASE_FEEDBACK: Record<'clock-hour' | 'clock-minute' | 'clock-period', string> = {
@@ -281,8 +281,8 @@ export function checkClock(ex: Exercise, answer: Answer): CheckResult | null {
     case 'clock-read': {
       const expected = clockPhrase(ex.answer.hour, ex.answer.minute)
       if (ex.mode === 'write') return judgeFace(ex.answer, answer, expected, '¡Muy bien! Esa es la hora del reloj.')
-      if (answer.type !== 'choice') return res(false, '', expected, { errorType: 'other', feedback: 'Elige una frase.' })
-      if (answer.index === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Elige la frase que dice la hora.' })
+      if (answer.type !== 'choice') return res(false, '', expected, { errorType: 'other', feedback: 'Toca una frase.' })
+      if (answer.index === null) return res(false, '?', expected, { errorType: 'incomplete', feedback: 'Toca la frase que dice la hora.' })
       const chosen = ex.options[answer.index] ?? ''
       if (answer.index === ex.correct) return res(true, chosen, expected, { feedback: '¡Muy bien! Esa es la hora del reloj.' })
       const type = wrongPhraseType(chosen, ex.answer)
@@ -295,8 +295,8 @@ export function checkClock(ex: Exercise, answer: Answer): CheckResult | null {
     case 'time-convert': {
       const expectedDigital = digital(ex.answer.hour, ex.answer.minute)
       if (ex.direction === 'to-phrase') {
-        if (answer.type !== 'choice') return res(false, '', expectedDigital, { errorType: 'other', feedback: 'Elige una frase.' })
-        if (answer.index === null) return res(false, '?', expectedDigital, { errorType: 'incomplete', feedback: 'Elige la frase que dice esa hora.' })
+        if (answer.type !== 'choice') return res(false, '', expectedDigital, { errorType: 'other', feedback: 'Toca una frase.' })
+        if (answer.index === null) return res(false, '?', expectedDigital, { errorType: 'incomplete', feedback: 'Toca la frase que dice esa hora.' })
         const chosen = ex.options[answer.index] ?? ''
         if (answer.index === ex.correct) return res(true, chosen, expectedDigital, { feedback: '¡Muy bien! Esa frase dice esa hora.' })
         const type = wrongPhraseType(chosen, ex.answer)
@@ -316,7 +316,7 @@ export function checkClock(ex: Exercise, answer: Answer): CheckResult | null {
         return res(false, given, expectedDigital, { errorType: 'clock-period', feedback: PERIOD_FEEDBACK })
       }
       if (exactHour) return res(false, given, expectedDigital, { errorType: 'clock-minute', feedback: FEEDBACK_MINUTE })
-      return res(false, given, expectedDigital, { errorType: 'clock-hour', feedback: '¡Casi! Cuenta las horas desde la medianoche: de 0 a 23.' })
+      return res(false, given, expectedDigital, { errorType: 'clock-hour', feedback: 'Cuenta las horas desde la medianoche: de 0 a 23.' })
     }
     case 'time-duration': {
       const expectedText = ex.ask === 'end' ? clockPhrase(ex.end.hour, ex.end.minute) : `${ex.duration} minutos`
@@ -329,23 +329,23 @@ export function checkClock(ex: Exercise, answer: Answer): CheckResult | null {
     }
     case 'calendar': {
       if (ex.topic === 'weekday') {
-        if (answer.type !== 'choice') return res(false, '', ex.options[ex.answer], { errorType: 'other', feedback: 'Elige un día de la semana.' })
-        if (answer.index === null) return res(false, '?', ex.options[ex.answer], { errorType: 'incomplete', feedback: 'Elige el día.' })
+        if (answer.type !== 'choice') return res(false, '', ex.options[ex.answer], { errorType: 'other', feedback: 'Toca un día de la semana.' })
+        if (answer.index === null) return res(false, '?', ex.options[ex.answer], { errorType: 'incomplete', feedback: 'Toca el día.' })
         const chosen = ex.options[answer.index] ?? ''
         if (answer.index === ex.answer) return res(true, chosen, ex.options[ex.answer], { feedback: '¡Muy bien! Has contado bien los días.' })
-        return res(false, chosen, ex.options[ex.answer], { errorType: 'other', feedback: '¡Casi! Cuenta los días uno a uno desde hoy.' })
+        return res(false, chosen, ex.options[ex.answer], { errorType: 'other', feedback: 'Cuenta los días uno a uno desde hoy.' })
       }
       if (answer.type !== 'number') return res(false, '', String(ex.answer), { errorType: 'other', feedback: 'Escribe el número.' })
       if (!isNum(answer.value)) return res(false, '?', String(ex.answer), { errorType: 'incomplete', feedback: 'Escribe el número.' })
       const given = String(answer.value)
       if (answer.value === ex.answer) return res(true, given, String(ex.answer), { feedback: '¡Muy bien! Lo sabes.' })
       const feedback = ex.topic === 'month'
-        ? '¡Casi! Mira los nudillos: los meses de los nudillos son los largos.'
+        ? 'Mira los nudillos: los meses de los nudillos son los largos.'
         : ex.topic === 'seconds'
           ? (ex.seconds?.form === 's-to-min'
-            ? '¡Casi! Cuenta cuántos grupos de segundos de un minuto hay en esa cantidad.'
-            : '¡Casi! Recuerda cuántos segundos tiene un minuto.')
-          : '¡Casi! Piensa en cuántas partes pequeñas tiene cada una.'
+            ? 'Cuenta cuántos grupos de segundos de un minuto hay en esa cantidad.'
+            : 'Recuerda cuántos segundos tiene un minuto.')
+          : 'Piensa en cuántas partes pequeñas tiene cada una.'
       return res(false, given, String(ex.answer), { errorType: 'fact', feedback })
     }
     default:
@@ -397,13 +397,13 @@ export function hintsClock(ex: Exercise): Hint[] | null {
     case 'time-duration':
       if (ex.ask === 'end') {
         return [
-          hint(1, 'Dibuja la recta del tiempo: marca la hora de salida y cuenta hacia delante.', 'time-line'),
+          hint(1, 'Mira la recta del tiempo: busca la hora de salida y cuenta hacia delante.', 'time-line'),
           hint(2, 'Una hora son 60 minutos. Una hora y media son 60 más 30 minutos.', 'time-line'),
           hint(3, `Empieza a ${clockPhrase(ex.start.hour, ex.start.minute)} y dura ${durationWords(ex.duration)}. Cuenta primero hasta la siguiente hora en punto y después lo que falta.`, 'time-line'),
         ]
       }
       return [
-        hint(1, 'Dibuja la recta del tiempo: marca la hora de inicio y la hora de llegada.', 'time-line'),
+        hint(1, 'Mira la recta del tiempo: busca la hora de empezar y la de terminar.', 'time-line'),
         hint(2, 'Cuenta primero los minutos que faltan para la hora en punto y después las horas enteras.', 'time-line'),
         hint(3, `De ${clockPhrase(ex.start.hour, ex.start.minute)} a la hora en punto hay un trozo; de ahí a ${clockPhrase(ex.end.hour, ex.end.minute)}, otro. Suma los dos trozos.`, 'time-line'),
       ]

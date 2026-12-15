@@ -59,7 +59,7 @@ describe('the sign above a calculation that may be wrong (p1n-01)', () => {
 describe('comprobar: the proof box (p1n-02)', () => {
   it('the label names the school proof: the result minus one addend', () => {
     render(<CheckCalcView exercise={genCheckCalc('add', createRng(9), false)} onAnswered={vi.fn()} showFeedback={false} />)
-    expect(screen.getByText(/La prueba: el resultado menos un sumando/)).toBeTruthy()
+    expect(screen.getByText(/La prueba: al resultado, réstale uno de los números/)).toBeTruthy()
   })
 
   it('while the engine needs the proof, Comprobar waits for it', () => {

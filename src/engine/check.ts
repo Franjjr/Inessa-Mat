@@ -296,13 +296,13 @@ function checkColumnAdd(ex: ColumnAddExercise, answer: Answer): CheckResult {
    the steps only guide when it is wrong. The marks in the column (pedir prestado arriba, me llevo una abajo) are scratch
    work and never graded: only the result counts. */
 const SUB_STEP_FEEDBACK = {
-  partsWrong: (step: number, from: number, part: number) => `¡Casi! Revisa el paso ${step}: a ${from} hay que quitarle ${part}.`,
+  partsWrong: (step: number, from: number, part: number) => `Revisa el paso ${step}: a ${from} hay que quitarle ${part}.`,
   partsCorrect: '¡Muy bien! Has restado por partes, paso a paso.',
   partsAnswerEarly: (early: number, answer: number, last: number) =>
     `¡Ya tenías el resultado en el paso ${early}: ${answer}! El último número que escribes es la respuesta: revisa el paso ${last}.`,
-  partsCorrectShort: (answer: number) => `¡Muy bien, ${answer}! Has llegado al resultado.`,
+  partsCorrectShort: (answer: number) => `¡Muy bien! Son ${answer}. Has llegado al resultado.`,
   lineWrong: (step: number, after: number, before: number) =>
-    `¡Casi! El salto ${step} tiene que caer después de ${after} y antes de ${before}: cuenta hacia delante, sin pasarte.`,
+    `El salto ${step} tiene que caer después de ${after} y antes de ${before}: cuenta hacia delante, sin pasarte.`,
   lineTotal: 'Los saltos ya están bien colocados. Suma cuánto has avanzado en total.',
   lineTotalAlone: 'Suma cuánto has avanzado en total.',
   lineTotalMissing: 'Escribe cuánto has saltado en total.',
@@ -315,7 +315,7 @@ const SUB_STEP_FEEDBACK = {
 /* Messages for the «me llevo una abajo» method (the marks are added to the subtrahend, not crossed out on top). */
 const SUB_CARRY_FEEDBACK = {
   zero: '¡Cuidado con el cero! Revisa esa columna con calma y comprueba la resta sumando.',
-  smallerFromLarger: 'Arriba hay un número más pequeño: súmale 10 arriba, y en la casa de al lado suma 1 al número de abajo. ¡Me llevo una!',
+  smallerFromLarger: 'Arriba hay un número más pequeño. Súmale 10. Después, en la casa de al lado, suma 1 al número de abajo: ¡me llevo una!',
 } as const
 
 /* Por partes: the last number written is the answer. When it is wrong, the first step that does not follow from the one
@@ -499,7 +499,7 @@ function checkDivision(ex: DivisionExercise, answer: Answer): CheckResult {
    right number. Each word of the division is explained the first time a message uses it. */
 const DIV_METHOD_FEEDBACK = {
   partWrong: (step: number, partial: number, divisor: number) =>
-    `¡Casi! Revisa el paso ${step}: ¿cuántas veces cabe el ${divisor} en ${partial}?`,
+    `Revisa el paso ${step}: ¿cuántas veces cabe el ${divisor} en ${partial}?`,
   partsIncomplete: 'Escribe lo que sale en cada parte y después el total.',
   partsTotal: 'Ya tienes bien las partes. Ahora súmalas: eso es el cociente (lo que le toca a cada uno).',
   /** A part written in its own unit (2 for 20) and then added as it is: say what it is worth, then the sum to do. */
@@ -507,7 +507,7 @@ const DIV_METHOD_FEEDBACK = {
     `Tu ${written} son ${written} ${place}, es decir, ${value}. Ahora suma: ${sum.join(' + ')} = ?`,
   climbQuotient: (dividend: number) =>
     `Revisa el cociente (lo que le toca a cada uno): cuenta las filas que no pasan de ${dividend}.`,
-  climbWrong: (row: number, divisor: number) => `¡Casi! Revisa la fila ${row}: ¿cuánto es ${divisor} por ${row}?`,
+  climbWrong: (row: number, divisor: number) => `Revisa la fila ${row}: ¿cuánto es ${divisor} por ${row}?`,
   climbIncomplete: 'Sigue subiendo: escribe la siguiente fila hasta pasarte del dividendo (el número que repartes).',
   climbOver: 'Te has pasado: para en la primera fila que llega o pasa del dividendo (el número que repartes).',
   remainder: 'El cociente (lo que le toca a cada uno) está bien: ahora revisa el resto (lo que sobra).',

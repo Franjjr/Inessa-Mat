@@ -256,7 +256,7 @@ describe('check — facts', () => {
     const r = check(ex, num(41))
     expect(r).toMatchObject({ correct: false, given: '41', expected: '42', errorType: 'fact' })
     expect(r.feedback).toContain('5 × 7 + 7')
-    expect(r.feedback).toMatch(/^¡Casi! Prueba el truco/)
+    expect(r.feedback).toMatch(/^Ese no es\. Prueba el truco/)
   })
   it('neighbour fact is recognised', () => {
     const r = check(ex, num(48))

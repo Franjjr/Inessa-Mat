@@ -7,7 +7,7 @@
    Activities never import this file; they use useActivityHost() from @/activities. */
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { ActivityHostProvider } from '@/activities'
-import { FALLBACK_CHILD_NAME, ISLAND_ID, pickPhraseFor, renderTemplate, templateContext } from '@/content'
+import { FALLBACK_CHILD_NAME, ISLAND_ID, renderTemplate, templateContext } from '@/content'
 import type { TemplateContext } from '@/content'
 import { createRng, isChoiceExercise, isCompletionOnly, normaliseDivMethod, normaliseSubMethod, normaliseTableMethod, updateMastery } from '@/engine'
 import { getMastery, recordAttempt, saveMastery, startSession, touchSession, endSession, updateChild, useActiveChild } from '@/data'
@@ -18,6 +18,7 @@ import type {
 } from '@/types'
 import { DEFAULT_CHILD_SETTINGS } from '@/types'
 import type { GameHostProviderProps } from '../contracts'
+import { pickPhraseForSubject } from './subjectPhrases'
 
 
 export interface ReactionEvent {
@@ -249,7 +250,7 @@ export function GameHostProvider({ worldId, nodeId, activity, subject: subjectPr
       else if (fx.haptic === 'tap') haptics.tap()
       const c = childRef.current
       const phrase = c
-        ? renderTemplate(pickPhraseFor('companion', kind, phraseRng, detail?.errorType), contextOf(c))
+        ? renderTemplate(pickPhraseForSubject('companion', kind, phraseRng, detail?.errorType, detail?.subject ?? subject), contextOf(c))
         : ''
       eventIdRef.current += 1
       const event: ReactionEvent = { id: eventIdRef.current, kind, phrase, errorType: detail?.errorType }

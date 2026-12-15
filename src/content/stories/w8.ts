@@ -5,7 +5,7 @@ export const w8Arrival = story('w8-arrival', 'La red de Borrón', [
   scene('castle', [cast('lumi', 'happy', 'left'), cast('companion', 'happy', 'center'), cast('queen', 'happy', 'right')], [
     narrate('¡Por fin, el Castillo de Numeria! La Reina Aurora espera en la torre más alta.'),
     say('queen', '¡Hola, {child}! Te estaba esperando. Mira cuántos tesoros: gemas, monedas y estrellas.', 'happy'),
-    say('queen', 'Quiero repartirlos entre todo el reino. Pero a todos lo mismo, para que nadie se enfade.', 'talk'),
+    say('queen', 'Quiero repartirlos entre las 4 torres. ¡Solo de estrellas tengo 84! A todas lo mismo, para que nadie se enfade.', 'talk'),
     say('queen', 'Y Borrón me ha borrado las divisiones…', 'sad'),
   ]),
   scene('castle', [cast('lumi', 'surprised', 'left'), cast('companion', 'scared', 'center', 'net'), cast('borron', 'happy', 'right')], [
@@ -18,8 +18,8 @@ export const w8Arrival = story('w8-arrival', 'La red de Borrón', [
     say('lumi', '{child}, este es el último cristal. Dividir es repartir en partes iguales.', 'talk'),
     say('lumi', '¡Y es la multiplicación al revés! Todo lo que has aprendido te va a ayudar.', 'happy'),
     say('queen', 'Reparte con justicia y el cristal dorado será tuyo.', 'happy'),
-    say('companion', '¡Tú puedes, {child}! ¡Yo, mientras, me columpio en la red! ¡Uiii!', 'happy'),
     say('lumi', 'Las banderas del castillo están partidas en muchas partes iguales. ¡Mira cuántas!', 'happy'),
+    say('companion', '¡Tú puedes, {child}! ¡Yo, mientras, me columpio en la red! ¡Uiii!', 'happy'),
   ]),
 ])
 

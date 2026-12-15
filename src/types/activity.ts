@@ -84,7 +84,13 @@ export interface ActivityHost {
   /** Log an attempt: the host updates mastery, persists the AttemptRecord and returns the new mastery box. */
   reportAttempt: (attempt: AttemptInput) => void
   /** Ask the companion and Lumi to react (animation + sound + optional spoken phrase). */
-  react: (kind: ReactionKind, detail?: { errorType?: ErrorType; streak?: number }) => void
+  react: (kind: ReactionKind, detail?: {
+    errorType?: ErrorType
+    streak?: number
+    /** The subject of the exercise answered (the session's subject when not given): out of Maths the companion never says
+        a phrase about tricks, numbers or columns. */
+    subject?: import('./child').SubjectId
+  }) => void
   /** Deterministic RNG for this activity run. */
   rng: () => number
   /** Mastery snapshot for adaptive generation (may be empty). */

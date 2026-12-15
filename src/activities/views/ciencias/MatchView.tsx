@@ -68,7 +68,7 @@ function MatchRound({ ex, onAnswered, showFeedback, allowHints, examMode }: {
 
   return (
     <section className={s.view} aria-label="Unir parejas" data-kind={ex.kind} data-status={statusOf(flow.result)}>
-      <p className={s.prompt}>Une cada cosa con su pareja</p>
+      <p className={s.prompt}>Toca una cosa de la izquierda y después su pareja de la derecha</p>
       <div className={s.matchGrid}>
         <div className={s.matchCol} role="group" aria-label="Izquierda">
           {ex.left.map((l, i) => (

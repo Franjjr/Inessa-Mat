@@ -140,13 +140,13 @@ const QUESTION: Record<AffixArea, Record<AffixForm, (it: AffixItem) => string>> 
     afijo: (it) => `¿Qué prefijo le pones a «${it.base}» para decir «${it.desc}»?`,
     sentido: (it) => `¿Qué significa el prefijo «${it.affix}-» en «${it.word}»?`,
     partes: (it) => `¿Cómo se separa «${it.word}» en prefijo y palabra?`,
-    escribir: (it) => `Une el prefijo y la palabra, y escribe la palabra nueva: «${it.affix}-» + «${it.base}»`,
+    escribir: (it) => `Junta el prefijo y la palabra. Escribe la palabra nueva: «${it.affix}-» + «${it.base}»`,
   },
   sufijos: {
     afijo: (it) => `¿Qué sufijo le pones a «${it.base}» para decir «${it.desc}»?`,
-    sentido: (it) => `¿Qué indica el sufijo «-${it.affix}» en «${it.word}»?`,
+    sentido: (it) => `¿Qué significa el sufijo «-${it.affix}» en «${it.word}»?`,
     partes: (it) => `¿Cómo se separa «${it.word}» en palabra y sufijo?`,
-    escribir: (it) => `Une la palabra y el sufijo, y escribe la palabra nueva: «${it.base}» + «-${it.affix}»`,
+    escribir: (it) => `Junta la palabra y el sufijo. Escribe la palabra nueva: «${it.base}» + «-${it.affix}»`,
   },
 }
 

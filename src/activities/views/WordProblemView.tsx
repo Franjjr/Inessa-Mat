@@ -170,7 +170,7 @@ function WordRound({ ex, onAnswered, allowHints, showFeedback, compact, guided, 
       }
       // The second miss: the data are shown (never stuck on them) and the child goes on to the planteamiento.
       setData(notebook.data.map((d) => d.value))
-      setDataClue(host.t('Mira los datos de la historia. Ahora, el planteamiento.'))
+      setDataClue(host.t('Mira los datos de la historia. Ahora, elige la cuenta.'))
     } else setDataClue(null)
     // The planteamiento starts with the numbers of the data, in the order of the story.
     setA(notebook.data[0].value)
@@ -300,13 +300,13 @@ function WordRound({ ex, onAnswered, allowHints, showFeedback, compact, guided, 
       {stage === 'data' ? null : planned ? (
         // Set out: one line, so the calculation and its «Comprobar» fit on the screen.
         <section className={s.planDone} aria-label="Planteamiento">
-          <span className={s.planDoneLabel}>{host.t('Planteamiento:')}</span>
+          <span className={s.planDoneLabel}>{host.t('La cuenta:')}</span>
           <span className={s.planDoneOp}>{`${a ?? ''} ${picked ? SIGN[picked] : ''} ${b ?? ''}`}</span>
           {planClue ? <span className={s.opClue} role="status">{planClue}</span> : <span className={s.planOk}>{host.t('¡Bien planteado!')}</span>}
         </section>
       ) : (
         <section className={s.step} aria-label="Planteamiento">
-          <p className={s.stepTitle}>{host.t(notebook ? '2. Planteamiento: elige la operación y mira el orden de los números.' : '1. Planteamiento: escribe los números de la historia y elige la operación.')}</p>
+          <p className={s.stepTitle}>{host.t(notebook ? '2. La cuenta: elige la operación y mira el orden de los números.' : '1. La cuenta: escribe los números de la historia y elige la operación.')}</p>
           <div className={s.planRow}>
             <NumberInput value={a} onChange={(v) => { setA(v); setPlanClue(null) }} onSubmit={(v) => setA(v)} maxDigits={4} size="lg" ariaLabel="Primer número" placeholder="?" checkButton={false} autoFocus={!notebook} />
             <span className={s.planSign} aria-label={picked ? `Operación ${SIGN[picked]}` : 'Operación sin elegir'}>{picked ? SIGN[picked] : '?'}</span>

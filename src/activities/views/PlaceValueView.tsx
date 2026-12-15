@@ -84,7 +84,7 @@ function PlaceRound({ ex, onAnswered, showFeedback, allowHints, guided, retry }:
   return (
     <section className="ex-shell" aria-label={ex.value >= 10000 ? 'Números de 5 cifras' : 'Números hasta 9 999'} data-kind={ex.kind} data-mode={ex.mode}>
       {ex.mode === 'blocks' && (
-        <ExerciseLayout workClassName={s.view} prompt={'Cuenta los bloques de cada clase y escribe el número.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
+        <ExerciseLayout workClassName={s.view} prompt={'Cuenta los bloques de cada tipo y escribe el número.'} actions={<AnswerBar flow={flow} onCheck={() => submitValue()} canCheck={value !== null} missing={MISSING_NUMBER} />}>
           <div className={s.blocks} aria-label="Bloques">
             {ex.parts.map((_, i) => (
               <BlockGroup key={i} place={top - i} count={digitOf(ex.value, top - i)} />

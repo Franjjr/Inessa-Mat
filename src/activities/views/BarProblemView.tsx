@@ -390,7 +390,7 @@ function BarRound({ ex, onAnswered, guided, allowHints, showFeedback, compact, r
         )
       })()}
 
-      {!compact && guided && <p className={s.guide}>{host.t('Primero piensa qué pasa en la historia, luego dibuja.')}</p>}
+      {!compact && guided && <p className={s.guide}>{host.t('Primero piensa qué pasa en la historia. Después pon los números en la barra.')}</p>}
     </ExerciseLayout>
   )
 }
