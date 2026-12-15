@@ -42,7 +42,7 @@ const DECLARED: { id: string; needs: RegExp; why: string }[] = [
   { id: 'c3-decenas-centenas', needs: /430 \+ 300.*730/s, why: 'mental:centenas' },
   { id: 'c3-decenas-centenas', needs: /De mil en mil/, why: 'num:line:1000' },
   { id: 'c3-dobles-mitades', needs: /La mitad de 56/, why: 'mental:mitades con números de dos cifras' },
-  { id: 'c3-mul-10-100', needs: /340 : 10 = 34.*3 400 : 100 = 34.*6 000 : 1 000 = 6/s, why: 'mental:por10 al dividir' },
+  { id: 'c3-mul-10-100', needs: /340 ÷ 10 = 34.*3 400 ÷ 100 = 34.*6 000 ÷ 1 000 = 6/s, why: 'mental:por10 al dividir' },
   { id: 'c3-mul-10-100', needs: /5 × 1 000/, why: 'mental:por10 con 1 000' },
   { id: 'c3-leer-escribir', needs: /dos mil quince/, why: 'num:place:words al revés, con un cero' },
   { id: 'c3-descomponer', needs: /bloque grande vale 1 000/, why: 'num:place:blocks' },

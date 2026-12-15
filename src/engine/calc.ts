@@ -92,7 +92,7 @@ function mentalItem(family: MentalFamily, rng: Rng): MentalExercise {
       // 10, 100 and 1 000 are named in the hints: they are never the answer.
       if (a * b > 9999 || [10, 100, 1000].includes(a) || [10, 100, 1000].includes(a * b)) return mentalItem(family, rng)
       if (rng() < 0.65) return makeMental(family, a, b, a * b, `${fmt(a)} × ${fmt(b)} = ?`)
-      return makeMental(family, a * b, b, a, `${fmt(a * b)} : ${fmt(b)} = ?`)
+      return makeMental(family, a * b, b, a, `${fmt(a * b)} ÷ ${fmt(b)} = ?`)
     }
     case 'romanos': {
       // A single letter (I, V, X, L, C) is its own value in the hints: never asked alone.
@@ -118,7 +118,7 @@ function mentalItem(family: MentalFamily, rng: Rng): MentalExercise {
       const k = randInt(rng, 2, 9)
       const b = c * k
       const a = randInt(rng, k + 1, 99)
-      return makeMental(family, a, b, a - k, `${a} − ${b} : ${c} = ?`, { c })
+      return makeMental(family, a, b, a - k, `${a} − ${b} ÷ ${c} = ?`, { c })
     }
     case 'parentesis': {
       // (a + b) × c: the sum inside the brackets goes first; the result is up to 200.
@@ -456,7 +456,7 @@ export function mentalHints(ex: MentalExercise): Hint[] {
           const y = z * k
           if (x <= k) return null
           return {
-            text: `Ejemplo: ${x} − ${y} : ${z}. Primero ${y} : ${z} = ${k}; después ${x} − ${k} = ${x - k}.`,
+            text: `Ejemplo: ${x} − ${y} ÷ ${z}. Primero ${y} ÷ ${z} = ${k}; después ${x} − ${k} = ${x - k}.`,
             nums: [x, y, z, k, x - k],
           }
         })

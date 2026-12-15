@@ -99,7 +99,7 @@ const probDividir = clase({
   ejemplo: [
     show('share', { total: 12, groups: 3, emoji: '🍬' }, '¿Qué sé? 12 caramelos y 3 amigos. ¿Qué me preguntan? Cuántos le tocan a cada amigo.'),
     show('share', { total: 12, groups: 3, emoji: '🍬' }, '¿Qué operación? Repartir en partes iguales es dividir: 12 entre 3.'),
-    show('big-text', { text: '12 : 3 = 4', sub: 'a cada amigo le tocan 4' }, 'Solución: 12 : 3 = 4. A cada amigo le tocan 4 caramelos.'),
+    show('big-text', { text: '12 ÷ 3 = 4', sub: 'a cada amigo le tocan 4' }, 'Solución: 12 ÷ 3 = 4. A cada amigo le tocan 4 caramelos.'),
   ],
   guiada: [
     tryIt('share', { total: 12, groups: 3, emoji: '🍬' }, '¡Te toca! ¿Cuántas partes iguales hay?', { skills: ['bar:div'] }),
@@ -110,7 +110,7 @@ const probDividir = clase({
     tryIt('share', { total: 12, groups: 3, emoji: '🍬' }, '¡Tu turno! Lee la historia y decide la operación.', { skills: ['word:div'] }),
     tryIt('share', { total: 12, groups: 3, emoji: '🍬' }, '¡Tu turno! Qué sabes, qué te preguntan y qué operación.', { skills: ['bar:div', 'word:div'] }),
   ],
-  cierre: show('big-text', { text: '12 : 3 = 4', sub: 'repartir es dividir' }, 'La regla: si el total se reparte en partes iguales, la operación es una división.'),
+  cierre: show('big-text', { text: '12 ÷ 3 = 4', sub: 'repartir es dividir' }, 'La regla: si el total se reparte en partes iguales, la operación es una división.'),
 })
 
 /* Problemas de dos pasos: primero una cuenta, y con su resultado, la siguiente. */
@@ -183,7 +183,7 @@ const comprobarResultado = clase({
   ejemplo: [
     show('sub-check', { a: 352, b: 127 }, 'La resta: 352 − 127 = 225. La prueba: 225 + 127 = 352. ¡Da 352! La resta está bien.'),
     show('big-text', { text: '47 + 35 = 82', sub: '82 − 35 = 47' }, 'Con una suma pasa igual. 47 + 35 = 82. Para comprobarlo, al 82 le quito el 35: 82 − 35 = 47. ¡Sale el otro número! Está bien.'),
-    show('division-check', { dividend: 17, divisor: 5 }, 'En una división, el divisor por el cociente, más el resto, da el dividendo. 17 : 5 = 3 y sobran 2: 5 × 3 + 2 = 17.'),
+    show('division-check', { dividend: 17, divisor: 5 }, 'En una división, el divisor por el cociente, más el resto, da el dividendo. 17 ÷ 5 = 3 y sobran 2: 5 × 3 + 2 = 17.'),
   ],
   guiada: [
     tryIt('sub-check', { a: 352, b: 127 }, '¡Te toca! Suma el resultado con el número de abajo.', { skills: ['check:sub'] }),

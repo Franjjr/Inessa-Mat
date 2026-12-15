@@ -276,7 +276,7 @@ export function trickDetail(method: TableMethod | null | undefined, a: number, b
         strategy: { ...base, text: `Con el 5: multiplica el ${n} por diez y toma la mitad.`, visual: 'skip-count' },
         visualParams: { step: 10, count: n },
         visualText: `Mira: ${n} veces 10. El 5 es la mitad del 10, así que el resultado es la mitad.`,
-        workedText: `${n} × 10 = ${n * 10}. La mitad de ${n * 10}: ${n * 10} : 2 = ?`,
+        workedText: `${n} × 10 = ${n * 10}. La mitad de ${n * 10}: ${n * 10} ÷ 2 = ?`,
         workedVisual: 'skip-count',
       }
     }

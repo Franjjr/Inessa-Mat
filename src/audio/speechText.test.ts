@@ -146,4 +146,8 @@ describe('toSpeakable: lo que la voz no sabía leer', () => {
   it('«Toca el signo =» se lee «el signo igual»', () => {
     expect(toSpeakable('Toca el signo = si valen lo mismo, o el signo ≠ si no valen lo mismo.')).toBe('Toca el signo igual si valen lo mismo, o el signo distinto si no valen lo mismo.')
   })
+
+  it('«El signo «÷»» se lee «el signo de dividir»', () => {
+    expect(toSpeakable('El signo «÷» quiere decir «repartir entre».')).toBe('El signo de dividir quiere decir «repartir entre».')
+  })
 })

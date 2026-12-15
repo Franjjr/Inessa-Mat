@@ -151,7 +151,7 @@ export function DivPartsVisual({ params, phase, runLength, reduced }: VisualProp
             transition={motionT(reduced, { duration: 0.3 })}
             style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 'var(--fs-lg)' }}
           >
-            {k < shownParts ? `${p.part}${k > 0 && parts[k - 1].r ? ` + ${parts[k - 1].r}` : ''} : ${divisor} = ${p.q}${p.r ? ` y sobra ${p.r}` : ''}` : '…'}
+            {k < shownParts ? `${p.part}${k > 0 && parts[k - 1].r ? ` + ${parts[k - 1].r}` : ''} ÷ ${divisor} = ${p.q}${p.r ? ` y sobra ${p.r}` : ''}` : '…'}
           </motion.p>
         ))}
         {st >= parts.length + 1 && (

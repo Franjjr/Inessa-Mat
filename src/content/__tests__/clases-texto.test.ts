@@ -10,8 +10,8 @@ const allWords = (cls: (typeof CLASSES)[number]) => JSON.stringify(cls.lesson.st
 const stageOf = (topicId: string) => GRADE3_STAGES.findIndex((st) => st.topics.includes(topicId)) + 1
 
 describe('clases-texto', () => {
-  it('no class divides with «÷»: the sign is «:»', () => {
-    for (const cls of CLASSES) expect(allWords(cls), cls.lesson.id).not.toContain('÷')
+  it('no class divides with «:»: the sign is «÷»', () => {
+    for (const cls of CLASSES) expect(allWords(cls), cls.lesson.id).not.toMatch(/\d : \d/)
   })
 
   it('no arrow is written in a sentence (the arrows are on the drawing)', () => {
@@ -22,13 +22,11 @@ describe('clases-texto', () => {
     for (const cls of CLASSES) expect(allWords(cls), cls.lesson.id).not.toMatch(/puntaje|etapa|Las bandejas caben|Mira el truco/)
   })
 
-  it('a class before the division stage writes «:» between numbers only for the hours or for dividing by 10, 100 or 1 000', () => {
+  it('a class before the division stage writes «÷» between numbers only for dividing by 10, 100 or 1 000', () => {
     for (const cls of CLASSES) {
       if (stageOf(cls.topicId) >= 8) continue
-      const found = cls.lesson.steps.map((s) => s.text).join(' ').match(/\d\s:\s\d/g) ?? []
-      const text = cls.lesson.steps.map((s) => s.text).join(' ')
-      const hours = /\d{1,2}:\d{2}/.test(text)
-      if (found.length && !hours) expect(cls.topicId, `${cls.lesson.id}: ${found.join(' ')}`).toBe('mul-10-100')
+      const found = cls.lesson.steps.map((s) => s.text).join(' ').match(/\d\s÷\s\d/g) ?? []
+      if (found.length) expect(cls.topicId, `${cls.lesson.id}: ${found.join(' ')}`).toBe('mul-10-100')
     }
   })
 

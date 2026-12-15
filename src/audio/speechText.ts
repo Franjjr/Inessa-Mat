@@ -335,6 +335,7 @@ export function toSpeakable(input: string, lang: SpeechLang = 'es', opts: Speaka
       .replace(/(signo)\s*=/gi, '$1 igual')
       .replace(/(signo)\s*≠/gi, '$1 distinto')
       .replace(/(signo)\s*>/gi, '$1 mayor que')
+      .replace(/(signo)\s*«?÷»?/gi, '$1 de dividir')
       .replace(/(signo)\s*</gi, '$1 menor que')
       .replace(/≠/g, ' distinto de ').replace(/≤/g, ' menor o igual que ').replace(/≥/g, ' mayor o igual que ')
       .replace(/≈/g, ' aproximadamente ')

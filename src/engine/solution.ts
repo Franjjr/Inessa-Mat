@@ -195,7 +195,7 @@ export function galeraSteps(n: number, d: number): string[] {
 
 // ---------------------------------------------------------------- tiny arithmetic expressions (cálculo mental, igualdades)
 
-type Tok = number | '+' | '−' | '×' | ':' | '(' | ')'
+type Tok = number | '+' | '−' | '×' | '÷' | '(' | ')'
 
 function tokenize(text: string): Tok[] | null {
   const out: Tok[] = []
@@ -208,8 +208,8 @@ function tokenize(text: string): Tok[] | null {
     if (m) { out.push(Number(m[0])); k += m[0].length; continue }
     if (c === '-') { out.push('−'); k++; continue }
     if (c === 'x' || c === '·') { out.push('×'); k++; continue }
-    if (c === '÷' || c === '/') { out.push(':'); k++; continue }
-    if ('+−×:()'.includes(c)) { out.push(c as Tok); k++; continue }
+    if (c === ':' || c === '/') { out.push('÷'); k++; continue }
+    if ('+−×÷()'.includes(c)) { out.push(c as Tok); k++; continue }
     return null
   }
   return out
@@ -223,7 +223,7 @@ export function evaluateSteps(text: string): { steps: string[]; value: number } 
   const apply = (a: number, op: Tok, b: number) => (op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : a / b)
   const reduceFlat = (t: Tok[], record: boolean): Tok[] => {
     let cur = [...t]
-    for (const ops of [['×', ':'], ['+', '−']]) {
+    for (const ops of [['×', '÷'], ['+', '−']]) {
       for (let k = 1; k < cur.length - 1; k++) {
         if (ops.includes(cur[k] as string) && typeof cur[k - 1] === 'number' && typeof cur[k + 1] === 'number') {
           const v = apply(cur[k - 1] as number, cur[k], cur[k + 1] as number)
@@ -281,7 +281,7 @@ function barSteps(ex: BarProblemExercise): string[] {
         out.push(`Hay ${num(st.a)} trozos iguales de ${num(st.b)}${resultName ? `. «${resultName}» es la barra entera` : ''}. Se repite el trozo: ${num(st.a)} × ${num(st.b)} = ${res}.`)
         break
       case 'div':
-        out.push(`${cap(a)} se reparte en ${num(st.b)} partes iguales${resultName ? `. «${resultName}» es una parte` : ''}: ${num(st.a)} : ${num(st.b)} = ${res}.`)
+        out.push(`${cap(a)} se reparte en ${num(st.b)} partes iguales${resultName ? `. «${resultName}» es una parte` : ''}: ${num(st.a)} ÷ ${num(st.b)} = ${res}.`)
         break
     }
     prevName = resultName
@@ -462,7 +462,7 @@ function mentalSteps(ex: MentalExercise, opts: SolutionOptions): string[] {
       const zeros = ['', 'un cero', 'dos ceros', 'tres ceros'][n]
       steps.push(ex.prompt.includes('×')
         ? `Por ${num(b)} ${n === 1 ? 'se pone' : 'se ponen'} ${zeros} a la derecha: ${num(a)} × ${num(b)} = ${num(answer)}.`
-        : `Entre ${num(b)} ${n === 1 ? 'se quita' : 'se quitan'} ${zeros} de la derecha: ${num(a)} : ${num(b)} = ${num(answer)}.`)
+        : `Entre ${num(b)} ${n === 1 ? 'se quita' : 'se quitan'} ${zeros} de la derecha: ${num(a)} ÷ ${num(b)} = ${num(answer)}.`)
       break
     }
     case 'romanos': {
@@ -513,8 +513,8 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
       const { dividend: p, divisor: d, answer: q } = ex
       const jumps = Array.from({ length: q }, (_, i) => d * (i + 1))
       return {
-        steps: [`Repartir ${p} entre ${d} es pensar: ${d} por cuánto da ${p}.`, `Cuento de ${d} en ${d}: ${jumps.join(', ')}. Son ${q} saltos.`, `${d} × ${q} = ${p}, así que ${p} : ${d} = ${q}.`],
-        answer: `${p} : ${d} = ${q}`,
+        steps: [`Repartir ${p} entre ${d} es pensar: ${d} por cuánto da ${p}.`, `Cuento de ${d} en ${d}: ${jumps.join(', ')}. Son ${q} saltos.`, `${d} × ${q} = ${p}, así que ${p} ÷ ${d} = ${q}.`],
+        answer: `${p} ÷ ${d} = ${q}`,
         visual: 'share', params: { total: p, groups: d, perGroup: q },
       }
     }
@@ -547,7 +547,7 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
     }
     case 'fact-family': {
       const { a, b, product: p } = ex
-      const facts = a === b ? [`${a} × ${b} = ${p}`, `${p} : ${a} = ${b}`] : [`${a} × ${b} = ${p}`, `${b} × ${a} = ${p}`, `${p} : ${a} = ${b}`, `${p} : ${b} = ${a}`]
+      const facts = a === b ? [`${a} × ${b} = ${p}`, `${p} ÷ ${a} = ${b}`] : [`${a} × ${b} = ${p}`, `${b} × ${a} = ${p}`, `${p} ÷ ${a} = ${b}`, `${p} ÷ ${b} = ${a}`]
       return {
         steps: [`${a} × ${b} = ${p}.`, ...(a === b ? [] : [`Con el espejo: ${b} × ${a} = ${p}.`]), `Al repartir se deshace la multiplicación: ${facts.slice(a === b ? 1 : 2).join(' y ')}.`],
         answer: facts.join('; '),
@@ -559,7 +559,7 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
     case 'division': return divisionSolution(ex)
     case 'word-problem': {
       const [a, b] = ex.operands
-      const sym = { add: '+', sub: '−', mul: '×', div: ':' }[ex.op]
+      const sym = { add: '+', sub: '−', mul: '×', div: '÷' }[ex.op]
       const what = { add: 'Se juntan las cantidades', sub: 'Se quita, o se mira cuánto más hay', mul: 'Hay grupos iguales', div: 'Se reparte en partes iguales' }[ex.op]
       const result = ex.op === 'div' && ex.remainder ? `${num(ex.answer)} y sobra${ex.remainder === 1 ? '' : 'n'} ${ex.remainder}` : num(ex.answer)
       const steps = [`${what}: ${num(a)} ${sym} ${num(b)} = ${result}.`]
@@ -654,7 +654,7 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
         const s = ex.seconds
         const step = s.form === 'min-to-s' ? `1 minuto son 60 segundos: ${s.minutes} × 60 = ${num(ex.answer)}.`
           : s.form === 'mixed' ? `${s.minutes} × 60 = ${s.minutes * 60}, y ${s.minutes * 60} + ${s.seconds} = ${num(ex.answer)}.`
-            : `60 segundos son 1 minuto: ${num(s.total)} : 60 = ${num(ex.answer)}.`
+            : `60 segundos son 1 minuto: ${num(s.total)} ÷ 60 = ${num(ex.answer)}.`
         return { steps: [step], answer }
       }
       if (ex.topic === 'units' && ex.units) {
@@ -668,7 +668,7 @@ export function solutionFor(ex: Exercise, opts: SolutionOptions = {}): Solution 
     case 'fraction-read': return { steps: [`La figura tiene ${ex.denominator} partes iguales: ese número va abajo.`, `Hay ${ex.numerator} de color: ese número va arriba.`], answer: `${ex.numerator}/${ex.denominator}` }
     case 'fraction-of': {
       const each = ex.total / ex.denominator
-      const steps = [`Reparto ${num(ex.total)} en ${ex.denominator} partes iguales: ${num(ex.total)} : ${ex.denominator} = ${num(each)}.`]
+      const steps = [`Reparto ${num(ex.total)} en ${ex.denominator} partes iguales: ${num(ex.total)} ÷ ${ex.denominator} = ${num(each)}.`]
       if (ex.numerator > 1) steps.push(`Cojo ${ex.numerator} partes: ${ex.numerator} × ${num(each)} = ${num(ex.answer)}.`)
       return { steps, answer: num(ex.answer), visual: 'share', params: { total: ex.total, groups: ex.denominator, perGroup: each } }
     }

@@ -18,7 +18,7 @@ function mentalItems(family: string, count = SEEDS, seed = 7): MentalExercise[] 
   })
 }
 
-/** Evaluates a child-facing expression with the school order: brackets, then × and :, then + and −, left to right. */
+/** Evaluates a child-facing expression with the school order: brackets, then × and ÷, then + and −, left to right. */
 function evaluate(text: string): number {
   const src = text.replace(/\s/g, '')
   let i = 0
@@ -33,10 +33,10 @@ function evaluate(text: string): number {
   }
   const term = (): number => {
     let v = factor()
-    while (src[i] === '×' || src[i] === ':') {
+    while (src[i] === '×' || src[i] === '÷') {
       const op = src[i++]
       const r = factor()
-      if (op === ':') {
+      if (op === '÷') {
         expect(v % r, `division of ${text} is exact`).toBe(0)
         v /= r
       } else v *= r
@@ -74,10 +74,10 @@ describe('cálculo mental de 4.º: the answer follows the order of operations', 
     }
   })
 
-  it('jerarquia: × and : before + and −, results up to 200 and exact divisions', () => {
+  it('jerarquia: × and ÷ before + and −, results up to 200 and exact divisions', () => {
     const items = mentalItems('jerarquia')
     expect(items.some((ex) => ex.prompt.includes('×'))).toBe(true)
-    expect(items.some((ex) => ex.prompt.includes(':'))).toBe(true)
+    expect(items.some((ex) => ex.prompt.includes('÷'))).toBe(true)
     for (const ex of items) {
       expect(evaluate(sum(ex)), ex.prompt).toBe(ex.answer)
       expect(ex.answer).toBeGreaterThanOrEqual(0)

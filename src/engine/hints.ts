@@ -263,7 +263,7 @@ function twoDigitDivisorHints(ex: DivisionExercise, short: boolean): Hint[] {
   const { value } = firstPartial(n, d)
   const round = Math.round(d / 10) * 10
   const table = round / 10
-  const think = `${Math.floor(value / 10)} : ${table}`
+  const think = `${Math.floor(value / 10)} ÷ ${table}`
   const rounded = d % 10 === 0 ? `El ${d} ya es redondo` : `Redondea el ${d} a ${round}`
   const estimate = safeText([
     `Primer número: ${value}. ${rounded}: piensa en la tabla del ${table} (${think}) y comprueba multiplicando por ${d}.`,
@@ -358,7 +358,7 @@ function wordHints(ex: WordProblemExercise): Hint[] {
       return [
         hint(1, l1, 'none'),
         hint(2, `¿Hay que repartir ${a} en partes iguales, y saber cuánto toca a cada una?`, 'share', params),
-        hint(3, `Piensa la operación: ${a} : ${b} = ?`, 'share', params),
+        hint(3, `Piensa la operación: ${a} ÷ ${b} = ?`, 'share', params),
       ]
     }
   }
@@ -439,7 +439,7 @@ export function hintsFor(ex: Exercise, method?: SubMethod, options: HintOptions 
       return [
         hint(1, 'Con 3 números salen 4 operaciones: dos multiplicaciones y dos divisiones.', 'none'),
         hint(2, `Mira el triángulo: arriba el ${ex.product}, abajo el ${ex.a} y el ${ex.b}.`, 'family', { a: ex.a, b: ex.b, product: ex.product }),
-        hint(3, `${ex.a} × ${ex.b} = ${ex.product}. Con el espejo: ${ex.b} × ${ex.a} = ${ex.product}. Ahora reparte: ${ex.product} : ${ex.a} = ?`, 'family', { a: ex.a, b: ex.b, product: ex.product }),
+        hint(3, `${ex.a} × ${ex.b} = ${ex.product}. Con el espejo: ${ex.b} × ${ex.a} = ${ex.product}. Ahora reparte: ${ex.product} ÷ ${ex.a} = ?`, 'family', { a: ex.a, b: ex.b, product: ex.product }),
       ]
     case 'column-add': return columnAddHints(ex)
     case 'column-sub': return subtractionHints(ex, method)
@@ -523,11 +523,11 @@ function divisionExample(p: number, d: number, q: number) {
       if (!shown.includes(p) && !shown.includes(d) && !shown.includes(q)) return { p: e * k, d: e, q: k, jumps }
     }
   }
-  throw new Error(`no division example avoids ${p} : ${d} = ${q}`)
+  throw new Error(`no division example avoids ${p} ÷ ${d} = ${q}`)
 }
 const DIVISION_EXAMPLE_TEXT = (p: number, d: number, q: number) => {
   const e = divisionExample(p, d, q)
-  return `Ejemplo con otro caso: ${e.p} : ${e.d}. Cuenta de ${e.d} en ${e.d}: ${e.jumps.join(', ')}. Son ${e.q} saltos, así que a cada uno le tocan ${e.q}.`
+  return `Ejemplo con otro caso: ${e.p} ÷ ${e.d}. Cuenta de ${e.d} en ${e.d}: ${e.jumps.join(', ')}. Son ${e.q} saltos, así que a cada uno le tocan ${e.q}.`
 }
 const DIVISION_EXAMPLE_PARAMS = (p: number, d: number, q: number) => {
   const e = divisionExample(p, d, q)

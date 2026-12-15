@@ -290,7 +290,7 @@ describe('the double chain and the division pictures', () => {
     r.unmount()
   })
 
-  it('the galera of 84 : 4 goes beat by beat: the casita, the divisor, the 2, the subtraction, the 1 and the end', () => {
+  it('the galera of 84 ÷ 4 goes beat by beat: the casita, the divisor, the 2, the subtraction, the 1 and the end', () => {
     const at = (phase: number) => {
       const r = draw('galera', { dividend: 84, divisor: 4, written: 1 }, phase, 6)
       const out = {
@@ -311,19 +311,19 @@ describe('the double chain and the division pictures', () => {
     expect(at(5)).toMatchObject({ quotient: '21', steps: 2, remainder: '0' })
   })
 
-  it('no division label writes a : b = c with a remainder and no «sobra»', () => {
+  it('no division label writes a ÷ b = c with a remainder and no «sobra»', () => {
     const r = draw('galera', { dividend: 73, divisor: 3 }, 1, 2)
     const labels = [...r.getByTestId('galera-work').children].map((n) => n.textContent ?? '')
-    expect(labels).toEqual(['7 : 3 = 2 y sobra 1', 'bajo el 3: 13 : 3 = 4 y sobra 1'])
+    expect(labels).toEqual(['7 ÷ 3 = 2 y sobra 1', 'bajo el 3: 13 ÷ 3 = 4 y sobra 1'])
     r.unmount()
     const parts = draw('div-parts', { dividend: 84, divisor: 4 }, 3, 5)
-    expect(parts.container.textContent).not.toContain('÷')
+    expect(parts.container.textContent).not.toMatch(/\d : \d/)
     parts.unmount()
   })
 })
 
 describe('every galera of the lessons and the classes', () => {
-  it('no label writes a : b = c with a remainder and no «sobra», and none uses «÷»', () => {
+  it('no label writes a ÷ b = c with a remainder and no «sobra», and none uses «:» to divide', () => {
     let checked = 0
     for (const l of WITH_CLASSES) {
       for (const run of runsOf(l)) {
@@ -332,8 +332,8 @@ describe('every galera of the lessons and the classes', () => {
         const work = r.queryByTestId('galera-work')
         const labels = work ? [...work.children].map((n) => n.textContent ?? '') : []
         for (const label of labels) {
-          expect(label, `${l.id}`).not.toContain('÷')
-          const m = label.match(/(\d+) : (\d+) = (\d+)(.*)/)
+          expect(label, `${l.id}`).not.toMatch(/\d : \d/)
+          const m = label.match(/(\d+) ÷ (\d+) = (\d+)(.*)/)
           if (m && Number(m[1]) !== Number(m[2]) * Number(m[3])) expect(m[4], `${l.id}: ${label}`).toContain('sobra')
         }
         r.unmount()

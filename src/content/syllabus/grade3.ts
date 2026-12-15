@@ -132,7 +132,7 @@ export const GRADE3_SYLLABUS: Syllabus = withStageTerms({
       name: 'Fracciones',
       topics: [
         { id: 'fracciones-mitad-cuarto', name: 'Mitades, tercios y cuartos', skills: [...fractionFamily(['shade', 'read', 'name'], [2, 3, 4]), fractionSkill('equal')], status: 'disponible', rungs: { concreto: 'Colorear partes de un círculo, un rectángulo o una barra', dibujo: 'Leer la fracción: arriba las partes de color, abajo todas', numeros: 'Escribir la fracción con dos números', uso: 'Decir su nombre: un medio, dos tercios, tres cuartos' } },
-        { id: 'fraccion-cantidad', name: 'Fracción de una cantidad (¼ de 20)', skills: fractionFamily(['of'], [2, 3, 4]), status: 'disponible', rungs: { concreto: '20 objetos en grupos iguales', dibujo: 'Contar los objetos de un grupo', numeros: '¼ de 20 = 20 : 4', uso: 'Problemas: reparto de caramelos o flores' } },
+        { id: 'fraccion-cantidad', name: 'Fracción de una cantidad (¼ de 20)', skills: fractionFamily(['of'], [2, 3, 4]), status: 'disponible', rungs: { concreto: '20 objetos en grupos iguales', dibujo: 'Contar los objetos de un grupo', numeros: '¼ de 20 = 20 ÷ 4', uso: 'Problemas: reparto de caramelos o flores' } },
         { id: 'fracciones-comparar', name: 'Comparar fracciones con dibujos', skills: [fractionSkill('compare')], status: 'disponible', rungs: { dibujo: 'Dos barras de la misma longitud, una partida y otra coloreada', numeros: '½ y ¼: ¿cuál es mayor?' } },
         { id: 'fracciones-mas-partes', name: 'Fracciones de 5, 6, 8, 10 y 12 partes', skills: fractionFamily(['shade', 'read', 'name'], [5, 6, 8, 10, 12]), status: 'disponible', rungs: { dibujo: 'Figuras partidas en más partes iguales', numeros: 'Leer y escribir fracciones con denominador hasta 12' } },
       ],

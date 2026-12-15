@@ -66,7 +66,7 @@ export function planMistake(ex: WordProblemExercise, a: number | null, op: WordP
   return null
 }
 
-const SIGN: Record<WordProblemExercise['op'], string> = { add: '+', sub: '−', mul: '×', div: ':' }
+const SIGN: Record<WordProblemExercise['op'], string> = { add: '+', sub: '−', mul: '×', div: '÷' }
 
 /** The result the calculation view sent, as the answer of the story. */
 function answerFromCalc(ex: WordProblemExercise, o: ExerciseOutcome): Answer {

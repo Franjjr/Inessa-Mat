@@ -123,13 +123,13 @@ describe('solutionFor: the worked examples of the audit', () => {
 // ---------------------------------------------------------------- every «a op b = c» of a solution is true
 
 const NUM = String.raw`\d{1,3}(?: \d{3})+(?![\d/]|,\d)|\d+(?:,\d+)?(?![\d/]|,\d)`
-const SIDE = String.raw`\(?(?:${NUM})\)?(?: [+−×:] \(?(?:${NUM})\)?)*`
+const SIDE = String.raw`\(?(?:${NUM})\)?(?: [+−×÷:] \(?(?:${NUM})\)?)*`
 /** Chains like «8 × 43 = 8 × 40 + 8 × 3», not preceded by a digit, a comma or a slash (fractions and clock times stay out). */
 const CHAIN = new RegExp(String.raw`(?<![\d,/])(${SIDE})((?: = ${SIDE})+)`, 'g')
 
-/** The value of one side: brackets, then × and :, then + and − from the left (thousands with a space, decimal comma). */
+/** The value of one side: brackets, then × and ÷, then + and − from the left (thousands with a space, decimal comma). */
 function valueOf(side: string): number {
-  const js = side.replace(/(\d) (?=\d{3})/g, '$1').replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/ : /g, ' / ')
+  const js = side.replace(/(\d) (?=\d{3})/g, '$1').replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/ [:÷] /g, ' / ')
   if (!/^[\d.+\-*/() ]+$/.test(js)) throw new Error(`not arithmetic: ${side}`)
   return Function(`"use strict"; return (${js})`)() as number
 }

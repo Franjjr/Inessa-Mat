@@ -59,7 +59,7 @@ export function ShareVisual({ params, phase, runLength, reduced }: VisualProps) 
       </div>
       {st >= 2 && (
         <motion.p className={`${s.eq} ${s.eqBig}`} initial={reduced ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={motionT(reduced, POP)} data-testid="share-equation">
-          {total} : {groups} = <span className={s.hl}>{each}</span>
+          {total} ÷ {groups} = <span className={s.hl}>{each}</span>
         </motion.p>
       )}
     </div>
@@ -74,7 +74,7 @@ export function FactFamilyVisual({ params, phase, runLength, reduced }: VisualPr
   const b = Math.max(0, Math.floor(numParam(params, 'b', 4)))
   const p = a * b
   const st = stateOf({ phase, runLength })
-  const facts = [`${a} × ${b} = ${p}`, `${b} × ${a} = ${p}`, `${p} : ${a} = ${b}`, `${p} : ${b} = ${a}`]
+  const facts = [`${a} × ${b} = ${p}`, `${b} × ${a} = ${p}`, `${p} ÷ ${a} = ${b}`, `${p} ÷ ${b} = ${a}`]
   const node = (text: number, x: string, y: string, color: string, key: string) => (
     <motion.span
       key={key}
@@ -168,7 +168,7 @@ export function GaleraVisual(props: VisualProps) {
         <div className={s.row} data-testid="galera-work">
           {plan.steps.map((step, i) => (
             <span key={i} className={s.tag} style={{ fontSize: 'var(--fs-md)' }}>
-              {i > 0 ? `bajo el ${String(dividend)[i]}: ` : ''}{step.cur} : {divisor} = {step.digit}{step.cur - step.digit * divisor > 0 ? ` y sobra ${step.cur - step.digit * divisor}` : ''}
+              {i > 0 ? `bajo el ${String(dividend)[i]}: ` : ''}{step.cur} ÷ {divisor} = {step.digit}{step.cur - step.digit * divisor > 0 ? ` y sobra ${step.cur - step.digit * divisor}` : ''}
             </span>
           ))}
         </div>

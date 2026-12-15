@@ -103,19 +103,19 @@ describe('division hints', () => {
 
   it('a two-digit divisor: the round divisor says which table to think of, with the division to think about', () => {
     const round = texts(makeDivision3(2400, 80)).join(' ')
-    expect(round).toContain('El 80 ya es redondo: piensa en la tabla del 8 (24 : 8) y comprueba multiplicando por 80.')
+    expect(round).toContain('El 80 ya es redondo: piensa en la tabla del 8 (24 ÷ 8) y comprueba multiplicando por 80.')
     for (const ex of [makeDivision3(2400, 80), makeDivision3(2456, 23), makeDivision3(987, 41)]) {
       for (const h of texts(ex)) expect(h).not.toContain('y piensa con ese número')
     }
   })
 
-  it('fact divisions share out, as in the lesson, with «:» and without «grupos de»', () => {
+  it('fact divisions share out, as in the lesson, with «÷» and without «grupos de»', () => {
     for (let d = 2; d <= 10; d++) {
       for (let q = 1; q <= 10; q++) {
         const hs = texts(makeFactDiv(d * q, d))
         for (const h of hs) {
           expect(h).not.toMatch(/grupos de/)
-          expect(h).not.toMatch(/÷/)
+          expect(h).not.toMatch(/\d : \d/)
         }
       }
     }
@@ -124,11 +124,11 @@ describe('division hints', () => {
     expect(hs[1]).toContain('¿3 por cuánto da 15?')
   })
 
-  it('the worked example of a fact division never has the divisor equal to the result (no 4 : 2)', () => {
+  it('the worked example of a fact division never has the divisor equal to the result (no 4 ÷ 2)', () => {
     for (let d = 2; d <= 10; d++) {
       for (let q = 1; q <= 10; q++) {
         const text = hintsFor(makeFactDiv(d * q, d))[2].text
-        const m = /Ejemplo con otro caso: (\d+) : (\d+)\. .*Son (\d+) saltos/.exec(text)
+        const m = /Ejemplo con otro caso: (\d+) ÷ (\d+)\. .*Son (\d+) saltos/.exec(text)
         expect(m, text).not.toBeNull()
         expect(Number(m![2]), text).not.toBe(Number(m![3]))
         expect(Number(m![1])).toBe(Number(m![2]) * Number(m![3]))

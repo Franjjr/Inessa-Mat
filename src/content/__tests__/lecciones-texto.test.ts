@@ -1,5 +1,5 @@
 /* The texts of the lessons are read aloud by the voice and by a 7-8 year old: no arrows, no brackets after a number, no
-   chained equalities, no «÷» (the school's sign for dividing is «:»), no English words. */
+   chained equalities, no «:» between numbers (the sign for dividing is «÷»), no English words. */
 import { describe, expect, it } from 'vitest'
 import type { LessonDef } from '@/types'
 import { c2Lessons } from '../c2/lessons'
@@ -26,8 +26,8 @@ describe('texts of the lessons', () => {
     }
   })
 
-  it('divides with «:» and never writes «÷»', () => {
-    for (const s of steps) expect(s.text, s.where).not.toContain('÷')
+  it('divides with «÷» and never writes «:» between two numbers', () => {
+    for (const s of steps) expect(s.text, s.where).not.toMatch(/\d : \d/)
   })
 
   it('does not say «Bonus» and does not use the old phrase of the trick of the 6', () => {

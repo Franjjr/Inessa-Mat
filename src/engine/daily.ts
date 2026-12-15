@@ -132,7 +132,7 @@ function decimalStatement(ex: Extract<Exercise, { kind: 'decimal' }>): string {
 export function statementOf(ex: Exercise): string {
   switch (ex.kind) {
     case 'fact-mul': return `${ex.a} × ${ex.b} = ?`
-    case 'fact-div': return `${ex.dividend} : ${ex.divisor} = ?`
+    case 'fact-div': return `${ex.dividend} ÷ ${ex.divisor} = ?`
     case 'skip-count': return `Cuenta de ${ex.step} en ${ex.step}: ${ex.values.map((v, i) => (ex.hiddenIndexes.includes(i) ? '__' : fmt(v))).join(', ')}`
     case 'groups': return `${ex.groups} ${ex.groups === 1 ? 'grupo' : 'grupos'} de ${ex.perGroup}: ¿cuántos hay?`
     case 'array': return `${ex.rows} filas de ${ex.cols}: ¿cuántos hay?`
@@ -142,7 +142,7 @@ export function statementOf(ex: Exercise): string {
     case 'column-add': return ex.operands.join(' + ')
     case 'column-sub': return `${ex.minuend} − ${ex.subtrahend}`
     case 'column-mul': return `${ex.top} × ${ex.bottom}`
-    case 'division': return `${ex.dividend} : ${ex.divisor} = ?`
+    case 'division': return `${ex.dividend} ÷ ${ex.divisor} = ?`
     case 'word-problem': return ex.text
     case 'mental': return ex.prompt
     // The statements below name the question, never the answer (a blocks item shows no digits to read).
@@ -188,7 +188,7 @@ export function statementOf(ex: Exercise): string {
       return statementScience(ex)
     case 'check-calc': return ex.op === 'add'
       ? `${ex.left} + ${ex.right} = ${ex.claimed}`
-      : ex.op === 'sub' ? `${ex.left} − ${ex.right} = ${ex.claimed}` : `${ex.left} : ${ex.right} = ${ex.claimed} resto ${ex.remainder ?? 0}`
+      : ex.op === 'sub' ? `${ex.left} − ${ex.right} = ${ex.claimed}` : `${ex.left} ÷ ${ex.right} = ${ex.claimed} resto ${ex.remainder ?? 0}`
     default: return statementClock(ex) ?? ex.skill
   }
 }

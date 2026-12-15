@@ -80,7 +80,7 @@ function verify(ex: Exercise): void {
     case 'mental':
       if (ex.family === 'romanos') expect(fromRoman(ex.prompt.match(/es ([IVXLC]+)\?/)![1])).toBe(ex.answer)
       if (ex.family === 'por10') {
-        const [, x, op, y] = ex.prompt.replace(/ /g, '').match(/^(\d+)([×:])(\d+)=\?$/)!
+        const [, x, op, y] = ex.prompt.replace(/ /g, '').match(/^(\d+)([×÷])(\d+)=\?$/)!
         expect(op === '×' ? Number(x) * Number(y) : Number(x) / Number(y)).toBe(ex.answer)
         expect([10, 100, 1000]).toContain(Number(y))
       }

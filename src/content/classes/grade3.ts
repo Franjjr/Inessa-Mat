@@ -402,9 +402,9 @@ const mulPor10 = clase({
     show('place-value', { n: 340 }, '34 × 10: cada cifra se mueve una casa a la izquierda, y en las unidades queda un 0. ¡34 × 10 = 340!'),
     show('place-value', { n: 3400 }, '34 × 100: cada cifra se mueve dos casas a la izquierda, y quedan dos ceros. ¡34 × 100 = 3 400!'),
     show('place-value', { n: 5000 }, '5 × 1 000: tres casas a la izquierda, tres ceros: 5 000.'),
-    show('place-value', { n: 34 }, 'Dividir es al revés: las cifras se mueven a la derecha. 340 : 10 = 34.'),
-    show('place-value', { n: 34 }, '3 400 : 100 = 34: dos casas a la derecha, se quitan dos ceros.'),
-    show('place-value', { n: 6 }, 'Y 6 000 : 1 000 = 6: se quitan tres ceros.'),
+    show('place-value', { n: 34 }, 'Dividir es al revés: las cifras se mueven a la derecha. 340 ÷ 10 = 34.'),
+    show('place-value', { n: 34 }, '3 400 ÷ 100 = 34: dos casas a la derecha, se quitan dos ceros.'),
+    show('place-value', { n: 6 }, 'Y 6 000 ÷ 1 000 = 6: se quitan tres ceros.'),
   ],
   guiada: [
     tryIt('place-value', { n: 340 }, '¡Te toca! Fíjate en cuántos ceros tiene el 10, el 100 o el 1 000.', { skills: ['mental:por10'] }),
@@ -465,18 +465,18 @@ const dividirRepartir = clase({
   mapLessonId: 'w8-share',
   para: [
     show('place-value', { n: 12 }, 'En el barco de la capitana Sol hay 12 gemas brillantes.', 'octopus'),
-    show('place-value', { n: 12 }, 'Quiere guardarlas en 3 cofres, con lo mismo en cada uno. ¿Cuántas van en cada cofre? Dividir se escribe con dos puntitos: 12 : 3.', 'octopus'),
+    show('place-value', { n: 12 }, 'Quiere guardarlas en 3 cofres, con lo mismo en cada uno. ¿Cuántas van en cada cofre? Dividir se escribe con este signo: 12 ÷ 3.', 'octopus'),
   ],
   ejemplo: [
     show('share', GEMAS, 'Vamos a repartir 12 gemas en 3 cofres. Las pongo de una en una, sin saltarme ningún cofre.'),
     show('share', GEMAS, 'Ya están repartidas: a cada cofre le ha tocado lo mismo.'),
-    show('share', GEMAS, '12 : 3 = 4. Se lee «doce entre tres es cuatro»: cada cofre tiene 4 gemas.'),
+    show('share', GEMAS, '12 ÷ 3 = 4. Se lee «doce entre tres es cuatro»: cada cofre tiene 4 gemas.'),
     show('groups', { groups: 3, perGroup: 4, emoji: '💎' }, 'Dividir también es agrupar: ¿cuántos cofres de 4 gemas se llenan con 12? Vamos llenando cofres de 4.', 'owl'),
-    show('big-text', { text: '12 : 4 = 3', sub: '3 cofres llenos' }, 'Los dos caminos dan lo mismo: repartir 12 en 3 cofres da 4 a cada uno, y llenar cofres de 4 da 3 cofres.', 'owl'),
+    show('big-text', { text: '12 ÷ 4 = 3', sub: '3 cofres llenos' }, 'Los dos caminos dan lo mismo: repartir 12 en 3 cofres da 4 a cada uno, y llenar cofres de 4 da 3 cofres.', 'owl'),
   ],
   guiada: [
     tryIt('share', GEMAS, '¡Te toca! Reparte de una en una, a todos les toca lo mismo.', { kinds: ['fact-div'], tables: [2, 3, 5], factorRange: [2, 5] }),
-    tryIt('share', GEMAS, '¡Otra! ¿Qué número multiplicado por el segundo da el primero? En 12 : 3, piensa: 3 por cuánto da 12.', { kinds: ['fact-div'], tables: [2, 3, 5], factorRange: [2, 5] }),
+    tryIt('share', GEMAS, '¡Otra! ¿Qué número multiplicado por el segundo da el primero? En 12 ÷ 3, piensa: 3 por cuánto da 12.', { kinds: ['fact-div'], tables: [2, 3, 5], factorRange: [2, 5] }),
   ],
   sola: [
     tryIt('share', GEMAS, '¡Tu turno! Piensa en la multiplicación al revés.', { kinds: ['fact-div'], tables: [6, 7, 8], factorRange: [2, 9] }),
@@ -493,12 +493,12 @@ const dividirExacta = clase({
   mapLessonId: 'w8-galera',
   para: [
     show('place-value', { n: 84 }, 'En el zoo, cuatro monos comparten 84 plátanos del día.', 'owl'),
-    show('place-value', { n: 84 }, 'Quieren que cada mono tenga lo mismo. ¿Cuántos plátanos le tocan a cada uno? Dividimos 84 : 4 con la galera.', 'owl'),
+    show('place-value', { n: 84 }, 'Quieren que cada mono tenga lo mismo. ¿Cuántos plátanos le tocan a cada uno? Dividimos 84 ÷ 4 con la galera.', 'owl'),
   ],
   ejemplo: [
     show('galera', GAL84, 'Esta es la casita: 84 entre 4. Con el 8: ¿cuántas veces cabe el 4? Dos. Escribo el 2, 2 × 4 = 8 y 8 − 8 = 0.'),
     show('galera', GAL84, 'Bajo el 4: ¿cuántas veces cabe el 4 en el 4? Una. Escribo el 1 junto al 2, 1 × 4 = 4 y 4 − 4 = 0.'),
-    show('galera', GAL84, 'Los cocientes, 2 y 1, forman el 21: ¡84 : 4 = 21!'),
+    show('galera', GAL84, 'Los cocientes, 2 y 1, forman el 21: ¡84 ÷ 4 = 21!'),
   ],
   guiada: [
     tryIt('galera', GAL84, '¡Te toca! Empieza por la primera cifra de la izquierda.', { kinds: ['division'], divisionVariants: ['exact'], tables: [2, 3, 4] }),
@@ -518,7 +518,7 @@ const dividirResto = clase({
   title: 'Dividir y sobrar',
   para: [
     show('place-value', { n: 17 }, 'En el campamento hay 17 sándwiches para la excursión.', 'ladybug'),
-    show('place-value', { n: 17 }, 'En cada bandeja caben 5 sándwiches. ¿Cuántas bandejas llenas salen y cuántos sobran? Dividimos 17 : 5.', 'ladybug'),
+    show('place-value', { n: 17 }, 'En cada bandeja caben 5 sándwiches. ¿Cuántas bandejas llenas salen y cuántos sobran? Dividimos 17 ÷ 5.', 'ladybug'),
   ],
   ejemplo: [
     show('galera', GAL17, 'Esta es la casita: 17 entre 5. ¿Cuántas veces cabe el 5 en el 17? Tres. Escribo el 3, 3 × 5 = 15 y 17 − 15 = 2. Sobran 2.'),
@@ -543,12 +543,12 @@ const dividirBajar = clase({
   title: 'Dividir bajando una cifra',
   para: [
     show('place-value', { n: 72 }, 'La abuela Rosa tiene 72 botones guardados en su costurero.', 'polarbear'),
-    show('place-value', { n: 72 }, 'Quiere guardarlos en 3 cajas iguales para la feria. ¿Cuántos botones van en cada caja? Dividimos 72 : 3.', 'polarbear'),
+    show('place-value', { n: 72 }, 'Quiere guardarlos en 3 cajas iguales para la feria. ¿Cuántos botones van en cada caja? Dividimos 72 ÷ 3.', 'polarbear'),
   ],
   ejemplo: [
     show('galera', GAL72, 'Esta es la casita: 72 entre 3. Con el 7: ¿cuántas veces cabe el 3? Dos. Escribo el 2, 2 × 3 = 6 y 7 − 6 = 1.'),
     show('galera', GAL72, 'Bajo el 2: queda 12. ¿Cuántas veces cabe el 3 en el 12? Cuatro. Escribo el 4, 4 × 3 = 12 y 12 − 12 = 0.'),
-    show('galera', GAL72, 'Los cocientes, 2 y 4, forman el 24: ¡72 : 3 = 24!'),
+    show('galera', GAL72, 'Los cocientes, 2 y 4, forman el 24: ¡72 ÷ 3 = 24!'),
   ],
   guiada: [
     tryIt('galera', GAL72, '¡Te toca! Reparte primero las decenas.', { kinds: ['division'], divisionVariants: ['long'], tables: [2, 3] }),
@@ -568,11 +568,11 @@ const dividir3x1 = clase({
   title: 'Dividir tres cifras entre una',
   para: [
     show('place-value', { n: 384 }, 'En la fábrica de chocolate hay 384 bombones recién hechos.', 'ladybug'),
-    show('place-value', { n: 384 }, 'Hay que meterlos en 4 cajas iguales. ¿Cuántos caben en cada caja? Dividimos 384 : 4, con tres cifras.', 'ladybug'),
+    show('place-value', { n: 384 }, 'Hay que meterlos en 4 cajas iguales. ¿Cuántos caben en cada caja? Dividimos 384 ÷ 4, con tres cifras.', 'ladybug'),
   ],
   ejemplo: [
     show('galera', GAL384, 'Esta es la casita: 384 entre 4. Con las dos primeras cifras, el 38: ¿cuántas veces cabe el 4? Nueve. Escribo el 9, 9 × 4 = 36 y 38 − 36 = 2.'),
-    show('galera', GAL384, 'Bajo el 4: queda 24. ¿Cuántas veces cabe el 4 en el 24? Seis. Escribo el 6, 6 × 4 = 24 y 24 − 24 = 0. ¡384 : 4 = 96!'),
+    show('galera', GAL384, 'Bajo el 4: queda 24. ¿Cuántas veces cabe el 4 en el 24? Seis. Escribo el 6, 6 × 4 = 24 y 24 − 24 = 0. ¡384 ÷ 4 = 96!'),
     show('galera', GAL387, 'Ahora 387, y sobra algo. Empieza igual: con el 38, el 4 cabe nueve veces. Escribo el 9, 9 × 4 = 36 y 38 − 36 = 2.'),
     show('galera', GAL387, 'Bajo el 7: queda 27. ¿Cuántas veces cabe el 4 en el 27? Seis. Escribo el 6, 6 × 4 = 24 y 27 − 24 = 3: sobran 3.'),
     show('division-check', GAL387, 'La prueba: el divisor por el cociente, más el resto. ¿Cuánto es 4 × 96 + 3?'),
