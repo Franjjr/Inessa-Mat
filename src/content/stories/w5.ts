@@ -1,5 +1,5 @@
 /* World 5 — El Lago del Ocho. Guardian: el pulpo Octavio (octopus). Predicament: ink. Letter E. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w5Arrival = story('w5-arrival', '¡Achís de tinta!', [
   scene('lake', [cast('lumi', 'idle', 'left'), cast('companion', 'happy', 'center'), cast('octopus', 'happy', 'right')], [
@@ -27,7 +27,7 @@ export const w5Mid = story('w5-mid', 'Los dorsales de la carrera', [
   scene('lake', [cast('companion', 'worried', 'left', 'ink'), cast('octopus', 'worried', 'center'), cast('borron', 'happy', 'right')], [
     say('octopus', '¡Glu, glu! ¡Borrón ha mezclado los números de la carrera!', 'worried'),
     say('borron', '¡Ji, ji! ¡Nadie sabrá cuánto es ocho por siete!', 'happy'),
-    narrate('{child} dobla tres veces: 7, 14, 28… ¡56! Ocho por siete, cincuenta y seis.'),
+    ask('Dobla conmigo. De 7 a 14, de 14 a 28… ¿y ahora?', ['35', '56', '42'], 1, '28 más 28 son 56. Al doblar tres veces hemos hecho ocho grupos de siete.', 'octopus'),
     say('borron', '¿Doblar tres veces? ¡Qué truco tan raro… y tan bueno!', 'surprised', 'whoosh'),
     say('companion', '¡Ya te veo un poco, {child}! Bueno… veo una mancha con tu forma.', 'happy'),
   ]),
@@ -41,7 +41,7 @@ export const w5Rescue = story('w5-rescue', 'Ocho chorritos de agua', [
   scene('lake', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('octopus', 'happy', 'right')], [
     say('companion', '¡Vuelvo a ver! ¡Y lo primero que veo eres tú! ¡Gracias, {child}!', 'cheer'),
     say('octopus', 'Toma el cristal violeta, {child}. ¡Y ocho abrazos de pulpo!', 'happy', 'crystal'),
-    say('lumi', '¡Cinco cristales! La letra del lago es la E.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I, E… ¡Ya casi la tengo!', 'think'),
+    say('lumi', 'La letra del lago es la E.', 'cheer', 'sparkle'),
+    say('companion', '¡Una E! ¿Dónde irá en la palabra secreta?', 'think'),
   ]),
 ])

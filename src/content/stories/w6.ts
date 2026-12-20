@@ -1,5 +1,5 @@
 /* World 6 — El Jardín del Arcoíris. Guardian: el Hada Iris (fairy). Predicament: fog. Letter N. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w6Arrival = story('w6-arrival', 'Un jardín sin colores', [
   scene('rainbow-garden', [cast('lumi', 'sad', 'left'), cast('companion', 'surprised', 'center')], [
@@ -27,7 +27,7 @@ export const w6Mid = story('w6-mid', 'La rima del arcoíris', [
   scene('rainbow-garden', [cast('companion', 'sad', 'left', 'fog'), cast('fairy', 'happy', 'center'), cast('borron', 'happy', 'right')], [
     say('borron', '¡Ji, ji! ¿Siete por siete? ¡Esa no se la sabe nadie!', 'happy'),
     say('fairy', '¡Claro que sí! Siete por siete, cuarenta y nueve…', 'happy'),
-    narrate('—¡…y el arcoíris llueve! —termina {child}. ¡Y cae una lluvia de colores!', 'sparkle'),
+    ask('Hay 49 botes en siete filas iguales. Tapamos una fila de siete. ¿Cuántos se ven?', ['48', '42', '35'], 1, 'Se ven 42. Destapamos los siete y volvemos a 49. ¡Y el arcoíris llueve!', 'fairy'),
     say('borron', 'Vaya… Todos se saben rimas menos yo.', 'sad', 'whoosh'),
     say('companion', '¡Mira! ¡La punta de mi nariz ya es de color rosa!', 'happy'),
   ]),
@@ -41,7 +41,7 @@ export const w6Rescue = story('w6-rescue', 'Siete colores', [
   scene('rainbow-garden', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('fairy', 'happy', 'right')], [
     say('companion', '¡Vuelvo a tener mis colores! ¡Gracias, {child}! ¡Eres {cg:una artista|un artista}!', 'cheer'),
     say('fairy', 'Para ti, el cristal rosa. ¡Que tu vida tenga siempre siete colores!', 'happy', 'crystal'),
-    say('lumi', '¡Seis cristales! La letra del jardín es la N.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I, E, N… ¡Ya solo faltan dos letras!', 'think'),
+    say('lumi', 'La letra del jardín es la N.', 'cheer', 'sparkle'),
+    say('companion', '¿Una N? ¡Como Numeria!', 'think'),
   ]),
 ])

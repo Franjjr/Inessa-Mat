@@ -1,5 +1,5 @@
 /* World 3 — La Cueva del Seis. Guardian: la Reina Mariquita (ladybug). Predicament: stuck. Letter L. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w3Arrival = story('w3-arrival', 'Las mariquitas luminosas', [
   scene('cave', [cast('lumi', 'idle', 'left'), cast('companion', 'surprised', 'center')], [
@@ -28,7 +28,7 @@ export const w3Mid = story('w3-mid', '¡Se apagan las luces!', [
     narrate('De repente, la cueva se queda a oscuras.', 'whoosh'),
     say('borron', '¡Ji, ji! ¡He apagado las mariquitas! ¡A ver cómo bailáis ahora!', 'happy'),
     say('lumi', 'Cada resultado de la tabla del 6 enciende una mariquita. ¡Vamos, {child}!', 'talk'),
-    narrate('—Cinco sietes, treinta y cinco, y un siete más… ¡cuarenta y dos! —dice {child}. ¡Y la cueva vuelve a brillar!', 'sparkle'),
+    ask('Cinco filas de siete luces son 35. ¿Cuántas habrá al encender una fila más?', ['36', '40', '42'], 2, 'Una fila entera añade siete luces. 35 más 7 son 42. ¡Se enciende la cueva!'),
     say('borron', '¿Otra vez? ¡{cg:Esta niña|Este niño} sabe demasiado!', 'surprised', 'whoosh'),
     say('companion', '¡El túnel se ensancha! ¡Ya puedo mover una pata!', 'happy'),
   ]),
@@ -43,7 +43,7 @@ export const w3Rescue = story('w3-rescue', '¡Fiesta en la cueva!', [
     say('companion', '¡Por fin! ¡Gracias, {child}! ¡Vamos a bailar!', 'cheer'),
     narrate('{pet} baila con las mariquitas. ¡Y pisa más patas que nadie! ¡Ja, ja!'),
     say('ladybug', 'Toma el cristal rojo, {child}. Brilla tanto como tú.', 'happy', 'crystal'),
-    say('lumi', '¡Tres cristales! Y la letra secreta de la cueva es la L.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L… ¿Será «VALE»? ¡No, que todavía faltan cristales!', 'think'),
+    say('lumi', '¡Qué luz! La letra secreta de la cueva es la L.', 'cheer', 'sparkle'),
+    say('companion', '¿Una L? ¡Como Lumi!', 'think'),
   ]),
 ])

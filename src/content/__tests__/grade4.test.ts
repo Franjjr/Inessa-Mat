@@ -51,7 +51,7 @@ describe('temario de 4.º', () => {
     const items = buildPlacement('child-4|2026-10-22', now, 4)
     expect(items).toHaveLength(PLACEMENT_COUNT)
     const skills = items.map((i) => i.exercise.skill)
-    for (const s of ['mul:2dx2d', 'div:4x1:exact', 'num:round:1000', 'mental:romanos', 'geo:area']) expect(skills).toContain(s)
+    for (const s of ['mul:2dx2d', 'bar:add', 'bar:sub', 'bar:mul', 'mental:romanos', 'geo:area']) expect(skills).toContain(s)
   })
 
   it('a step learnt later is its own topic: with mul:2dx2d at box 2, the plan teaches the column topic mul:col:2x2', () => {

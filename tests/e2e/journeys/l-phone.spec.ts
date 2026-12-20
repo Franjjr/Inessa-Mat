@@ -1,4 +1,4 @@
-/* Journey L: a child on a phone (handwritten cells are too small there) answers with the on-screen keypad. The first
+/* Journey L: a child on a phone (handwritten cells are too small there) answers with the on-screen keypad. The sixth
    question of the placement test is a column sum: the keypad shows from the start, typing fills units, tens and
    hundreds (the optional carry boxes are skipped) and the keypad fits under the sum. Runs once, as a Pixel 7. */
 import { devices, expect, test } from '@playwright/test'
@@ -7,10 +7,18 @@ import { createChildThroughOnboarding, tapButton } from '../helpers'
 const { defaultBrowserType: _browser, ...pixel } = devices['Pixel 7']
 test.use(pixel)
 
+async function firstSum(page: import('@playwright/test').Page) {
+  await tapButton(page, /Prueba inicial/)
+  for (let i = 0; i < 5; i++) {
+    await tapButton(page, /No lo sé/)
+    await tapButton(page, /Siguiente/)
+  }
+}
+
 test('on a phone the column sum is answered with the on-screen keypad', async ({ page }, info) => {
   test.skip(info.project.name !== 'android', 'one phone run is enough')
   await createChildThroughOnboarding(page, 'Lía', 3)
-  await tapButton(page, /Antes de empezar: haz la prueba inicial/)
+  await firstSum(page)
   const pad = page.getByRole('group', { name: 'Teclado de números' })
   await expect(pad).toBeVisible()
   await expect(page.getByRole('button', { name: 'Usar el teclado de números' })).toHaveCount(0)
@@ -31,7 +39,7 @@ test.describe('a small phone with its browser bars (375 × 548)', () => {
   test('the keypad comes into view by itself under a tall column sum', async ({ page }, info) => {
     test.skip(info.project.name !== 'android', 'one phone run is enough')
     await createChildThroughOnboarding(page, 'Lía', 3)
-    await tapButton(page, /Antes de empezar: haz la prueba inicial/)
+    await firstSum(page)
     const pad = page.getByRole('group', { name: 'Teclado de números' })
     await expect(pad).toBeVisible()
     await expect.poll(async () => {

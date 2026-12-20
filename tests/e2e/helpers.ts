@@ -45,6 +45,8 @@ export async function createChildThroughOnboarding(page: Page, name = CHILD_NAME
 export async function tapStoryUntil(page: Page, url: RegExp, maxTaps = 120): Promise<void> {
   for (let i = 0; i < maxTaps; i++) {
     if (url.test(new URL(page.url()).pathname)) return
+    const choice = page.getByRole('group', { name: 'Elige una respuesta' }).getByRole('button').first()
+    if (await choice.isVisible()) { await choice.click(); await settle(page, 300); continue }
     const stage = page.getByRole('button', { name: 'Seguir la historia' })
     if (await stage.isVisible().catch(() => false)) {
       await stage.click({ position: { x: 20, y: 20 } }).catch(() => undefined)
@@ -88,6 +90,8 @@ export async function continueFromReward(page: Page): Promise<void> {
 export async function tapStoryUntilButton(page: Page, name: string | RegExp, maxTaps = 120): Promise<void> {
   for (let i = 0; i < maxTaps; i++) {
     if (await page.getByRole('button', { name }).first().isVisible().catch(() => false)) return
+    const choice = page.getByRole('group', { name: 'Elige una respuesta' }).getByRole('button').first()
+    if (await choice.isVisible()) { await choice.click(); await settle(page, 300); continue }
     const stage = page.getByRole('button', { name: 'Seguir la historia' })
     if (await stage.isVisible().catch(() => false)) {
       await stage.click({ position: { x: 20, y: 20 } }).catch(() => undefined)

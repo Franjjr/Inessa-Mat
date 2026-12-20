@@ -18,6 +18,7 @@ import { Button, Pill, Screen, Spinner, toast } from '@/ui'
 import { SUBJECTS } from '@/types'
 import type { Assignment, ProgressState, SubjectId, WorldDef } from '@/types'
 import type { SyncStatus } from '@/data'
+import { visitInfo } from '../misterio/logic'
 import { Tile } from './Tile'
 import { homeSubject, homeSubjects, placementBannerOf, todayEntry } from './todayEntry'
 import { currentMission, missionKicker } from '@/world/mision/logic'
@@ -129,8 +130,10 @@ export default function ChildHomeScreen() {
   const exams = upcomingExams(child.settings, new Date()).slice(0, HOME_EXAMS)
   const banner = placementBannerOf(view, { math: mathPlacementPending, language: lenguaPlacementPending, english: inglesPlacementPending }, subjectIds)
 
-  // The first day has ONE main action: the placement test while it is pending. «Hoy», the adventure and the tiles wait, quieter.
-  const firstDay = banner !== null
+  const detectives = view === 'math' && (child.grade === 3 || child.grade === 4)
+  const played = detectives && visitInfo(progress.flags, child.grade!, new Date()).done
+  const offer = detectives && !played && !progress.flags.placementRequested
+  const firstDay = offer || (banner !== null && (banner !== 'math' || !detectives || !!progress.flags.placementRequested))
   const quiet = firstDay ? ` ${s.quiet}` : ''
 
   const continueTo = next
@@ -181,7 +184,7 @@ export default function ChildHomeScreen() {
         </div>
       )}
 
-      {chips.length > 1 && <SubjectPicker chips={chips} enabled={subjects} view={view} onPick={setPicked} />}
+      {chips.length > 1 && <SubjectPicker chips={child.grade === 4 ? subjects : chips} enabled={subjects} view={view} onPick={setPicked} />}
 
       <main className={s.main}>
         <div className={s.left}>
@@ -215,30 +218,39 @@ export default function ChildHomeScreen() {
         </div>
 
         <div className={s.right}>
-          {/* The placement test is a thin bar on top while it is pending (placementBannerOf); «Hoy» comes first after it. */}
-          {banner === 'math' && (
-            <button type="button" className={s.banner} data-primary="true" onClick={() => navigate('/play/prueba')}>
-              Antes de empezar: haz la prueba inicial ›
+          {detectives && (
+            <button type="button" className={offer ? `${s.next} ${s.detective}` : s.banner} data-primary={offer || undefined} onClick={() => navigate('/play/misterio')}>
+              {offer ? <>
+                <span className={s.nextKicker}>Detectives de problemas · 3 retos</span>
+                <span className={s.nextTitle}>¿Qué cuenta lo resuelve?</span>
+                <span className={s.nextText}>¿Sumar, restar o multiplicar? Ayuda a {child.companion.name} a descubrirlo.</span>
+                <span className={s.nextCta}>¡Resolver el misterio!</span>
+              </> : played ? '✓ Misterio resuelto · Otros tres retos' : 'Detectives de problemas ›'}
             </button>
           )}
-          {banner === 'english' && (
+          {banner === 'math' && !offer && (
+            <button type="button" className={s.banner} data-primary={firstDay || undefined} onClick={() => navigate('/play/prueba')}>
+              Prueba inicial · Puedes hacerla otro día ›
+            </button>
+          )}
+          {!offer && banner === 'english' && (
             <button type="button" className={s.banner} data-primary="true" onClick={() => navigate('/play/prueba-ingles')}>
               Haz la prueba de Inglés antes de empezar ›
             </button>
           )}
-          {banner === 'language' && (
+          {!offer && banner === 'language' && (
             <button type="button" className={s.banner} data-primary="true" onClick={() => navigate('/play/prueba-lengua')}>
               Haz la prueba de Lengua antes de empezar ›
             </button>
           )}
           {today.kind === 'clase' ? (
-            <button type="button" className={`${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to)}>
+            <button type="button" className={offer ? s.shortcut : `${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to)}>
               <span className={s.nextKicker}>Hoy aprendemos</span>
               <span className={s.nextTitle}>{today.title}</span>
               <span className={s.nextCta}>¡Empezar la clase!</span>
             </button>
           ) : (
-            <button type="button" className={`${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to)}>
+            <button type="button" className={offer ? s.shortcut : `${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to)}>
               <span className={s.nextKicker}>{SESSION_KICKER[view]}</span>
               <span className={s.nextTitle}>{today.title}</span>
               <span className={s.nextText}>{SESSION_TEXT[view]}</span>
@@ -247,7 +259,7 @@ export default function ChildHomeScreen() {
           )}
 
           {view === 'math' && (
-            <button type="button" className={`${s.next} ${s.adventure}${quiet}`} onClick={() => navigate(continueTo)}>
+            <button type="button" className={offer ? s.shortcut : `${s.next} ${s.adventure}${quiet}`} onClick={() => navigate(continueTo)}>
               <span className={s.nextKicker}>Mi aventura</span>
               <span className={s.nextTitle}>{continueTitle}</span>
               {continueHook && <span className={s.nextText}>{continueHook}</span>}
@@ -255,6 +267,9 @@ export default function ChildHomeScreen() {
             </button>
           )}
 
+          {offer && banner && <button className={s.optional} onClick={() => navigate(banner === 'math' ? '/play/prueba' : banner === 'language' ? '/play/prueba-lengua' : '/play/prueba-ingles')}>
+            {banner === 'math' ? 'Prueba inicial' : banner === 'language' ? 'Prueba de Lengua' : 'Prueba de Inglés'} · Puedes hacerla otro día ›
+          </button>}
           <div className={`${s.tiles}${quiet}`}>
             {view === 'math' && due > 0 && <Tile label={`Repasar · ${due}`} tone="violet" onClick={() => navigate('/play/review')} />}
             {view === 'science' && <Tile label="Mis temas" tone="green" onClick={() => navigate('/play/ciencias')} />}

@@ -73,8 +73,8 @@ describe('PlacementScreen (the test places the child)', () => {
     const after = update(state.progress!)
     expect(after.flags.placement).toBe(true)
     expect(placedTopicIds(after).has('suma-3d-sin-llevar')).toBe(true)
-    // A topic with a skill the test does not ask is never set aside.
-    expect(placedTopicIds(after).has('descomponer-9999')).toBe(false)
+    expect(placedTopicIds(after).has('descomponer-9999')).toBe(true)
+    expect(placedTopicIds(after).has('resta-con-ceros')).toBe(false)
     expect(after.stars).toBe(state.progress!.stars)
     expect(Object.values(after.worlds).some((w) => w.crystal)).toBe(false)
   })

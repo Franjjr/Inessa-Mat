@@ -320,6 +320,7 @@ export function ExerciseStep({
           wrongColumns={stage === 'retrying' ? previous.wrongColumns : undefined}
         />
       </div>
+      {tried && stage === 'asking' && teach === 'none' && <p role="status">Revisa tu respuesta. Puedes cambiarla y probar otra vez.</p>}
       {(listen || skipOffered || dontKnowOffered) && (
         <div className={s.skip}>
           {listen && <ListenButton text={statement} />}

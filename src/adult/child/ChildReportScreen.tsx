@@ -6,6 +6,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CompanionArt } from '@/art'
+import { advice } from '@/world/misterio/logic'
+import { fluencyNote } from './fluency'
 import { songStars, songTables } from '@/world/cancion/logic'
 import { clearInkSamples, eraseChild, exportChildData, getChildSummary, getProgress, useChildren } from '@/data'
 import { season1, seasonOf } from '@/content'
@@ -90,6 +92,8 @@ export default function ChildReportScreen() {
   // The times-table songs sung (Jugar → Canciones): their stars are progress flags. Every table 2–10, not only the
   // current grade's: a song sung before a change of grade still counts.
   const sung = songTables(undefined).map((n) => ({ t: n, stars: songStars(progress.flags, n) })).filter((x) => x.stars > 0)
+  const fluency = fluencyNote(learning.data?.attempts ?? [])
+  const tip = child?.grade === 3 || child?.grade === 4 ? advice(progress.flags ?? {}, child.grade) : null
   const reading = readTables(summary.factGrid, child?.nickname ?? summary.nickname)
   const worldsTotal = season1.worlds.length
   const name = child?.nickname ?? summary.nickname
@@ -191,11 +195,18 @@ export default function ChildReportScreen() {
         </Button>
       </header>
 
+      {tip && <section className={adult.card}>
+        <h2>{tip.title}</h2>
+        <p className={adult.lead}>{tip.detail}</p>
+        <p><strong>Probad hoy en casa</strong> · {tip.home}</p>
+      </section>}
+
       <section className={`${adult.card} ${adult.cardYellow} ${s.verdict}`} aria-labelledby="report-title">
         <h2 id="report-title" className={s.name} style={{ fontSize: 'clamp(26px, 3.4vw, 34px)', lineHeight: 1.12 }}>
-          {reading.headline}
+          {tip && !reading.hasData ? 'Tablas de multiplicar · Sin practicar' : reading.headline}
         </h2>
         <p className={adult.lead}>{reading.support}</p>
+        {fluency && <p>{fluency}</p>}
       </section>
 
       <section className={s.stats} aria-label="Cifras de los últimos 7 días y en total">

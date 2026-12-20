@@ -284,8 +284,21 @@ describe('NodeScreen rewards and passing', () => {
 describe('NodeScreen finale of the 3.º adventure', () => {
   useLocalOnlyAuth()
 
+  async function missingCrystal(id: string, last: string) {
+    await markWorldDone(id, 'w8')
+    await updateProgress(id, p => season1.worlds.filter(w => w.id !== last).reduce(
+      (state, w) => applyNodeResult(state, w.id, 'guardian', { stars: 3, passed: true }), p))
+  }
+
+  it('the castle alone does not open the chest', async () => {
+    await renderNode('w8', 'guardian', id => markWorldDone(id, 'w8'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ganar guardián' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Terminar historia' }))
+    expect(await screen.findByTestId('reward')).toBeInTheDocument()
+  })
+
   it('after the last guardian, offers «Enséñale a Borrón» before the season reward, and can be skipped', async () => {
-    await renderNode('w8', 'guardian', (id) => markWorldDone(id, 'w8'))
+    await renderNode('w8', 'guardian', id => missingCrystal(id, 'w8'))
     await userEvent.click(await screen.findByRole('button', { name: 'Ganar guardián' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Terminar historia' })) // the rescue
     await userEvent.click(await screen.findByRole('button', { name: 'Terminar historia' })) // the finale
@@ -295,7 +308,7 @@ describe('NodeScreen finale of the 3.º adventure', () => {
   })
 
   it('plays the teach-back game when the child accepts it', async () => {
-    await renderNode('w8', 'guardian', (id) => markWorldDone(id, 'w8'))
+    await renderNode('w1', 'guardian', id => missingCrystal(id, 'w1'))
     await userEvent.click(await screen.findByRole('button', { name: 'Ganar guardián' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Terminar historia' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Terminar historia' }))

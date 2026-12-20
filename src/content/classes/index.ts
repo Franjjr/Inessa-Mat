@@ -4,6 +4,7 @@ import { applyNodeResult, COMPLETION_STARS, isNodeUnlocked } from '../progressio
 import { getSeason } from '../season'
 import type { ProgressState, SubjectId } from '@/types'
 import type { ClassDef } from './dsl'
+import { GRADE4_CLASSES } from './grade4'
 import { GRADE3_CLASSES } from './grade3'
 import { MENTAL_CLASSES } from './grade3-mental'
 import { FRACCIONES_CLASSES } from './grade3-fracciones'
@@ -33,11 +34,9 @@ export { INGLES_CLASSES }
 /** The classes of each subject that has them. */
 const CLASSES_BY_SUBJECT: Partial<Record<SubjectId, ClassDef[]>> = { math: CLASSES, language: LENGUA_CLASSES, english: INGLES_CLASSES }
 
-/** The class that teaches a syllabus topic of a grade, if there is one yet. Topic ids repeat across grades (e.g.
-    `mul-3x1` is in 3.º and 4.º), and every class so far is for 3.º, so a child of any other grade gets none. A child
-    without a grade follows the 3.º syllabus (syllabusForGrade), so for them it is 3.º too. The subject is maths unless
-    said otherwise; a subject with no classes has none. */
+/** Topic ids can repeat across grades. A child without a grade follows the 3.º syllabus. */
 export function classForTopic(topicId: string, grade?: number, subject: SubjectId = 'math'): ClassDef | undefined {
+  if (grade === 4 && subject === 'math') return GRADE4_CLASSES.find(c => c.topicId === topicId)
   if ((grade ?? 3) !== 3) return undefined
   return CLASSES_BY_SUBJECT[subject]?.find((c) => c.topicId === topicId)
 }
@@ -51,7 +50,7 @@ export function findLessonNode(seasonId: string, lessonId: string): { worldId: s
   return undefined
 }
 
-const flagOf = (cls: ClassDef) => `clase:${cls.topicId}`
+const flagOf = (cls: ClassDef) => cls.lesson.id.startsWith('c4-') ? `clase:4:${cls.topicId}` : `clase:${cls.topicId}`
 
 function mapNodeOf(progress: ProgressState, cls: ClassDef) {
   return cls.mapLessonId ? findLessonNode(progress.seasonId, cls.mapLessonId) : undefined

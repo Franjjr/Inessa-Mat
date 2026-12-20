@@ -30,6 +30,8 @@ export function ExerciseView(props: ExerciseViewProps) {
 
 export interface LessonPlayerProps {
   lesson: LessonDef
+  startAt?: number
+  onStep?: (step: number) => void
   onDone: () => void
   onExit?: () => void
 }

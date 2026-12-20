@@ -152,7 +152,7 @@ export const guardians: GuardianDef[] = [
     id: 'w8-guardian',
     character: 'queen',
     title: 'El desafío de la Reina Aurora',
-    intro: 'Ayúdame a repartir mis tesoros con justicia y el último cristal, el dorado, será tuyo.',
+    intro: 'Ayúdame a repartir mis tesoros con justicia y el cristal dorado, será tuyo.',
     rounds: [
       { selector: { kinds: ['fact-div'], skills: ['div:36/6', 'div:56/7', 'div:64/8'] }, count: 2 },
       { selector: { kinds: ['division'], divisionVariants: ['exact'] }, count: 1 },

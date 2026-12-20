@@ -148,7 +148,7 @@ export const c2Guardians: GuardianDef[] = [
     id: 'c2-w8-guardian',
     character: 'queen',
     title: 'El desafío de la Reina Aurora',
-    intro: 'Ayúdame a contar los pisos de mis torres y las cuentas del castillo, y el último cristal, el dorado, será tuyo.',
+    intro: 'Ayúdame a contar los pisos de mis torres y las cuentas del castillo, y el cristal dorado, será tuyo.',
     rounds: [
       { selector: { kinds: ['fact-mul'], skills: ['mul:3x6', 'mul:3x8', 'mul:3x7', 'mul:3x9'] }, count: 2 },
       { selector: { kinds: ['fact-mul'], skills: ['mul:4x6', 'mul:4x7', 'mul:4x8', 'mul:4x9'] }, count: 2 },

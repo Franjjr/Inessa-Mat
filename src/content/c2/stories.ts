@@ -50,9 +50,9 @@ export const c2w1Rescue = story('c2-w1-rescue', '¡{pet} está libre!', [
     narrate('{pet} le da a {child} un abrazo enorme, de esos que hacen cosquillas.'),
     say('owl', 'Toma, {child}: el cristal verde. Te lo has ganado.', 'happy', 'crystal'),
     narrate('El cristal vuela hasta el cuerno de Lumi y se enciende. ¡Clic!', 'sparkle'),
-    say('lumi', '¡Mi cuerno ya tiene una luz! Y el cristal trae una letra secreta: la V.', 'cheer'),
-    say('companion', '¿Una V? ¿Qué palabra será? ¡Vamos a por el siguiente cristal!', 'happy'),
-    say('owl', 'Seguid el camino hasta el Río de las Sumas. ¡Buen viaje!', 'talk'),
+    say('lumi', '¡El bosque ilumina mi cuerno! Y el cristal trae una letra secreta: la V.', 'cheer'),
+    say('companion', '¿Una V? ¿Qué palabra será? ¡Me encantan los acertijos!', 'happy'),
+    say('owl', '¡Buen viaje! Volved a verme cuando queráis.', 'talk'),
   ]),
 ])
 
@@ -99,7 +99,7 @@ export const c2w2Rescue = story('c2-w2-rescue', '¡Pop! ¡Fuera burbuja!', [
     say('companion', '¡Tierra firme! ¡Gracias, {child}! ¡Qué bien sumas!', 'cheer', 'rescue'),
     narrate('{pet} se sacude las gotas y moja a todo el mundo. ¡Ja, ja!'),
     say('frog', 'Aquí tienes el cristal azul. ¡Te lo has ganado, {child}!', 'happy', 'crystal'),
-    say('lumi', '¡Ya brillan dos cristales en mi cuerno! La nueva letra secreta es la A.', 'cheer', 'sparkle'),
+    say('lumi', '¡El río ilumina mi cuerno! La nueva letra secreta es la A.', 'cheer', 'sparkle'),
     say('companion', 'V… A… ¡Esto se pone interesante!', 'think'),
     say('frog', 'Al otro lado del río hay una cueva con mariquitas que brillan. ¡Id con cuidado!', 'talk'),
   ]),
@@ -149,7 +149,7 @@ export const c2w3Rescue = story('c2-w3-rescue', '¡Fiesta en la cueva!', [
     say('companion', '¡Por fin! ¡Gracias, {child}! ¡Vamos a bailar!', 'cheer'),
     narrate('{pet} baila con las mariquitas, a la izquierda y a la derecha. ¡Ja, ja!'),
     say('ladybug', 'Toma el cristal rojo, {child}. Brilla tanto como tú.', 'happy', 'crystal'),
-    say('lumi', '¡Tres cristales! Y la letra secreta de la cueva es la L.', 'cheer', 'sparkle'),
+    say('lumi', '¡Qué luz! La letra secreta de la cueva es la L.', 'cheer', 'sparkle'),
     say('companion', 'V, A, L… ¡Todavía faltan letras!', 'think'),
     say('ladybug', 'Seguid el camino hasta la Montaña de las Restas. ¡Y abrigaos bien!', 'talk'),
   ]),
@@ -198,8 +198,8 @@ export const c2w4Rescue = story('c2-w4-rescue', 'Chocolate para todos', [
     say('companion', '¡Ya no tengo frío! ¡Gracias, {child}! ¡Eres un sol!', 'cheer'),
     narrate('{pet} se bebe tres tazas seguidas. ¡Y se queda con bigote de chocolate!'),
     say('polarbear', 'Para ti, el cristal celeste. ¡Y una taza bien calentita!', 'happy', 'crystal'),
-    say('lumi', '¡Cuatro cristales! ¡Ya vamos por la mitad! La letra de la montaña es la I.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I… ¡Al otro lado de la montaña nos espera el Lago de los Dobles!', 'happy'),
+    say('lumi', 'La letra de la montaña es la I.', 'cheer', 'sparkle'),
+    say('companion', '¡Al otro lado de la montaña nos espera el Lago de los Dobles!', 'happy'),
   ]),
 ])
 
@@ -245,8 +245,8 @@ export const c2w5Rescue = story('c2-w5-rescue', 'Cuatro chorritos y otros cuatro
   scene('lake', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('octopus', 'happy', 'right')], [
     say('companion', '¡Vuelvo a ver! Y lo primero que veo eres tú. ¡Gracias, {child}!', 'cheer'),
     say('octopus', 'Toma el cristal violeta, {child}. ¡Y ocho abrazos de pulpo!', 'happy', 'crystal'),
-    say('lumi', '¡Cinco cristales! La letra del lago es la E.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I, E… ¡Ya casi la tengo!', 'think'),
+    say('lumi', 'La letra del lago es la E.', 'cheer', 'sparkle'),
+    say('companion', '¡Una E! ¿Dónde irá en la palabra secreta?', 'think'),
     say('lumi', 'Seguid el camino hasta el Jardín del Arcoíris. ¡Allí os espera el hada Iris!', 'happy'),
   ]),
 ])
@@ -294,8 +294,8 @@ export const c2w6Rescue = story('c2-w6-rescue', 'Siete colores', [
   scene('rainbow-garden', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('fairy', 'happy', 'right')], [
     say('companion', '¡Vuelvo a tener mis colores! ¡Gracias, {child}! ¡Eres {cg:una artista|un artista}!', 'cheer'),
     say('fairy', 'Para ti, el cristal rosa. ¡Que tu vida tenga siempre siete colores!', 'happy', 'crystal'),
-    say('lumi', '¡Seis cristales! La letra del jardín es la N.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I, E, N… ¡Ya solo faltan dos letras!', 'think'),
+    say('lumi', 'La letra del jardín es la N.', 'cheer', 'sparkle'),
+    say('companion', '¿Una N? ¡Como Numeria!', 'think'),
     say('fairy', 'Seguid el camino hasta la Forja del Dragón. ¡Id con cuidado, que hace calor!', 'talk'),
   ]),
 ])
@@ -343,7 +343,7 @@ export const c2w7Rescue = story('c2-w7-rescue', '¡Clac! ¡Candado abierto!', [
   scene('volcano', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('dragon', 'happy', 'right')], [
     say('companion', '¡Libre otra vez! ¡Gracias, {child}! ¡Multiplicas a lo grande!', 'cheer'),
     say('dragon', 'Este es el cristal naranja. Lo he pulido solo para ti, {child}.', 'happy', 'crystal'),
-    say('lumi', '¡Siete cristales! La letra de la forja es la T.', 'cheer', 'sparkle'),
+    say('lumi', 'La letra de la forja es la T.', 'cheer', 'sparkle'),
     say('companion', 'V, A, L, I, E, N, T… ¡Solo falta una! ¡Vamos al Castillo de las Torres!', 'cheer'),
   ]),
 ])
@@ -358,13 +358,13 @@ export const c2w8Arrival = story('c2-w8-arrival', 'La red de Borrón', [
     say('queen', 'Pero Borrón me ha borrado las tablas del 3 y del 4…', 'sad'),
   ]),
   scene('castle', [cast('lumi', 'surprised', 'left'), cast('companion', 'scared', 'center', 'net'), cast('borron', 'happy', 'right')], [
-    say('borron', '¡Ji, ji, ji! ¡Si consigues el último cristal, mi niebla desaparecerá!', 'happy'),
+    say('borron', '¡Ji, ji, ji! ¡Si reúnes los ocho cristales, mi niebla desaparecerá!', 'happy'),
     narrate('¡Zas! Borrón lanza una red y atrapa a {pet}.', 'whoosh'),
     say('companion', '¡Eh! ¡Suéltame, nubecilla gruñona!', 'scared'),
     say('borron', '¡Así no terminarás nunca la aventura! ¡Ji, ji!', 'happy', 'whoosh'),
   ]),
   scene('castle', [cast('lumi', 'talk', 'left'), cast('companion', 'worried', 'center', 'net'), cast('queen', 'talk', 'right')], [
-    say('lumi', '{child}, este es el último cristal. Las tablas del 3 y del 4 nos ayudarán a contar las torres.', 'talk'),
+    say('lumi', '{child}, aquí está el cristal dorado. Las tablas del 3 y del 4 nos ayudarán a contar las torres.', 'talk'),
     say('lumi', 'Y en las cuentas largas, a veces se esconde un error. ¡Búscalo con calma!', 'happy'),
     say('queen', 'Cuenta bien y el cristal dorado será tuyo.', 'happy'),
     say('companion', '¡Tú puedes, {child}! ¡Yo, mientras, me columpio en la red! ¡Uiii!', 'happy'),
@@ -383,16 +383,16 @@ export const c2w8Mid = story('c2-w8-mid', 'Borrón mira desde la torre', [
   ]),
 ])
 
-export const c2w8Rescue = story('c2-w8-rescue', 'El último cristal', [
+export const c2w8Rescue = story('c2-w8-rescue', 'El cristal dorado', [
   scene('castle', [cast('lumi', 'happy', 'left'), cast('companion', 'surprised', 'center', 'net'), cast('queen', 'cheer', 'right')], [
     say('queen', '¡Todas las torres están llenas! ¡Cada piso tiene sus estrellas!', 'cheer'),
     narrate('La red se deshace en mil estrellitas, y {pet} salta a los brazos de {child}.', 'rescue'),
   ]),
   scene('castle', [cast('lumi', 'surprised', 'left'), cast('companion', 'cheer', 'center'), cast('queen', 'happy', 'right')], [
     say('companion', '¡Gracias, {child}! ¡Me has rescatado de la red! ¡Eres {cg:mi heroína|mi héroe}!', 'cheer'),
-    say('queen', 'Toma el cristal dorado, {child}. Es el último.', 'happy', 'crystal'),
-    say('lumi', '¡La letra del castillo es la E! ¡Ya tenemos las ocho letras!', 'surprised', 'sparkle'),
-    say('companion', '¡Rápido, Lumi! ¡Vamos a poner los cristales en tu cuerno!', 'cheer'),
+    say('queen', 'Toma el cristal dorado, {child}.', 'happy', 'crystal'),
+    say('lumi', '¡La letra del castillo es la E!', 'surprised', 'sparkle'),
+    say('companion', '¡Mira cómo brilla el dorado en tu cuerno, Lumi!', 'cheer'),
   ]),
 ])
 

@@ -1,0 +1,75 @@
+.page { display:flex; flex-direction:column; padding:clamp(10px,2.4vw,36px); gap:clamp(12px,3vh,36px); color:var(--c-ink) }
+.top { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px }
+.top h1 { font-size:clamp(22px,3vw,38px); text-align:center; text-shadow:0 2px var(--c-surface),0 0 10px var(--c-surface) }
+.book {
+  display:grid; grid-template-columns:1fr 1fr; position:relative; margin:auto; width:min(1060px,100%);
+  border:var(--sticker-border); border-radius:32px; background:var(--c-primary-strong);
+  padding:7px 7px 14px; box-shadow:var(--sticker-shadow)
+}
+.scene,.work {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:clamp(14px,2.6vw,36px); gap:clamp(10px,1.8vh,22px);
+  min-width:0; min-height:min(62svh,510px); background:var(--c-surface); border:2px solid var(--c-ink);
+  box-shadow:0 6px var(--c-gold-soft); border-radius:8px 22px 22px 8px; line-height:1.35
+}
+.scene { background:var(--pv-um-soft); border-radius:22px 8px 8px 22px }
+.page p { margin:0; font-size:var(--fs-lg); text-wrap:pretty }
+.page h2 { font-size:clamp(24px,3vw,34px); text-wrap:balance }
+.speaker,.actions,.stars,.sum { display:flex; align-items:center; justify-content:center; gap:12px }
+.stars { gap:3px }
+.speaker { font:700 var(--fs-lg)/1 var(--font-display); color:var(--c-ink-soft) }
+.op,.pad button,.link { min-height:48px; color:var(--c-primary-strong); cursor:pointer; font-weight:700; font-size:var(--fs-md) }
+.why,.op,.pad button {
+  background:var(--c-surface-2); border:2px solid var(--c-ink); border-radius:18px;
+  box-shadow:0 4px var(--c-ink); font-size:var(--fs-lg)
+}
+.op { display:flex; align-items:center; gap:16px; width:min(100%,330px); padding:8px 16px; color:var(--c-ink) }
+.op span { border-radius:14px; background:var(--c-primary-soft); font-size:34px; line-height:46px; width:48px }
+.op:nth-of-type(2) span { background:var(--c-gold-soft) }
+.op:nth-of-type(3) span { background:var(--c-success-soft) }
+.why:active,.op:active,.pad button:active { transform:translateY(3px); box-shadow:none }
+.link { background:transparent; text-decoration:underline; text-underline-offset:4px; border:none }
+.objects { display:grid; width:100%; justify-items:center }
+.objects svg { width:100%; max-height:clamp(144px,30vh,320px) }
+.away { opacity:.22 }
+.page form { width:min(100%,380px) }
+.sum { font:800 var(--fs-num)/1 var(--font-display) }
+.sum input { text-align:center; width:3ch; min-width:86px; color:var(--c-ink); border:3px solid var(--c-primary); border-radius:16px; font:inherit; padding:4px }
+.pad { display:grid; grid-template-columns:repeat(5,1fr); gap:10px 6px; margin:18px 0 }
+.pad button { padding:0; border-radius:14px }
+.actions { flex-wrap:wrap }
+.page .note { background:var(--c-gold-soft); padding:12px; font-size:var(--fs-md); border-radius:16px }
+@media (max-height:620px) and (min-width:761px) {
+  .page { padding:8px 16px;gap:8px }
+  .scene,.work { gap:8px; padding:12px }
+  .speaker svg { width:50px; height:50px }
+  .stars { display:none }
+  .page p { font-size:18px }
+  .page h2 { font-size:24px }
+  .objects svg { max-height:135px }
+  .pad { margin:10px 0 14px }
+}
+@media (max-width:760px) {
+  .book { grid-template-columns:1fr; padding:4px 4px 9px; gap:4px; border-radius:22px }
+  .scene,.work { min-height:0; border-radius:16px; box-shadow:none; padding:14px; gap:10px }
+  .top h1 { font-size:18px }
+  .stars { display:none }
+  .speaker svg { width:60px; height:60px }
+  .page p { font-size:18px }
+  .page h2 { font-size:22px }
+  .op { padding:4px 12px }
+  .op span { line-height:38px }
+  .objects svg { max-height:180px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .objects { animation:openPage .35s ease-out }
+  .away { transition:opacity .35s }
+  @keyframes openPage { from { opacity:0; transform:translateY(8px) } }
+}
+
+.why { width:100%; min-height:64px; padding:14px; cursor:pointer; font:700 var(--fs-md)/1.4 var(--font-read); color:var(--c-ink) }
+@media (min-width:761px) and (max-height:850px) {
+  .scene:has(.objects) { padding-block:12px;gap:8px }
+  .scene:has(.objects) .speaker svg { width:56px; height:56px }
+  .scene:has(.objects) .stars { display:none }
+}

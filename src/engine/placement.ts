@@ -69,15 +69,14 @@ function grade2Plan(rng: Rng): { block: PlacementBlockId; skills: SkillKey[] }[]
   ]
 }
 
-/** The 4.º placement: millares and romanos, 4-digit sums, hard tables and multiplying by two digits, dividing 4 digits. */
+/** The 4.º placement: millares and romanos, 4-digit sums, hard tables and multiplying by two digits, one-step problems before formal division. */
 function grade4Plan(rng: Rng): { block: PlacementBlockId; skills: SkillKey[] }[] {
   const facts = shuffle(rng, [6, 7, 8, 9].flatMap((t) => [6, 7, 8, 9].map((n) => mulSkill(t, n))))
   return [
-    { block: 'numeros', skills: ['num:place:words:99999', 'num:compare', 'num:round:1000', 'mental:romanos', 'num:line:1000'] },
+    { block: 'numeros', skills: ['num:place:words', 'num:place:expanded', 'num:compare', 'num:order', 'num:place:words:99999', 'mental:romanos'] },
     { block: 'sumas-restas', skills: ['add:4d:c2', 'sub:4d:b2', 'sub:4d:z'] },
     { block: 'tablas', skills: [...facts.slice(0, 2), 'mul:3x1:c1', 'mul:2dx2d'] },
-    { block: 'dividir', skills: ['div:3x1:rem', 'div:4x1:exact'] },
-    { block: 'problemas', skills: ['bar:two', 'bar:div'] },
+    { block: 'problemas', skills: ['bar:sub', 'bar:add', 'bar:mul'] },
     { block: 'tiempo', skills: ['clock:read:5'] },
     { block: 'fracciones-geometria', skills: ['dec:read:1', 'geo:area'] },
     { block: 'dinero-medida', skills: ['money:change'] },
@@ -96,7 +95,7 @@ export function buildPlacement(seed: number | string, now: Date = new Date(), gr
   }))
   const divFacts = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9].flatMap((d) => [2, 3, 4, 5, 6, 7, 8, 9].map((q) => divSkill(d * q, d))))
   const plan: { block: PlacementBlockId; skills: SkillKey[] }[] = [
-    { block: 'numeros', skills: ['concept:placevalue', 'concept:placevalue', 'num:place:expanded', 'num:compare', 'num:round:10'] },
+    { block: 'numeros', skills: ['num:place:blocks', 'num:place:words', 'num:place:expanded', 'num:compare', 'num:round:10'] },
     { block: 'sumas-restas', skills: ['add:3d:c0', 'add:3d:c1', 'sub:3d:b0', 'sub:3d:b1'] },
     { block: 'tablas', skills: facts.slice(0, 4) },
     { block: 'dividir', skills: [divFacts[0], 'div:3x1:rem'] },

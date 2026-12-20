@@ -282,7 +282,7 @@ function NodeRunner({ world, node, child }: { world: WorldDef; node: NodeDef; ch
     }
   }
 
-  /** A guardian pass frees the companion (rescue story), then the crystal reward. World 8 also plays the finale. */
+  /** A guardian pass frees the companion (rescue story), then the crystal reward. The last missing crystal triggers the finale, in any world. */
   async function passGuardian(correct: number, total: number, letter: string | undefined, rescueStory: string) {
     const stars = starsFor(correct, total)
     try {
@@ -297,7 +297,7 @@ function NodeRunner({ world, node, child }: { world: WorldDef; node: NodeDef; ch
       const reward = rewardPhase({ kind: world.id === ISLAND_ID ? 'node' : 'crystal', stars, ...best, letter: earnedLetter, stickers })
       const seasonReward = rewardPhase({ kind: 'season', stars, ...best, letter: earnedLetter, stickers })
       // The finale of the 3.º adventure may hand over the optional game «Enséñale a Borrón» (its facts are the 6, 7 and 8 tables).
-      const finale: Phase = world.index === 8
+      const finale: Phase = !before.diplomaEarnedAt && after.diplomaEarnedAt
         ? { name: 'story', storyId: finaleStoryId(after.seasonId), then: after.seasonId === 's1' ? { name: 'teach', then: seasonReward } : seasonReward }
         : reward
       setPhase({ name: 'story', storyId: rescueStory, then: finale })

@@ -1,0 +1,101 @@
+// Each setting supports all three operations. A setting must never give away the answer.
+// The extra fact is deliberately unrelated to the requested quantity.
+type Scene = {
+  title: string; icon: string; unit: string; group: string; each: string; place: string
+  join: string; remove: string; repeat: string; extra: string; questions: [string, string, string]
+}
+function scene(title: string, icon: string, unit: string, group: string, each: string, place: string,
+  join: string, remove: string, repeat: string, extra: string, questions: [string, string, string]): Scene {
+  return { title, icon, unit, group, each, place, join, remove, repeat, extra, questions }
+}
+
+export const scenes = [
+  scene('La excursión', '🚌', 'pasajeros', 'autobuses', 'autobús', 'En la excursión',
+    'En el autobús van A pasajeros. En el pueblo suben B más.', 'En el autobús viajan A pasajeros. En la plaza bajan B.', 'Salen A autobuses. En cada uno viajan B pasajeros.', 'El viaje dura N minutos.', ['van ahora en el autobús', 'quedan en el autobús', 'viajan en los autobuses']),
+  scene('El refugio', '🐾', 'perros', 'patios', 'patio', 'En el refugio',
+    'El refugio cuida a A perros. Hoy llegan B cachorros.', 'Había A perros en el refugio. Hoy han adoptado a B de ellos.', 'Los perros juegan en A patios. Hay B perros en cada patio.', 'Hay N voluntarios.', ['cuida ahora el refugio', 'siguen en el refugio', 'juegan en los patios']),
+  scene('La pastelería', '🧁', 'magdalenas', 'bandejas', 'bandeja', 'En la pastelería',
+    'Nora prepara A magdalenas de limón y B de chocolate.', 'Nora hornea A magdalenas. Vende B antes de comer.', 'Nora llena A bandejas con B magdalenas por bandeja.', 'El horno tiene N botones.', ['prepara Nora en total', 'quedan por vender', 'hay en las bandejas']),
+  scene('El entrenamiento', '⚽', 'balones', 'redes', 'red', 'En el campo',
+    'Un equipo trae A balones al campo y el otro trae B.', 'De los A balones del campo, el entrenador se lleva B a casa.', 'El entrenador cuelga A redes. Cada red guarda B balones.', 'El entrenamiento empieza a las N.', ['llevan entre los dos equipos', 'quedan en el campo', 'hay en las redes']),
+  scene('La biblioteca', '📚', 'libros', 'estantes', 'estante', 'En la biblioteca',
+    'Tengo A libros en casa y el búho me presta B.', 'Tengo A libros en casa y le presto B al búho.', 'Hay A estantes con B libros en cada uno.', 'El búho lleva N años aquí.', ['tengo ahora en casa', 'me quedan en casa', 'hay en los estantes']),
+  scene('El huerto', '🥕', 'zanahorias', 'filas', 'fila', 'En el huerto',
+    'En el huerto brotan A zanahorias el lunes y B el martes.', 'En el huerto crecen A zanahorias. Eva arranca B para la cena.', 'En el huerto hay A filas de B zanahorias cada una.', 'La regadera cuesta N euros.', ['han brotado en esos dos días', 'quedan en el huerto', 'hay en el huerto']),
+  scene('El cine', '🎟️', 'entradas', 'familias', 'familia', 'En el cine',
+    'La taquilla vende A entradas por la mañana y B por la tarde.', 'Hay A entradas disponibles. Una clase compra B.', 'Van al cine A familias. Cada familia compra B entradas.', 'La película se proyecta en la sala N.', ['vende en todo el día', 'quedan disponibles', 'compran entre todas las familias']),
+  scene('Las mareas', '🐚', 'conchas', 'cubos', 'cubo', 'En la playa',
+    'La marea deja A conchas junto a las rocas y B en la arena.', 'Había A conchas en la arena. Una ola se lleva B.', 'Lía llena A cubos. Mete B conchas en cada cubo.', 'Hay N sombrillas abiertas.', ['hay entre los dos sitios', 'quedan en la arena', 'hay en los cubos']),
+  scene('La fiesta', '🎈', 'globos', 'mesas', 'mesa', 'En la fiesta',
+    'La abuela infla A globos y los primos inflan B en otra habitación.', 'Quedaban A globos en el salón. Se pinchan B.', 'Adornamos A mesas con B globos por mesa.', 'La fiesta empieza a las N.', ['han inflado entre todos', 'quedan sin pinchar', 'adornan las mesas']),
+  scene('El mercadillo', '🍎', 'manzanas', 'cajas', 'caja', 'En el mercado',
+    'En el puesto hay A manzanas verdes y B rojas.', 'La frutera tiene A manzanas y vende B.', 'La frutera abre A cajas. Todas tienen B manzanas.', 'El puesto tiene el número N.', ['hay en el puesto', 'quedan por vender', 'hay en las cajas']),
+  scene('La carrera', '🏅', 'medallas', 'equipos', 'equipo', 'En la carrera',
+    'Reparten A medallas de oro y B de plata.', 'Hay A medallas en la mesa. Los corredores recogen B.', 'Compiten A equipos y cada uno gana B medallas.', 'La carrera mide N kilómetros.', ['reparten entre oro y plata', 'quedan en la mesa', 'ganan entre todos los equipos']),
+  scene('El taller', '🖍️', 'ceras', 'estuches', 'estuche', 'En el taller',
+    'Tenemos A ceras. La profe nos regala B más.', 'Hay A ceras en el bote. Ana saca B para pintar.', 'Para pintar usamos A estuches con B ceras en cada uno.', 'Tenemos N hojas de papel.', ['tenemos ahora', 'quedan en el bote', 'tenemos para pintar']),
+  scene('El bosque', '🍄', 'setas', 'claros', 'claro', 'En el bosque',
+    'Hay A setas junto al río y B bajo el roble.', 'En el claro hay A setas. El búho recoge B.', 'Hay A claros con B setas en cada uno.', 'Pasan N mariposas.', ['hay entre los dos lugares', 'quedan en el claro', 'hay en total']),
+  scene('La granja', '🥚', 'huevos', 'cestas', 'cesta', 'En la granja',
+    'Recogimos A huevos al amanecer y B al mediodía.', 'Guardamos A huevos en la cocina. Gastamos B en tortillas.', 'Preparamos A cestas con B huevos por cesta.', 'En el corral viven N patos.', ['recogimos en total', 'quedan en la cocina', 'hay en las cestas']),
+  scene('La colección', '🃏', 'cromos', 'sobres', 'sobre', 'En la feria de cromos',
+    'Lucía tiene A cromos y su amiga le regala B.', 'Lucía tiene A cromos y le regala B a su amiga.', 'Lucía abre A sobres. De cada sobre saca B cromos.', 'El álbum cuesta N euros.', ['tiene ahora Lucía', 'le quedan a Lucía', 'saca en total']),
+  scene('Correos', '✉️', 'cartas', 'buzones', 'buzón', 'En correos',
+    'Llegan A cartas de la ciudad y B del pueblo.', 'El cartero sale con A cartas. Ya ha entregado B.', 'El cartero abre A buzones y encuentra B cartas en cada uno.', 'La oficina está en el portal N.', ['han llegado en total', 'le quedan por entregar', 'encuentra en total']),
+  scene('La tienda de flores', '🌷', 'tulipanes', 'ramos', 'ramo', 'En la floristería',
+    'Hay A tulipanes amarillos y B morados.', 'La florista recibe A tulipanes. Vende B para una boda.', 'La florista prepara A ramos iguales. Cada ramo lleva B tulipanes.', 'El escaparate tiene N luces.', ['hay en total', 'quedan por vender', 'hay en los ramos']),
+  scene('El acuario', '🐠', 'peces', 'peceras', 'pecera', 'En el acuario',
+    'En el estanque nadan A peces azules y B amarillos.', 'En la pecera grande hay A peces. Pasan B a otra pecera.', 'Hay A peceras. En todas nadan B peces por pecera.', 'La entrada cuesta N euros.', ['nadan en el estanque', 'quedan en la pecera grande', 'hay entre todas las peceras']),
+  scene('El concierto', '🎵', 'canciones', 'grupos', 'grupo', 'En el festival',
+    'El coro canta A canciones el sábado y B distintas el domingo.', 'El coro prepara A canciones. Quita B del programa.', 'Actúan A grupos y cada grupo canta B canciones diferentes.', 'El escenario mide N metros de ancho.', ['distintas canta el coro ese fin de semana', 'quedan en el programa', 'se interpretan en total']),
+  scene('La hucha', '🪙', 'monedas', 'huchas', 'hucha', 'En la tienda',
+    'Mara guarda A monedas en la hucha y mete B más.', 'Mara tiene A monedas y usa B para pagar un regalo.', 'Mara abre A huchas. Encuentra B monedas en cada una.', 'Mara vive en el piso N.', ['tiene ahora en la hucha', 'le quedan', 'encuentra entre todas las huchas']),
+  scene('El observatorio', '⭐', 'estrellas', 'fotos', 'foto', 'En el observatorio',
+    'En el dibujo del cielo hay A estrellas grandes y B pequeñas.', 'Se ven A estrellas. Una nube tapa B.', 'Vemos A fotos de zonas distintas del cielo. En cada una se ven B estrellas.', 'El telescopio tiene N lentes.', ['hay en el dibujo', 'siguen a la vista', 'se ven entre todas las fotos']),
+  scene('El teatro', '🪑', 'sillas', 'filas', 'fila', 'En el teatro',
+    'Han colocado A sillas delante y B detrás.', 'Había A sillas en el escenario. Retiraron B para el baile.', 'El escenario tiene A filas con B sillas en cada fila.', 'Actúan N bailarines.', ['han colocado en total', 'quedan en el escenario', 'hay en el escenario']),
+  scene('El picnic', '🥪', 'bocadillos', 'mochilas', 'mochila', 'En el picnic',
+    'En la mesa hay A bocadillos de queso y B de tortilla.', 'Preparamos A bocadillos. Durante el paseo nos comemos B.', 'Llevamos A mochilas. Metemos B bocadillos en cada una.', 'El paseo dura N minutos.', ['hay en la mesa', 'quedan para comer', 'llevamos entre todas las mochilas']),
+  scene('La papelería', '💶', 'euros', 'cuadernos', 'cuaderno', 'En la papelería',
+    'Una mochila cuesta A euros y un estuche cuesta B euros.', 'Para comprar material tengo A euros. Pago B por un estuche.', 'El cole compra A cuadernos a B euros cada uno.', 'La tienda abre a las N.', ['cuesta comprar las dos cosas', 'me quedan', 'paga el cole']),
+  scene('La ruta ciclista', '🚲', 'kilómetros', 'etapas', 'etapa', 'En la ruta',
+    'Recorro A kilómetros antes del descanso y B después.', 'La ruta tiene A kilómetros y ya he recorrido B.', 'Una ciclista hace A etapas de B kilómetros cada una.', 'La ciclista lleva el dorsal N.', ['recorro en total', 'me quedan', 'recorre en la ruta']),
+  scene('La piscina', '🏊', 'minutos', 'días', 'día', 'En la piscina',
+    'Iris nada A minutos de espaldas y B a braza.', 'La clase dura A minutos y ya han pasado B.', 'Iris va a la piscina A días. Nada B minutos cada día.', 'La piscina tiene N calles.', ['nada Iris en total', 'faltan para terminar', 'nada en esos días']),
+  scene('El torneo', '🎯', 'puntos', 'aciertos', 'acierto', 'En el torneo',
+    'En una partida gano A puntos con los dardos y B con los aros.', 'Necesito A puntos para ganar. Ya tengo B.', 'He conseguido A aciertos. Cada acierto vale B puntos.', 'Mi camiseta lleva el número N.', ['gano en la partida', 'me faltan para ganar', 'he conseguido']),
+  scene('El campamento', '💧', 'litros', 'garrafas', 'garrafa', 'En el campamento',
+    'El equipo azul trae A litros de agua y el rojo trae B.', 'Hay A litros de agua en el depósito. Usamos B litros para cocinar.', 'Traemos A garrafas llenas de B litros cada una.', 'Las tiendas de campaña son para N personas.', ['traen entre los dos equipos', 'quedan en el depósito', 'traemos de agua']),
+  scene('La costurera', '🧵', 'centímetros', 'lazos', 'lazo', 'En el taller',
+    'Necesito A centímetros de cinta roja y B de cinta azul.', 'De una cinta de A centímetros corto un trozo de B centímetros.', 'Para un disfraz hago A lazos. Uso B centímetros de cinta por lazo.', 'El disfraz lleva N botones.', ['de cinta necesito en total', 'quedan en la cinta original', 'de cinta uso para los lazos']),
+  scene('La lectura', '📖', 'páginas', 'capítulos', 'capítulo', 'En la biblioteca',
+    'Ayer leí A páginas y hoy he avanzado B páginas más.', 'Un cuento tiene A páginas. Ya he leído las primeras B.', 'Un cuento tiene A capítulos de B páginas cada uno.', 'El cuento cuesta N euros.', ['he leído entre los dos días', 'me quedan por leer', 'ocupan los capítulos']),
+  scene('La escalada', '🧗', 'metros', 'tramos', 'tramo', 'En la montaña',
+    'Nora sube A metros y después sube otros B.', 'Para llegar a la cima hay que subir A metros. Ya he subido B.', 'Un rocódromo tiene A tramos. Cada tramo mide B metros.', 'El grupo está formado por N personas.', ['sube en total', 'me faltan por subir', 'mide el recorrido']),
+  scene('El puerto', '⛵', 'barcos', 'muelles', 'muelle', 'En el puerto',
+    'Hay A barcos en el puerto y llegan B del mar.', 'En el puerto hay A barcos. Salen B de pesca.', 'El puerto tiene A muelles. Hay B barcos en cada muelle.', 'Se ven N gaviotas.', ['hay ahora en el puerto', 'quedan en el puerto', 'hay en los muelles']),
+] as const
+
+// A final event changes the total once, independently of how many groups there are.
+export const endings: Record<string, [string, string, 'sumar' | 'restar']> = {
+  euros: ['En la caja hacen un descuento de N euros sobre la compra.', 'paga el cole con el descuento', 'restar'],
+  kilómetros: ['Luego vuelve a casa por un camino de N kilómetros.', 'recorre contando la vuelta', 'sumar'],
+  minutos: ['El domingo hace una sesión extra de N minutos.', 'nada contando la sesión extra', 'sumar'],
+  puntos: ['Por una falta me quitan N puntos.', 'me quedan tras la falta', 'restar'],
+  litros: ['Usamos N litros para hacer sopa.', 'quedan después de cocinar', 'restar'],
+  centímetros: ['Para el cinturón uso otros N centímetros de cinta.', 'uso entre los lazos y el cinturón', 'sumar'],
+  páginas: ['Al final hay N páginas de juegos fuera de los capítulos.', 'ocupan los capítulos y los juegos juntos', 'sumar'],
+  metros: ['Han cerrado los últimos N metros por obras.', 'están abiertos para escalar', 'restar'],
+  pasajeros: ['En la primera parada bajan N pasajeros en total.', 'siguen de viaje', 'restar'],
+  magdalenas: ['Nora regala N magdalenas a sus amigas.', 'le quedan a Nora', 'restar'],
+  globos: ['En la puerta colgamos otros N globos.', 'usamos entre las mesas y la puerta', 'sumar'],
+  libros: ['El búho retira N libros para repararlos.', 'siguen en los estantes', 'restar'],
+  sillas: ['Traen N sillas más para los músicos.', 'hay ahora en el escenario', 'sumar'],
+  peces: ['Llegan N peces nuevos al acuario.', 'hay después de la llegada', 'sumar'],
+  bocadillos: ['Durante el paseo nos comemos N bocadillos.', 'quedan para la merienda', 'restar'],
+}
+
+export const measures: Record<string, string> = {
+  euros: 'euro', kilómetros: 'kilómetro', minutos: 'minuto', puntos: 'punto',
+  litros: 'litro', centímetros: 'centímetro', metros: 'metro', páginas: 'página',
+}

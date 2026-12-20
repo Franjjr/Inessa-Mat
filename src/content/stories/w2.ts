@@ -1,5 +1,5 @@
 /* World 2 — El Río de las Sumas. Guardian: la Rana Saltarina (frog). Predicament: bubble. Letter A. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w2Arrival = story('w2-arrival', 'El puente de piedras mágicas', [
   scene('river', [cast('lumi', 'idle', 'left'), cast('companion', 'happy', 'center')], [
@@ -27,7 +27,7 @@ export const w2Mid = story('w2-mid', '¡Borrón quiere las mochilas!', [
   scene('river', [cast('lumi', 'idle', 'left'), cast('companion', 'surprised', 'center', 'bubble'), cast('borron', 'happy', 'right')], [
     say('borron', '¡Ji, ji! ¡Me llevo todas las llevadas! ¡Así nadie sabrá sumar!', 'happy'),
     say('lumi', 'La llevada es como una mochila. Y {child} nunca se olvida de su mochila.', 'happy'),
-    narrate('{child} escribe la llevada pequeñita, arriba, en la casa de al lado. ¡Y no se escapa!'),
+    ask('Tenemos 13 unidades. Si guardamos 10 en la mochila, ¿qué llevamos a la columna de al lado?', ['Una decena', 'Tres decenas'], 0, 'Diez unidades forman una decena. Quedan 3 unidades sueltas. ¡La mochila ha llegado al puente!'),
     say('borron', '¡Grrr! ¡Así no hay manera de liarla!', 'sad', 'whoosh'),
     say('companion', '¡La burbuja se acerca a la orilla! ¡Sigue así, {child}!', 'cheer'),
   ]),
@@ -42,8 +42,8 @@ export const w2Rescue = story('w2-rescue', '¡Pop! ¡Fuera burbuja!', [
     say('companion', '¡Tierra firme! ¡Gracias, {child}! ¡Qué bien sumas!', 'cheer', 'rescue'),
     narrate('{pet} se sacude las gotas y moja a todo el mundo. ¡Ja, ja!'),
     say('frog', 'Aquí tienes el cristal azul. ¡Te lo has ganado, {child}!', 'happy', 'crystal'),
-    say('lumi', '¡Ya brillan dos cristales en mi cuerno! La nueva letra secreta es la A.', 'cheer', 'sparkle'),
-    say('companion', 'V… A… ¡Esto se pone interesante!', 'think'),
+    say('lumi', '¡El río ilumina mi cuerno! La nueva letra secreta es la A.', 'cheer', 'sparkle'),
+    say('companion', '¡Una A! ¡Esto se pone interesante!', 'think'),
     say('frog', 'Al otro lado del río hay una cueva que brilla. ¡Id con cuidado!', 'talk'),
   ]),
 ])

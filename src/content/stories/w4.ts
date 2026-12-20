@@ -1,5 +1,5 @@
 /* World 4 — La Montaña de las Restas. Guardian: la osa Nieve (polar bear). Predicament: ice. Letter I. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w4Arrival = story('w4-arrival', 'Un bloque de hielo', [
   scene('mountain', [cast('lumi', 'idle', 'left'), cast('companion', 'cheer', 'center')], [
@@ -27,7 +27,7 @@ export const w4Mid = story('w4-mid', 'La trampa del cero', [
   scene('mountain', [cast('lumi', 'idle', 'left'), cast('companion', 'worried', 'center', 'ice'), cast('borron', 'happy', 'right')], [
     say('borron', '¡Ji, ji! ¿Pedir ayuda a la vecina? ¡He puesto ceros en todas las puertas!', 'happy'),
     say('lumi', 'Es la trampa del cero. Si la vecina tiene un 0, se pide a la siguiente casa.', 'talk'),
-    narrate('{child} pide ayuda a la casa de las centenas… ¡y la resta sale perfecta!'),
+    ask('Hay 302 cubitos. Si cambio una centena por decenas, ¿cuántas decenas recibo?', ['10', '100', '1'], 0, 'Una centena vale diez decenas. Ahora podemos cambiar una decena por diez unidades.'),
     say('borron', '¡Bah! Yo nunca entiendo estas restas…', 'sad', 'whoosh'),
     say('companion', '¡Plic, plic! ¡El hielo empieza a gotear!', 'happy'),
   ]),
@@ -42,7 +42,7 @@ export const w4Rescue = story('w4-rescue', 'Chocolate para todos', [
     say('companion', '¡Ya no tengo frío! ¡Gracias, {child}! ¡Eres un sol!', 'cheer'),
     narrate('{pet} se bebe tres tazas seguidas. ¡Y se queda con bigote de chocolate!'),
     say('polarbear', 'Para ti, el cristal celeste. ¡Y una taza bien calentita!', 'happy', 'crystal'),
-    say('lumi', '¡Cuatro cristales! ¡Ya vamos por la mitad! La letra de la montaña es la I.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I… ¡Al otro lado de la montaña hay un lago enorme!', 'happy'),
+    say('lumi', 'La letra de la montaña es la I.', 'cheer', 'sparkle'),
+    say('companion', '¡Al otro lado de la montaña hay un lago enorme!', 'happy'),
   ]),
 ])

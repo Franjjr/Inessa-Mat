@@ -29,3 +29,8 @@ export function scene(background: BackgroundId, castList: CastMember[], lines: S
 export function story(id: string, title: string, scenes: StoryScene[]): StoryDef {
   return { id, title, scenes }
 }
+
+/** Pause before revealing the reasoning. Predictions are safe to explore and never graded. */
+export function ask(text: string, options: string[], answer: number, reveal: string, speaker: CharacterId = 'lumi'): StoryLine {
+  return { ...say(speaker, text, 'think'), predict: { options, answer, reveal } }
+}

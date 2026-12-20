@@ -1,5 +1,5 @@
 /* World 1 — El Bosque de los Grupos. Guardian: el Búho Sabio (owl). Predicament: vines. Letter V. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w1Arrival = story('w1-arrival', 'Las lianas de las hadas', [
   scene('forest', [cast('lumi', 'idle', 'left'), cast('companion', 'happy', 'center')], [
@@ -29,9 +29,9 @@ export const w1Mid = story('w1-mid', '¡Borrón desordena las setas!', [
     say('borron', '¡Ji, ji! ¿Grupos iguales? ¡Pues yo los desordeno todos!', 'happy'),
     narrate('Borrón sopla, y las setas de las hadas salen volando por el aire.', 'whoosh'),
     say('companion', '¡Eh! ¡Deja las setas en paz, nubecilla!', 'surprised'),
-    say('lumi', 'No pasa nada. {child} sabe contar en grupos. ¡Mira qué rápido!', 'happy'),
-    narrate('{child} ve 4 grupos de 3 setas y lo dice enseguida: ¡4 × 3 = 12!'),
-    say('borron', '¿Cómo? ¿Tan rápido? ¡Bah! ¡Me voy a otra parte!', 'surprised', 'whoosh'),
+    say('lumi', 'Espera, Borrón. Fíjate en lo que pasa al mover una seta.', 'happy'),
+    ask('Hay 4 grupos de 3 setas. Borrón mueve una a otro grupo. ¿Cuántas hay ahora?', ['11', '12', '13'], 1, 'Siguen siendo 12. Solo cambió una de sitio. Al devolverla hay 4 grupos de 3 otra vez.'),
+    say('borron', '¡Ah! Mover una seta no cambia el total. ¡Voy a probar otra vez!', 'surprised', 'whoosh'),
     say('companion', '¡Mira, {child}! ¡Las lianas ya se aflojan un poquito!', 'happy'),
   ]),
 ])
@@ -46,8 +46,8 @@ export const w1Rescue = story('w1-rescue', '¡{pet} está libre!', [
     narrate('{pet} le da a {child} un abrazo enorme, de esos que hacen cosquillas.'),
     say('owl', 'Toma, {child}: el cristal verde. Te lo has ganado.', 'happy', 'crystal'),
     narrate('El cristal vuela hasta el cuerno de Lumi y se enciende. ¡Clic!', 'sparkle'),
-    say('lumi', '¡Mi cuerno ya tiene una luz! Y el cristal trae una letra secreta: la V.', 'cheer'),
-    say('companion', '¿Una V? ¿Qué palabra será? ¡Vamos a por el siguiente cristal!', 'happy'),
-    say('owl', 'Seguid el camino hasta el Río de las Sumas. ¡Buen viaje!', 'talk'),
+    say('lumi', '¡El bosque ilumina mi cuerno! Y el cristal trae una letra secreta: la V.', 'cheer'),
+    say('companion', '¿Una V? ¿Qué palabra será? ¡Me encantan los acertijos!', 'happy'),
+    say('owl', '¡Buen viaje! Volved a verme cuando queráis.', 'talk'),
   ]),
 ])

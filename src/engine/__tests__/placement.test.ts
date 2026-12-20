@@ -35,7 +35,8 @@ describe('buildPlacement (prueba inicial)', () => {
     const skills = buildPlacement('child-4|2026-10-22', now, 4).map((i) => i.exercise.skill)
     expect(skills).toContain('num:place:words:99999')
     expect(skills).toContain('dec:read:1')
-    expect(skills).not.toContain('num:place:words')
+    expect(skills).toContain('num:place:words')
+    expect(skills.some(k => k.startsWith('div:') || k === 'bar:div')).toBe(false)
     expect(skills).not.toContain('frac:of:4')
   })
 
@@ -106,11 +107,10 @@ describe('placementKnownTopics (the test places the child)', () => {
   it('all right in 3.º: only the topics whose every skill was asked are known, never a table from one fact', () => {
     const known = placementKnownTopics(GRADE3_SYLLABUS, answersOf(3, () => true))
     expect(known).toEqual(expect.arrayContaining(['suma-3d-sin-llevar', 'resta-3d-sin-llevar']))
-    // The test never asks the place value with blocks (num:place:blocks): descomponer is still taught as usual.
-    expect(known).not.toContain('descomponer-9999')
+    expect(known).toContain('descomponer-9999')
     expect(known.some((id) => id.startsWith('tabla-'))).toBe(false)
     const progress = { ...initialProgress('c', now), flags: placementRunFlags('math', '1', known) }
-    expect(topicOfToday(GRADE3_SYLLABUS, {}, progress, now)?.id).toBe('descomponer-9999')
+    expect(topicOfToday(GRADE3_SYLLABUS, {}, progress, now)?.id).not.toBe('descomponer-9999')
   })
 
   it('a topic with one skill the test did not ask is not set aside', () => {

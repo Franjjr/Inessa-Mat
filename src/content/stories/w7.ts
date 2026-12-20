@@ -1,5 +1,5 @@
 /* World 7 — La Forja del Dragón. Guardian: la dragona Chispa (dragon). Predicament: cage. Letter T. */
-import { cast, narrate, say, scene, story } from './dsl'
+import { ask, cast, narrate, say, scene, story } from './dsl'
 
 export const w7Arrival = story('w7-arrival', 'El farolillo de la forja', [
   scene('volcano', [cast('lumi', 'idle', 'left'), cast('companion', 'happy', 'center')], [
@@ -26,7 +26,7 @@ export const w7Mid = story('w7-mid', 'Las llevadas de la forja', [
   scene('volcano', [cast('companion', 'worried', 'left', 'cage'), cast('dragon', 'worried', 'center'), cast('borron', 'happy', 'right')], [
     say('borron', '¡Ji, ji! ¡He soplado todas las llevadas! ¡La forja se va a apagar!', 'happy', 'whoosh'),
     say('dragon', '¡Oh, no! ¡Sin llevadas mis coronas saldrán torcidas!', 'worried'),
-    narrate('{child} multiplica 6 × 7 = 42. Escribe el 2… y se lleva 4 en la mochila.'),
+    ask('Seis veces siete son 42. Escribo el 2 en las unidades. ¿Qué llevo en la mochila?', ['2 decenas', '4 unidades', '4 decenas'], 2, '42 son cuatro decenas y dos unidades. Llevo las cuatro decenas a su columna.', 'dragon'),
     say('dragon', '¡Eso es! Primero se multiplica y después se suma la mochila.', 'cheer'),
     say('borron', 'Ojalá alguien me enseñara a mí…', 'sad', 'whoosh'),
     say('companion', '¡El candado ha hecho clic! ¡Ya falta poquito!', 'happy'),
@@ -41,7 +41,7 @@ export const w7Rescue = story('w7-rescue', '¡Clac! ¡Candado abierto!', [
   scene('volcano', [cast('lumi', 'happy', 'left'), cast('companion', 'cheer', 'center'), cast('dragon', 'happy', 'right')], [
     say('companion', '¡Libre otra vez! ¡Gracias, {child}! ¡Multiplicas a lo grande!', 'cheer'),
     say('dragon', 'Este es el cristal naranja. Lo he pulido solo para ti, {child}.', 'happy', 'crystal'),
-    say('lumi', '¡Siete cristales! La letra de la forja es la T.', 'cheer', 'sparkle'),
-    say('companion', 'V, A, L, I, E, N, T… ¡Solo falta una! ¡Vamos al castillo!', 'cheer'),
+    say('lumi', 'La letra de la forja es la T.', 'cheer', 'sparkle'),
+    say('companion', '¡Una T! ¿Como la de tesoro?', 'cheer'),
   ]),
 ])

@@ -412,3 +412,18 @@
 .examText { min-width: 0; }
 .examCta { white-space: nowrap; color: var(--c-primary-strong, var(--c-primary)); }
 @media (max-width: 420px) { .examBar { font-size: var(--fs-sm); border-radius: var(--r-lg, 18px); } }
+
+.detective { background:var(--c-gold-soft) }
+.detective .nextCta { color:var(--c-surface); background:var(--c-primary-strong) }
+.shortcut,.optional {
+  cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  background:var(--c-surface); border:2px solid var(--c-ink); padding:10px 16px;
+  min-height:48px; gap:4px 12px; border-radius:18px; color:var(--c-ink); text-align:left
+}
+.shortcut .nextKicker,.shortcut .nextText { display:none }
+.shortcut .nextTitle { font-size:var(--fs-md); line-height:1.2 }
+.shortcut .nextCta { min-height:28px; margin-top:0; background:none; border:none; padding:0; box-shadow:none; font-size:var(--fs-sm); color:var(--c-primary-strong) }
+.optional { background:var(--c-surface-2); color:var(--c-ink-soft); font-size:var(--fs-sm) }
+.shortcut .nextKicker {
+  display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap
+}

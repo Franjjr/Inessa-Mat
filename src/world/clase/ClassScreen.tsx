@@ -1,9 +1,9 @@
 /* Clase (route /play/clase/:topicId): the lesson of a syllabus topic, with «Ya lo sé» to skip it. «Ya lo sé» gives
    KNOW_IT_COUNT exercises of the topic with no hints, reported as normal attempts: all right → the class flag is set (the
    map is not touched); any wrong → the class from its first step. Finishing the lesson marks the class and its map
-   lesson. Leaving («Salir») marks nothing, so a class left half-way starts again next time. Exercises are drawn from
+   lesson. Leaving saves a local bookmark, never a pass. Exercises are drawn from
    the child, the topic and the moment the visit starts, so they stay the same during one visit but differ on the next. */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LessonPlayer, useActivityHost } from '@/activities'
 import type { ExerciseOutcome, SubjectId } from '@/types'
@@ -34,7 +34,7 @@ export default function ClassScreen() {
   if (!topic || !cls) return <Navigate to="/play" replace />
   return (
     <GameHostProvider activity="clase" subject={subject}>
-      <ClassRunner childId={child.id} topic={topic} cls={cls} subject={subject} />
+      <ClassRunner key={child.id + cls.lesson.id} childId={child.id} topic={topic} cls={cls} subject={subject} />
     </GameHostProvider>
   )
 }
@@ -54,6 +54,19 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
   const subMethod = methodFor('sub', host.prefs)
   const divMethod = methodFor('div', host.prefs)
   const lesson = useMemo(() => classForMethods(cls, { subMethod, divMethod }).lesson, [cls, subMethod, divMethod])
+  const bookmark = `repasitos:step:${childId}:${lesson.id}:${subMethod}:${divMethod}`
+  const [startAt, setStartAt] = useState(() => {
+    try {
+      const n = Number(sessionStorage.getItem(bookmark))
+      return Number.isInteger(n) && n > 0 && n < lesson.steps.length ? n : 0
+    } catch { return 0 }
+  })
+  const remember = useCallback((step: number) => {
+    try {
+      if (step > 0) sessionStorage.setItem(bookmark, String(step))
+      else sessionStorage.removeItem(bookmark)
+    } catch { /* Private browsing may disable storage. */ }
+  }, [bookmark])
   const [phase, setPhase] = useState<Phase>('intro')
   const [index, setIndex] = useState(0)
   // The visit's own nonce: a new visit draws new «Ya lo sé» exercises, so the same ones cannot be learnt by heart.
@@ -70,6 +83,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
     try {
       // The class also dates its topic: the topic stays today's topic after its practice (topicOfToday).
       await updateProgress(childId, (p) => markClassToday(markClassDone(p, cls, via), topic.id, new Date()))
+      remember(0)
       setPhase('done')
     } catch {
       toast('No hemos podido guardar la clase. Vuelve a intentarlo en un momento.')
@@ -90,7 +104,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
   }
 
   if (phase === 'lesson') {
-    return <LessonPlayer lesson={lesson} onDone={() => void finish('lesson')} onExit={leave} />
+    return <LessonPlayer lesson={lesson} startAt={startAt} onStep={remember} onDone={() => void finish('lesson')} onExit={leave} />
   }
 
   if (phase === 'done') {
@@ -159,7 +173,8 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
           <div className={s.card}>
             <div className={s.intro}>
               <h2 className={s.title}>¡Vamos a verlo juntos!</h2>
-              <Button size="lg" variant="success" onClick={() => setPhase('lesson')}>¡Empezar la clase!</Button>
+              {startAt > 0 && <Button variant="success" onClick={() => setPhase('lesson')}>Seguir desde el paso {startAt + 1}</Button>}
+              <Button size="lg" variant={startAt ? 'secondary' : 'success'} onClick={() => { setStartAt(0); setPhase('lesson') }}>{startAt ? 'Desde el principio' : '¡Empezar la clase!'}</Button>
             </div>
           </div>
         </div>
@@ -175,7 +190,8 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
           <div className={s.intro}>
             <h2 className={s.title}>Hoy aprendemos: {title}</h2>
             <div className={s.actions}>
-              <Button size="lg" variant="success" onClick={() => setPhase('lesson')}>¡Empezar la clase!</Button>
+              {startAt > 0 && <Button variant="success" onClick={() => setPhase('lesson')}>Seguir desde el paso {startAt + 1}</Button>}
+              <Button size="lg" variant={startAt ? 'secondary' : 'success'} onClick={() => { setStartAt(0); setPhase('lesson') }}>{startAt ? 'Desde el principio' : '¡Empezar la clase!'}</Button>
               {knowItAvailable && (
                 <Button size="lg" variant="secondary" onClick={() => { setIndex(0); setPhase('check') }}>
                   Ya lo sé

@@ -13,6 +13,7 @@ import { hasArt, ScienceArt } from '@/activities/views/ciencias/ScienceArt'
 import type { CharacterId, Pose, SfxName, SpeechOptions, StoryDef, StoryLine, StoryScene } from '@/types'
 import type { StoryPlayerProps } from '../contracts'
 import { BackButton, Button } from '@/ui'
+import { MathScene } from './MathScene'
 import s from './StoryPlayer.module.css'
 
 /** Names shown above the bubbles (the companion and the child are named from the child's profile). */
@@ -205,7 +206,8 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
   const speakerLabel = isChildLine ? ctx.childName : speakerName(line?.speaker)
   const text = line ? plainMixed(renderTemplate(line.text, ctx).replace(/^—\s*/, '')) : ''
   const diagram = scene?.diagram
-  const drawn = !!diagram && hasArt(diagram.art)
+  const math = !!predict && /^w[1-8]-mid$/.test(story.id)
+  const drawn = math || (!!diagram && hasArt(diagram.art))
   const actorSize = drawn ? smallFigure(figure) : figure
   const rescue = sceneCount > 1 ? (beat?.scene ?? 0) / (sceneCount - 1) : 1
 
@@ -281,6 +283,7 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
             </div>
           )}
 
+          {math && <MathScene id={story.id} revealed={picked !== null} />}
           {!drawn && actors}
 
           <AnimatePresence mode="wait" initial={false}>

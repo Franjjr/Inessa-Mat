@@ -46,6 +46,8 @@ const stillSpeaking = () => (typeof speech.speaking === 'function' ? speech.spea
 
 export interface LessonPlayerProps {
   lesson: LessonDef
+  startAt?: number
+  onStep?: (step: number) => void
   onDone: () => void
   onExit?: () => void
 }
@@ -60,19 +62,20 @@ export default function LessonPlayer(props: LessonPlayerProps) {
   )
 }
 
-function Player({ lesson, onDone, onExit }: LessonPlayerProps) {
+function Player({ lesson, onDone, onExit, startAt = 0, onStep }: LessonPlayerProps) {
   const host = useActivityHost()
   const reduced = useReducedMotionFlag()
   const portrait = usePortrait()
   const steps = lesson.steps
   const total = steps.length
   const runs = useMemo(() => computeRuns(steps), [steps])
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(startAt)
   /** How each try step was settled: true when solved, false when given up. Going back keeps that outcome. */
   const [settled, setSettled] = useState<ReadonlyMap<number, boolean>>(() => new Map())
   /** The answer a given-up try showed (its solution's answer), so that going back to that step shows it again. */
   const [shownAnswers, setShownAnswers] = useState<ReadonlyMap<number, string>>(() => new Map())
   const current = Math.min(Math.max(index, 0), Math.max(total - 1, 0))
+  useEffect(() => { onStep?.(current) }, [current, onStep])
   const step = steps[current]
   const run = runs[current]
   const isTry = !!step && step.interaction === 'try' && !!step.trySelector

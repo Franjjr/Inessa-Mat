@@ -37,7 +37,7 @@ export function reachedClasses({ grade, mastery, progress, now = new Date() }: {
   return allTopics(course).flatMap((topic) => {
     const cls = classForTopic(topic.id, grade)
     if (!cls) return []
-    const reached = isTopicMastered(topic, mastery) || topic.id === current || isClassDone(progress, cls)
+    const reached = (grade === 4 && ['prob-sumar-restar', 'prob-multiplicar'].includes(topic.id)) || isTopicMastered(topic, mastery) || topic.id === current || isClassDone(progress, cls)
     return reached ? [{ topicId: topic.id, title: topicTitle(topic), cls }] : []
   })
 }
