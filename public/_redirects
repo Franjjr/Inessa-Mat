@@ -1,0 +1,16 @@
+# Cloudflare Pages (20-12-2026): the SPA rewrites from vercel.json
+/welcome/* / 200
+/login / 200
+/login/* / 200
+/signup / 200
+/signup/* / 200
+/kids / 200
+/kids/* / 200
+/play / 200
+/play/* / 200
+/adult / 200
+/adult/* / 200
+/legal / 200
+/legal/* / 200
+/dev / 200
+/dev/* / 200
