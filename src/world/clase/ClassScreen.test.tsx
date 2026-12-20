@@ -194,9 +194,9 @@ describe('ClassScreen', () => {
     expect(await screen.findByText('HOME')).toBeInTheDocument()
   })
 
-  it('a 4.º child with a 3.º class topic id (mul-3x1) goes back home', async () => {
+  it('a 4.º child with a 3.º-only class topic id (suma-2d) goes back home', async () => {
     state.grade = 4
-    renderAt('mul-3x1')
+    renderAt('suma-2d')
     expect(await screen.findByText('HOME')).toBeInTheDocument()
   })
 

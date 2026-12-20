@@ -198,3 +198,4 @@
 @media (prefers-reduced-motion:no-preference) {
   .math * { transition:fill .35s ease, opacity .35s ease }
 }
+.compare { font:700 18px var(--font-display); color:var(--c-primary-strong); min-height:48px; background:var(--c-primary-soft); border-radius:20px; cursor:pointer }

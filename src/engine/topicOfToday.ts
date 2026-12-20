@@ -11,6 +11,7 @@
    nothing the test did not ask is skipped.
    A topic practised STUCK_TOPIC_DAYS days without progress is passed over (isStuckTopic): it stays in the spaced review.
    Pure: no React, no I/O. */
+import { schoolFocus } from '@/content/schoolFocus'
 import { availableTopics, behindTopics, blockIdOfTopic, isTopicMastered, MASTERED_BOX, MASTERED_SHARE, subjectOfTopic, type Syllabus, type SyllabusStage, type SyllabusTopic } from '@/content/syllabus'
 import { nextNode } from '@/content/progression'
 import { getSeason, seasonIdForGrade } from '@/content/season'
@@ -190,5 +191,9 @@ function unstuckTopicToLearn(course: Syllabus, mastery: MasteryMap, progress: Pr
 export function topicOfToday(course: Syllabus, mastery: MasteryMap, progress: ProgressState | undefined, now: Date, term?: number): SyllabusTopic | null {
   const flags = progress?.flags ?? {}
   const taught = availableTopics(course, term).filter((t) => flags[classTodayKey(t.id, now)] || flags[legacyEnglishKey(t.id, now)])
-  return taught[taught.length - 1] ?? unstuckTopicToLearn(course, mastery, progress, term)
+  const focus = schoolFocus(flags,course)
+  // Finish the lesson already started today. A family focus yields to the normal spiral once learnt or stuck.
+  if(taught.length) return taught.at(-1)!
+  if(focus && availableTopics(course, term).includes(focus) && !isTopicMastered(focus,mastery) && !isStuckTopic(focus,mastery,flags)) return focus
+  return unstuckTopicToLearn(course, mastery, progress, term)
 }

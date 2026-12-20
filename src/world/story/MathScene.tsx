@@ -7,7 +7,7 @@ export function MathScene({ id, revealed }: { id: string; revealed: boolean }) {
   const grid = (rows: number, cols: number, kind: 'light' | 'jar' | 'spark' | 'ice') =>
     count(rows * cols).map(i => {
       const row = Math.floor(i / cols)
-      const off = (kind === 'light' && row === rows - 1 && !revealed) || (kind === 'jar' && row === 0)
+      const off = (kind === 'light' && row === rows - 1 && !revealed) || (kind === 'jar' && row === 0 && !revealed)
       const color = ['#ff8992', '#ffb556', '#ffe879', '#a8e68e', '#81ddf3', '#8ca7fa', '#d2abfa'][row % 7]
       return <g key={i} transform={`translate(${240 + (i % cols - (cols - 1) / 2) * 44} ${136 + (row - (rows - 1) / 2) * 33})`}>
         {kind === 'jar' ? <g opacity={off ? 0.15 : 1}>
@@ -32,7 +32,10 @@ export function MathScene({ id, revealed }: { id: string; revealed: boolean }) {
           {count(13).map(i => <circle key={i} cx={i < 10 ? 69 + (i % 5) * 48 : 374} cy={i < 10 ? 98 + Math.floor(i / 5) * 52 : 70 + 54 * (i - 10)} r="20" fill="#8de5ff" />)}
         </>
       case 'w3-mid': return grid(6, 7, 'light')
-      case 'w4-mid': return <g transform="translate(48 22) scale(.8)">{grid(10, 10, 'ice')}</g>
+      case 'w4-mid': return <g transform="translate(72 38) scale(.7)">
+        {grid(10, 10, 'ice')}
+        {revealed && count(10).map(i => <rect key={i} x="20" y={-27 + 33*i} width="440" height="29" rx="8" fill={i%2 ? '#ffd26488' : '#89e6bc88'} stroke="#39284d" />)}
+      </g>
       case 'w5-mid': return count(revealed ? 8 : 4).map(i => <g key={i} transform={`translate(${42 + i * 56} 36)`}>
         <rect x="-22" y="-21" width="44" height="236" fill="#e1ddff" rx="21" />
         {count(7).map(j => <circle key={j} cy={j * 32} r="12" fill="#68d9c7" />)}
@@ -44,7 +47,8 @@ export function MathScene({ id, revealed }: { id: string; revealed: boolean }) {
           <rect x="-65" y="-52" width="130" height="110" rx="20" fill="#ffc482" />
           {count(4).map(j => <path key={j} transform={`translate(${j % 2 * 56 - 28} ${Math.floor(j / 2) * 46 - 20})`} d="M-21 -6L-11 -17H11L21 -6L0 18Z" fill="#7ce7ef" />)}
         </g>)}
-        <path d="M219 38L229 27H251L261 38L240 62Z" fill="#ffe266" />
+        {revealed && <path d="M190 60L184 21L214 42L240 12L266 42L296 21L290 60Z" fill="#ffb63d" />}
+        <path d="M219 38L229 27H251L261 38L240 62Z" fill={revealed ? "#ed739c" : "#ffe266"} />
       </>
     }
   }

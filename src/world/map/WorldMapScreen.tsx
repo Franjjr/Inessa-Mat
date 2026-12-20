@@ -11,6 +11,9 @@ import { useActiveChild, useProgress } from '@/data'
 import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
 import type { ChildProfile, NodeDef, ProgressState, WorldDef } from '@/types'
 import { baseStageHeight, GUARDIAN_WON_PX, ICON_PX, layoutMap, GUARDIAN_PX, pillOf, showsHelp, showsSkippable } from './labels'
+import { Keepsake, Charm } from '../story/Keepsake'
+import { memories, souvenir } from '../story/keepsakes'
+import k from '../story/Keepsake.module.css'
 import s from './WorldMapScreen.module.css'
 
 /** Path coordinates are authored in 0..1 (x → right, y → down); the SVG works in a 1000-unit square. */
@@ -34,6 +37,7 @@ export default function WorldMapScreen() {
   const { worldId = '' } = useParams()
   const { child, loading } = useActiveChild()
   const progress = useProgress(child?.id)
+  const [editing, edit] = useState('')
 
   if (loading) return <Spinner />
   if (!child) return <Navigate to="/kids" replace />
@@ -42,16 +46,19 @@ export default function WorldMapScreen() {
   const world = getWorld(worldId, progress.seasonId)
   if (!world) return <Navigate to="/play" replace />
   if (!isWorldUnlocked(progress, world.id)) return <Navigate to="/play" replace />
-  return <WorldMap world={world} child={child} progress={progress} />
+  if (editing === world.id && memories[world.id]) return <Keepsake child={child} id={world.id} background={world.background} close={() => edit('')} />
+  return <WorldMap world={world} child={child} progress={progress} openGift={() => edit(world.id)} />
 }
 
-function WorldMap({ world, child, progress }: { world: WorldDef; child: ChildProfile; progress: ProgressState }) {
+function WorldMap({ world, child, progress, openGift }: { openGift: () => void; world: WorldDef; child: ChildProfile; progress: ProgressState }) {
   const navigate = useNavigate()
   const scrollRef = useRef<HTMLDivElement>(null)
   const currentRef = useRef<HTMLButtonElement>(null)
   const ctx = templateContext(child)
   const wp = progress.worlds[world.id]
   const crystal = wp?.crystal === true
+  const canChoose = crystal && memories[world.id] && (child.grade === 3 || child.grade === 4)
+  const gift = canChoose ? souvenir(progress.flags, child.grade!, world.id) : undefined
 
   const states = useMemo(() => world.nodes.map((node) => {
     const np = wp?.nodes[node.id]
@@ -169,7 +176,10 @@ function WorldMap({ world, child, progress }: { world: WorldDef; child: ChildPro
       </header>
 
       <div className={s.hook} role="note">
-        <span className={s.hookText}>{hook}</span>
+        {canChoose && <button className={k.badge} aria-label={gift ? 'Cambiar recuerdo · ' + gift[0] : 'Elegir recuerdo'} onClick={openGift}>
+          <Charm kind={gift?.[1] ?? 'star'} /><span>{gift ? 'Tu recuerdo' : 'Elegir recuerdo'}</span>
+        </button>}
+        <span className={s.hookText}>{gift ? gift[0] : hook}</span>
         {continueTarget && (
           <Button size="sm" variant="primary" className={s.touch} onClick={() => navigate(`/play/w/${world.id}/${continueTarget}`)}>
             Continuar ›

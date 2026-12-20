@@ -104,9 +104,9 @@ describe('classForTopic', () => {
     expect(classForTopic('tema-sin-clase', 3)).toBeUndefined()
   })
 
-  it('gives no class to a child of another grade, even for a topic id that repeats (mul-3x1 is in 4.º too)', () => {
+  it('keeps independent classes for shared topics and no 4th-grade class for 2nd', () => {
     expect(classForTopic('mul-3x1', 3)?.topicId).toBe('mul-3x1')
-    expect(classForTopic('mul-3x1', 4)).toBeUndefined()
+    expect(classForTopic('mul-3x1', 4)?.lesson.id).toBe('c4-mul-3x1')
     expect(classForTopic('mul-3x1', 2)).toBeUndefined()
   })
 

@@ -81,3 +81,8 @@
 .examTopic input { width: 22px; height: 22px; flex: none; }
 .examItem { align-items: flex-start; }
 .examPill { display: inline-block; margin-left: var(--sp-2); padding: 2px 10px; border-radius: var(--r-pill); font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); }
+.schoolTopic { display:grid; gap:8px; font-weight:700; margin-block:12px }
+.schoolTopic select { width:min(100%,420px); min-height:48px; border:2px solid var(--c-ink); color:var(--c-ink); border-radius:14px; padding:8px; background:var(--c-surface); font:inherit }
+.observations { display:flex; flex-wrap:wrap; gap:8px; }
+.observations button { font:inherit; border:1px solid currentColor; border-radius:14px; padding:10px 14px; background:white; color:#31456b; cursor:pointer; }
+.observations button[aria-pressed=true] { background:#31456b; color:white; }

@@ -4,6 +4,8 @@
    and the tiles Repasar (only with something due), Jugar and Mis premios. The subject picker opens either subject's view.
    The world bar is at the bottom. Shows the sync state quietly and lets a family switch child. A child in a class sees
    the teacher's current mission as a small bar under the tiles of the maths view (MissionBar): no date, no pressure. */
+import { schoolFocus } from '@/content/schoolFocus'
+import { syllabusForGrade } from '@/content/syllabus'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { Crystal, LumiHorn, StarIcon, WorldBackground, CompanionArt, Character } from '@/art'
@@ -132,7 +134,8 @@ export default function ChildHomeScreen() {
 
   const detectives = view === 'math' && (child.grade === 3 || child.grade === 4)
   const played = detectives && visitInfo(progress.flags, child.grade!, new Date()).done
-  const offer = detectives && !played && !progress.flags.placementRequested
+  const focus = detectives && schoolFocus(progress.flags, syllabusForGrade(child.grade!))
+  const offer = detectives && !focus && !played && !progress.flags.placementRequested
   const firstDay = offer || (banner !== null && (banner !== 'math' || !detectives || !!progress.flags.placementRequested))
   const quiet = firstDay ? ` ${s.quiet}` : ''
 
@@ -228,6 +231,9 @@ export default function ChildHomeScreen() {
               </> : played ? '✓ Misterio resuelto · Otros tres retos' : 'Detectives de problemas ›'}
             </button>
           )}
+          {detectives && <button type="button" className={s.banner} onClick={() => navigate('/play/plaza')}>
+            La plaza de los retos · 8 juegos ›
+          </button>}
           {banner === 'math' && !offer && (
             <button type="button" className={s.banner} data-primary={firstDay || undefined} onClick={() => navigate('/play/prueba')}>
               Prueba inicial · Puedes hacerla otro día ›

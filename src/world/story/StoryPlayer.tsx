@@ -13,6 +13,7 @@ import { hasArt, ScienceArt } from '@/activities/views/ciencias/ScienceArt'
 import type { CharacterId, Pose, SfxName, SpeechOptions, StoryDef, StoryLine, StoryScene } from '@/types'
 import type { StoryPlayerProps } from '../contracts'
 import { BackButton, Button } from '@/ui'
+import { Keepsake } from './Keepsake'
 import { MathScene } from './MathScene'
 import s from './StoryPlayer.module.css'
 
@@ -75,13 +76,24 @@ function useFigureSize(): number {
 /** With a drawing on stage the characters shrink to a small row at the bottom. */
 const smallFigure = (figure: number): number => Math.round(Math.max(64, figure * 0.4))
 
-export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlayerProps) {
+export default function StoryPlayer(props: StoryPlayerProps) {
+  const { child } = useActiveChild()
+  const [finished, setFinished] = useState('')
+  const { story, onDone, onSkip } = props
+  const world = /^(w[1-8])-rescue$/.exec(story.id)?.[1]
+  if (!world || !child || (child.grade !== 3 && child.grade !== 4)) return <Dialogue {...props} />
+  if (finished === story.id) return <Keepsake id={world} child={child} background={story.scenes[0].background} close={onDone} />
+  return <Dialogue key={story.id} {...props} onSkip={onSkip ?? onDone} onDone={() => setFinished(story.id)} />
+}
+
+function Dialogue({ story, onDone, onSkip, onExit }: StoryPlayerProps) {
   const { child } = useActiveChild()
   const ctx = useMemo(() => contextOf(child), [child])
   const beats = useMemo(() => buildBeats(story), [story])
   const figure = useFigureSize()
   const [index, setIndex] = useState(0)
   /** The option chosen on a predict line (reset on every beat). */
+  const [compare, setCompare] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
   const doneRef = useRef(false)
 
@@ -151,6 +163,7 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
     if (predict && picked === null) return
     if (index >= beats.length - 1) finish()
     else {
+      setCompare(false)
       setPicked(null)
       setIndex(index + 1)
     }
@@ -283,7 +296,7 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
             </div>
           )}
 
-          {math && <MathScene id={story.id} revealed={picked !== null} />}
+          {math && <MathScene id={story.id} revealed={picked !== null && !compare} />}
           {!drawn && actors}
 
           <AnimatePresence mode="wait" initial={false}>
@@ -316,6 +329,10 @@ export default function StoryPlayer({ story, onDone, onSkip, onExit }: StoryPlay
                     ))}
                   </div>
                 )}
+                {math && revealText && <button className={s.compare} onClick={(event) => {
+                  event.stopPropagation()
+                  setCompare(!compare)
+                }}>{compare ? 'Ver cómo queda' : 'Ver cómo estaba'}</button>}
                 {revealText && <p className={clsx(s.text, s.reveal)} role="status">{plainMixed(revealText)}</p>}
                 <button
                   type="button"

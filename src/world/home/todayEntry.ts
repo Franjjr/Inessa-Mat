@@ -1,5 +1,5 @@
 /* «Hoy» (the big button on the child's home), pure: the class of the topic taught today when the child has not done it yet,
-   otherwise the session of the subject. The classes are for 3.º (see classForTopic). With both subjects on, the home opens on
+   otherwise the session of the subject. Maths classes cover 3.º and 4.º (see classForTopic). With both subjects on, the home opens on
    maths until today's maths session is done, then on Lengua (homeSubject). */
 import { classForTopic, isClassDone } from '@/content/classes'
 import { syllabusFor, topicTitle, type Syllabus } from '@/content/syllabus'

@@ -39,18 +39,17 @@ describe('todayEntry', () => {
     expect(todayEntry({ grade: 3, mastery, progress: done }).kind).toBe('sesion')
   })
 
-  it('a topic without class gives the session', () => {
-    // Every 3.º topic has its class now, so the topic is a 4.º one: its class is for 3.º only.
+  it('offers the fourth grade probability class directly', () => {
     const mastery = masteryUntilCurrent(4, 'probabilidad-probable')
     expect(currentTopic(syllabusForGrade(4), mastery)?.id).toBe('probabilidad-probable')
     const entry = todayEntry({ grade: 4, mastery, progress: progress() })
-    expect(entry).toEqual({ kind: 'sesion', title: expect.any(String), to: '/play/sesion' })
+    expect(entry).toEqual({ kind: 'clase', topicId:'probabilidad-probable', title: expect.any(String), to: '/play/clase/probabilidad-probable' })
   })
 
-  it('a 4.º child gets no class for mul-3x1 (the id repeats in 4.º); a 3.º child with the same topic does', () => {
+  it('offers the correct class for mul-3x1 in both grades', () => {
     const mastery4 = masteryUntilCurrent(4, 'mul-3x1')
     expect(currentTopic(syllabusForGrade(4), mastery4)?.id).toBe('mul-3x1')
-    expect(todayEntry({ grade: 4, mastery: mastery4, progress: progress() }).kind).toBe('sesion')
+    expect(todayEntry({ grade: 4, mastery: mastery4, progress: progress() }).kind).toBe('clase')
 
     const mastery3 = masteryUntilCurrent(3, 'mul-3x1')
     expect(todayEntry({ grade: 3, mastery: mastery3, progress: progress() }).kind).toBe('clase')

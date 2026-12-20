@@ -15,7 +15,7 @@ const settings = { sound: true, voice: true, storyVoice: true }
 const childState = { loaded: true }
 vi.mock('@/data', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data')>()
-  const child = { id: 'c1', nickname: 'Inessa', gender: 'f', companion: { species: 'dragon', gender: 'm', name: 'Chispa' } }
+  const child = { id: 'c1', grade: 4, nickname: 'Inessa', gender: 'f', companion: { species: 'dragon', gender: 'm', name: 'Chispa' } }
   return {
     ...actual,
     useActiveChild: () => (childState.loaded
@@ -93,5 +93,18 @@ describe('StoryPlayer · escuchar', () => {
     settings.voice = false
     render(<StoryPlayer story={story} onDone={() => undefined} />)
     expect(screen.getByRole('button', { name: /Escuchar/ })).toBeInTheDocument()
+  })
+})
+
+describe('Recuerdos al terminar un rescate',()=>{
+  it('lets the child decline without advancing the reward twice',()=>{
+    const done=vi.fn()
+    const rescue:StoryDef={...story,id:'w1-rescue',scenes:[{...story.scenes[0],lines:[{speaker:'lumi',text:'¡Libre!'}]}]}
+    render(<StoryPlayer story={rescue} onDone={done}/>)
+    fireEvent.click(screen.getByRole('button',{name:'Seguir la historia'}))
+    expect(done).not.toHaveBeenCalled()
+    expect(screen.getByRole('button',{name:'Flores farolillo'})).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button',{name:'Ahora no'}))
+    expect(done).toHaveBeenCalledTimes(1)
   })
 })

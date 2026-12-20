@@ -1,3 +1,5 @@
+import { Pace } from '../feedback/Pace'
+import { pace } from '../feedback/logic'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Character, CompanionArt, StarIcon, WorldBackground } from '@/art'
@@ -23,7 +25,8 @@ export default function MysteryScreen() {
 
 function Adventure({ child, grade, flags }: { child: ChildProfile; grade: number; flags: Record<string, boolean> }) {
   const navigate = useNavigate()
-  const [round, setRound] = useState(() => challenge(grade, history(flags, grade), hashString(child.id + ':' + Date.now())))
+  const [offset,setOffset]=useState(()=>pace(flags,grade,'detectives',new Date()))
+  const [round, setRound] = useState(() => challenge(grade, history(flags, grade), hashString(child.id + ':' + Date.now()),offset))
   const forest = grade === 3
   const [index, setIndex] = useState(0)
   const [step, setStep] = useState<'data' | 'choose' | 'why' | 'calc' | 'solved' | 'end'>(round.noise ? 'data' : 'choose')
@@ -87,10 +90,10 @@ function Adventure({ child, grade, flags }: { child: ChildProfile; grade: number
       const now = new Date()
       const last = index === 2 && !round.follow
       const record = evidence(round, localDay(now), result.current, last)
-      const key = evidenceKey(grade, now.getTime(), record)
+      const key = evidenceKey(grade, now.getTime(), { ...record, relaxed: offset < 0 })
       const updated = await updateProgress(child.id, p => ({ ...p, flags: { ...p.flags, [key]: true } }))
       if (round.follow) begin(round.follow, index)
-      else if (!last) begin(challenge(grade, history(updated.flags, grade), hashString(child.id + key)), index + 1)
+      else if (!last) begin(challenge(grade, history(updated.flags, grade), hashString(child.id + key),offset), index + 1)
       else {
         setStep('end')
         setNote('')
@@ -104,7 +107,7 @@ function Adventure({ child, grade, flags }: { child: ChildProfile; grade: number
   }
   const ignore = '¿Qué número no necesitas?'
   const dataHint = `Fíjate en lo que cuenta cada número. ¿Cuál no te ayuda a contar ${unit}?`
-  const lines = step === 'end' ? finish : [story, question, step === 'data' ? ignore : step === 'choose' ? '¿Qué operación usarías?' : step === 'why' ? '¿Por qué? ' + round.explanations.join(' ') : reason, note].join(' ')
+  const lines = step === 'end' ? finish : [story, question, step === 'data' ? ignore : step === 'choose' ? '¿Qué operación usarías?' : step === 'why' ? '¿Por qué? ' + round.explanations.join(' ') : reason, note || (offset < 0 && step === 'choose' ? hint : '')].join(' ')
   return (
     <Screen className={s.page}>
       <WorldBackground id={forest ? 'forest' : 'home'} vividness={0.75} />
@@ -127,6 +130,7 @@ function Adventure({ child, grade, flags }: { child: ChildProfile; grade: number
               <b>Reto {index + 1} de 3{round.follow ? ' · Paso 1' : round.form === 'second' ? ' · Paso 2' : ''}</b>
             </div>
             <p>{story}</p>
+            {offset < 0 && !note && step === 'choose' && <p>{hint}</p>}
             <h2>{question}</h2>
             {(drawing || step === 'solved') ? <Objects onCount={() => { result.current[2] = false }} key={round.form + index} round={round} solved={step === 'solved'} /> :
               <button className={s.link} onClick={() => assist(step === 'data' ? dataHint : step !== 'calc' ? hint : reason)}>{step === 'data' ? 'Pedir una pista' : 'Ver una pista con dibujos'}</button>}
@@ -183,7 +187,8 @@ function Adventure({ child, grade, flags }: { child: ChildProfile; grade: number
           {step === 'end' && <>
             <h2>Cuéntaselo a {pet.name}</h2>
             <p>{finish}</p>
-            <Button variant="secondary" onClick={() => begin(challenge(grade, history(flags, grade), hashString(child.id + ':' + Date.now())), 0)}>Otros tres retos</Button>
+            <Pace area="detectives" grade={grade} childId={child.id} onChange={setOffset}/>
+            <Button variant="secondary" onClick={() => begin(challenge(grade, history(flags, grade), hashString(child.id + ':' + Date.now()),offset), 0)}>Otros tres retos</Button>
             <Button onClick={leave}>Volver al inicio</Button>
           </>}
           {note && <p className={s.note} role="status">{note}</p>}

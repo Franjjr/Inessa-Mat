@@ -1,3 +1,4 @@
+import { adjust } from '../feedback/logic'
 import { localDay } from '@/content/progression'
 import { createRng, hashString, pick, randInt, shuffle } from '@/engine/rng'
 import { endings, measures, scenes } from './scenes'
@@ -16,6 +17,7 @@ export function solution({ a, b, op }: Step) {
 }
 
 export type Evidence = {
+  relaxed?: boolean
   day: string; scene: number; form: string; op: Operation; a: number; b: number
   choose: boolean; why: boolean; calc: boolean; last: boolean
 }
@@ -28,16 +30,16 @@ export function evidence(round: Round, day: string, marks: boolean[], last: bool
 // Append-only for the existing offline OR merge. No name, story, typed response or audio in the key.
 export function evidenceKey(grade: number, time: number, e: Evidence) {
   return ['detectives', grade, time, e.day, e.scene, e.form, operations.indexOf(e.op), e.a, e.b,
-    [e.choose, e.why, e.calc, e.last].map(Number).join('')].join(':')
+    [e.choose, e.why, e.calc, e.last].map(Number).join(''), ...(e.relaxed ? [1] : [])].join(':')
 }
 
 export function history(flags: Flags, grade: number): Evidence[] {
   const result: Evidence[] = []
   for (const k of Object.keys(flags).sort()) {
     if (!flags[k] || !k.startsWith(`detectives:${grade}:`)) continue
-    const [, , , day, scene, form, op, a, b, bits] = k.split(':')
+    const [, , , day, scene, form, op, a, b, bits, easy] = k.split(':')
     if (!scenes[+scene] || !operations[+op] || !/^[01]{4}$/.test(bits)) continue
-    result.push({ day, scene: +scene, form, op: operations[+op], a: +a, b: +b,
+    result.push({ ...(easy === '1' ? { relaxed: true } : {}), day, scene: +scene, form, op: operations[+op], a: +a, b: +b,
       choose: bits[0] === '1', why: bits[1] === '1', calc: bits[2] === '1', last: bits[3] === '1' })
   }
   return result
@@ -53,7 +55,7 @@ export function visitInfo(flags: Flags, grade: number, now: Date) {
 // Separate staircases: three independent successes move up, two misses or assisted attempts move down.
 // At most one step per observation. Losing a calculation does not undo a well-reasoned choice.
 export function levels(past: Evidence[], op: Operation) {
-  const attempts = past.filter(e => e.op === op)
+  const attempts = past.filter(e => !e.relaxed && e.op === op)
   function scale(stage: 'choose' | 'why' | 'calc') {
     let level = 0, right = 0, missed = 0
     for (const e of attempts) {
@@ -84,11 +86,11 @@ function selectOperation(past: Evidence[], seed: number) {
 }
 
 // A seeded visit stays stable on rerender. New examples exclude recent settings and calculations.
-export function challenge(grade: number, past: Evidence[], seed: number): Round {
+export function challenge(grade: number, past: Evidence[], seed: number, offset = 0): Round {
   const rng = createRng(seed)
   const op = selectOperation(past, hashString('operation:' + seed))
   const level = levels(past, op)
-  const difficulty = Math.min(level.choose, level.why)
+  const difficulty = adjust(Math.min(level.choose,level.why),offset)
   const recent = new Set(past.filter(e => e.form !== 'second').slice(-12).map(e => e.scene))
   const available = scenes.map((_, i) => i).filter(i => !recent.has(i))
   const scene = pick(rng, available)
@@ -96,7 +98,7 @@ export function challenge(grade: number, past: Evidence[], seed: number): Round 
   const { unit, group, each, place } = ctx
   const mult = op === 'multiplicar'
   const add = op === 'sumar'
-  const n = level.calc
+  const n = adjust(level.calc,offset)
   const max = (grade === 3 ? [16, 24, 35, 55] : [35, 40, 52, 65])[n]
   let a = 0, b = 0
   let fallback: [number, number] | undefined

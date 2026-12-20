@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CompanionArt } from '@/art'
+import { PlazaReport } from './PlazaReport'
 import { advice } from '@/world/misterio/logic'
 import { fluencyNote } from './fluency'
 import { songStars, songTables } from '@/world/cancion/logic'
@@ -194,6 +195,8 @@ export default function ChildReportScreen() {
           {sharing ? 'Preparando la imagen…' : 'Compartir resumen'}
         </Button>
       </header>
+
+      {tip && child?.grade && <PlazaReport grade={child.grade} progress={progress} mastery={learning.data?.mastery ?? {}} saved={setProgress} />}
 
       {tip && <section className={adult.card}>
         <h2>{tip.title}</h2>

@@ -1,3 +1,5 @@
+import { course } from './grade4-course'
+import { workshops } from './grade4-workshops'
 import { show, tryIt } from '../lessons/dsl'
 import { clase, type ClassDef } from './dsl'
 
@@ -63,6 +65,8 @@ export const GRADE4_CLASSES: ClassDef[] = [
       tryIt('galera', undefined, 'Divide por partes. Baja una cifra cada vez.', { skills: ['div:3x1:rem'] }),
       tryIt('galera', undefined, 'Divide y comprueba el resultado.', { skills: ['div:3x1:rem'] }),
     ],
-    cierre: show('big-text', { text: '5 × 3 + 2 = 17' }, 'Multiplica lo que recibe cada mesa por las mesas y suma lo que sobra. Recuperas el total.'),
+    cierre: show('big-text', { text: '5 × 3 + 2 = 17' }, 'Multiplica lo que recibe cada cesta por el número de cestas y suma lo que sobra. Recuperas el total.'),
   }),
+  ...workshops,
+  ...course,
 ]

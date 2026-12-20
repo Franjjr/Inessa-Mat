@@ -12,6 +12,7 @@ import { allTopics, subjectOfTopic, syllabusFor, topicTitle, type SyllabusTopic 
 import { createRng, generate, markClassToday, methodFor } from '@/engine'
 import { updateProgress, useActiveChild } from '@/data'
 import { BackButton, Button, Screen, Spinner, toast } from '@/ui'
+import { games } from '../plaza/plan'
 import { GameHostProvider } from '@/world/host/GameHost'
 import { sessionRouteOf } from '@/world/home/todayEntry'
 import { ExerciseStep } from '@/world/review/ExerciseStep'
@@ -48,7 +49,9 @@ export function classBackOf(state: unknown): string | null {
 function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic: SyllabusTopic; cls: ClassDef; subject: SubjectId }) {
   const navigate = useNavigate()
   // Opened from «Preparar el examen» («Aprender»): leaving and finishing go back there.
-  const examBack = classBackOf(useLocation().state)
+  const origin = useLocation().state
+  const examBack = classBackOf(origin)
+  const plazaGame = games.find(g=>g===origin?.plazaGame)
   const host = useActivityHost()
   // The class as the child's school teaches it: her subtraction and division methods (chosen by the grown-up).
   const subMethod = methodFor('sub', host.prefs)
@@ -77,7 +80,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
   )
   const knowItAvailable = exercises.length >= KNOW_IT_COUNT
   const title = topicTitle(topic)
-  const leave = () => navigate(examBack ?? '/play')
+  const leave = () => (plazaGame || origin?.fromPlaza===true) ? navigate('/play/plaza',{replace:true,state:{plazaGame}}) : navigate(examBack ?? '/play')
 
   const finish = async (via: ClassFinish) => {
     try {
@@ -120,7 +123,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
                 ) : (
                   <>
                     <Button size="lg" variant="success" onClick={() => navigate(sessionRouteOf(subject))}>Seguir con la sesión</Button>
-                    <Button variant="secondary" onClick={leave}>Volver al inicio</Button>
+                    <Button variant="secondary" onClick={leave}>{plazaGame ? 'Probar otro reto' : origin?.fromPlaza ? 'Volver a la plaza' : 'Volver al inicio'}</Button>
                   </>
                 )}
               </div>

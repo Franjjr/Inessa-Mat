@@ -1,0 +1,125 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: clamp(68px, 16vh, 160px) 14px 16px;
+  color: var(--c-ink);
+}
+.friends,
+.choices,
+.controls {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.friends {
+  width: min(100%, 560px);
+  justify-content: space-around;
+}
+.friends svg {
+  width: min(38vw, 26vh, 220px);
+  height: auto;
+}
+.card {
+  position: relative;
+  width: min(100%, 730px);
+  background: var(--c-surface);
+  border: var(--sticker-border);
+  box-shadow: var(--sticker-shadow);
+  border-radius: 26px;
+  padding: clamp(12px, 2.4vw, 25px);
+  text-align: center;
+}
+.card h2 {
+  font: 800 clamp(22px, 3vw, 34px)/1.15 var(--font-display);
+}
+.card p {
+  font: 400 clamp(18px, 2.4vw, 24px)/1.38 var(--font-read);
+  margin: 14px auto;
+  text-wrap: pretty;
+}
+.choices > button:not([class]),
+.controls button,
+.badge {
+  cursor: pointer;
+  color: var(--c-primary-strong);
+  font: 700 clamp(16px, 2vw, 21px)/1.15 var(--font-display);
+  min-height: 48px;
+}
+.choices > button:not([class]),
+.badge {
+  background: var(--c-primary-soft);
+  border: var(--sticker-border);
+  border-radius: 18px;
+  box-shadow: var(--sticker-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+.choices > button:not([class]) {
+  flex: 1;
+}
+.choices svg {
+  width: clamp(44px, 6vw, 66px);
+  flex: none;
+}
+.controls {
+  margin-top: 10px;
+  gap: 32px;
+}
+.arc {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(45px, 9vh, 94px);
+  pointer-events: none;
+}
+.arc > svg {
+  width: 100%;
+  height: 100%;
+}
+.arc span {
+  position: absolute;
+  width: clamp(38px, 7vw, 80px);
+  margin-top: -3px;
+  transform-origin: top center;
+  translate: -50% 0;
+}
+.badge {
+  padding: 4px 10px;
+  flex-shrink: 0;
+  min-width: 50px;
+}
+.badge svg {
+  width: 38px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arc span {
+    animation: sway 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@media (max-width: 600px) {
+  .choices > button:not([class]) {
+    flex-direction: column;
+  }
+  .badge {
+    padding: 4px;
+  }
+  .badge span {
+    display: none;
+  }
+}
+.controls button {border:2px solid var(--c-ink);padding:6px 16px;border-radius:26px;background:var(--c-surface)}
