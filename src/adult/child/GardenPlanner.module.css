@@ -1,0 +1,49 @@
+.planner {
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+}
+.planner :is(summary, button, input, select, textarea) {
+  font: inherit;
+  max-width: 100%;
+}
+.planner summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: bold;
+}
+.planner :is(button, input, select, textarea) {
+  padding: 6px 12px;
+  border: 2px solid #392456;
+  background: white;
+  color: #392456;
+  border-radius: 14px;
+  min-height: 46px;
+  margin: 3px;
+}
+.planner button {
+  min-width: 44px;
+}
+.planner button[aria-pressed='true'],
+.planner section > button:first-of-type {
+  background: #a6ecd8;
+  box-shadow: 0 2px #392456;
+}
+.planner label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+.planner input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+.planner img,
+.planner textarea {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}

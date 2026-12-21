@@ -54,3 +54,17 @@ En «Familia → Ver informe → Correo del bosque → Temario → Cómo acompa�
 Cada trimestre tiene una propuesta de lectura. Hay 72 textos y 18 itinerarios de problemas variables, con escenarios compartidos. El texto se puede escuchar. En Inglés se puede ocultar para practicar comprensión oral y recuperarlo cuando se desee. En Matemáticas se pide identificar cantidades, elegir el plan, localizar la frase que lo justifica y calcular. Las preguntas finales de conversación quedan abiertas para la familia.
 
 Prueba sugerida en 4.º de Matemáticas, primer trimestre. Resuelve la primera pregunta, elige sumar de nuevo lo recibido y observa el esquema. Corrige el plan y termina el cálculo. Al volver a entrar en esa lectura debe aparecer la sugerencia de dibujar el problema en el paso de elegir el plan. Después prueba una lectura de Ciencias de otro perfil y comprueba que la ayuda es independiente.
+
+## El jardín de Lumi · fases 4 a 9
+
+[Ver el recorrido con capturas](../repasitos-jardin.html)
+
+De 1.º a 6.º, la misión combina las asignaturas activas del perfil o permite escoger una. Para incluir Lengua, Inglés e Historia, comprueba los permisos y talleres del informe familiar. Cada cinco minutos estimados se propone una parada con un ejemplo, dos retos y un taller. La duración es orientativa. Los talleres complementan la materia y el curso y pueden tratar un tema diferente al del ejemplo.
+
+El jardín tiene seis capítulos que vuelven a empezar. Para que aparezca el arcoíris, activa la colaboración en los dos perfiles de la misma familia y termina una misión con cada uno en la misma semana, desde el lunes. Cada perfil conserva sus flores y su propio progreso.
+
+En Familia → Ver informe → Correo del bosque, selecciona una asignatura y guarda sus días, objetivo semanal, temas y fecha de examen. La prioridad de examen empieza siete días antes y acaba al terminar ese día. Los cambios se aplican al iniciar otra misión. El informe cuenta días distintos de práctica y compara los últimos 30 días con los 30 anteriores a partir de las prácticas del temario y el jardín. Las señales de dificultad y facilidad orientan a la familia.
+
+En Matemáticas de 3.º, las páginas 7 a 48 del cuaderno de Inessa sugieren práctica relacionada. Para otros libros, usa los títulos del índice, escritos o leídos desde una foto. La primera descarga del lector requiere conexión. Revisa el texto, elige los temas sugeridos y guarda el plan. Solo se guardan las selecciones y ajustes del plan. Una página por sí sola no identifica el contenido de un libro desconocido.
+
+Para probar la reanudación, abre primero la app con conexión y espera a que se instale la caché. Entra en el jardín, completa el primer reto, guarda y sal. Desconecta la red, recarga y continúa. Se conserva el paso alcanzado. Los trazos de la pizarra y las respuestas a medio escribir son temporales. Las voces disponibles dependen del dispositivo.

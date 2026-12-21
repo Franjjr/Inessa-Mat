@@ -1,0 +1,279 @@
+.reader {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: #c4ecfa;
+  color: #352352;
+  position: relative;
+}
+.tools {
+  position: relative;
+  align-self: center;
+  z-index: 2;
+  background: #fff9e9;
+  border: 2px solid;
+  border-radius: 20px;
+  margin-top: 8px;
+  max-width: 96%;
+  font: 700 17px/1.3 var(--font-read);
+}
+.tools summary,
+.sheet summary {
+  cursor: pointer;
+  padding: 12px 18px;
+  font-weight: 700;
+}
+.tools label,
+.tools button,
+.tools select {
+  display: inline-flex;
+  align-items: center;
+  margin: 5px 10px 12px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+}
+.tools input {
+  width: 24px;
+  height: 24px;
+}
+.tools button,
+.tools select,
+.sheet select {
+  border: 2px solid;
+  border-radius: 12px;
+  background: white;
+  padding: 6px 12px;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+}
+.reader[data-large='true'] :is(button, input, select, p, li, label, small, summary) {
+  font-size: clamp(22px, 3vw, 27px);
+  line-height: 1.55;
+}
+.reader[data-large='true'] strong {
+  font-size: clamp(26px, 4vw, 36px);
+}
+.reader[data-quiet='true'] main {
+  background: #e2f4ee;
+}
+.reader[data-quiet='true'] main > :not(header, section),
+.reader[data-quiet='true'] .view {
+  display: none;
+}
+.reader[data-quiet='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+.reader :focus-visible {
+  outline: 4px solid #6c3eae;
+  outline-offset: 3px;
+}
+.page .sheet {
+  max-width: 810px;
+  overflow-wrap: anywhere;
+  gap: 14px;
+}
+.view {
+  position: relative;
+  border: 3px solid;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #ade9fa;
+}
+.view > svg {
+  width: 100%;
+  display: block;
+}
+.view > span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 15%;
+  left: 18%;
+  width: 26%;
+}
+.view > span svg {
+  width: 100%;
+  height: auto;
+}
+.story {
+  text-align: center;
+}
+.read p {
+  margin: 8px 0;
+}
+.read span[data-lit='true'] {
+  background: #ffd264;
+  box-shadow: 0 2px #382451;
+  border-radius: 5px;
+}
+.sheet .read button {
+  font-size: 0.87em;
+  padding: 6px 12px;
+  min-height: 46px;
+  margin: 4px;
+}
+.sheet button.gold {
+  background: #ffd264;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.16em;
+  padding: 12px 24px;
+}
+.options,
+.options > div,
+.buttons,
+.progress,
+.work,
+.plot,
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.options {
+  justify-content: space-evenly;
+}
+.sheet .options button {
+  padding: 7px 12px;
+}
+.options select {
+  min-height: 50px;
+}
+.stops {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.stops li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: #eee8fa;
+}
+.stops li[data-active='true'] {
+  background: #b4eddf;
+}
+.stops b {
+  background: #fffaf0;
+  border: 2px solid;
+  border-radius: 50%;
+  height: 34px;
+  min-width: 34px;
+  display: grid;
+  place-items: center;
+}
+.progress {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.progress progress {
+  accent-color: #248274;
+  max-width: 100%;
+}
+.stop,
+.work {
+  min-width: 0;
+}
+.work {
+  flex-direction: column;
+  text-align: center;
+  gap: 16px;
+}
+.plot {
+  display: grid;
+  width: min(100%, 395px);
+  padding: 10px;
+  gap: 7px;
+  background: #aee0b6;
+  border: 3px solid;
+  border-radius: 20px;
+}
+.sheet .plot button {
+  font-size: 26px;
+  min-height: 50px;
+  padding: 0;
+  background: #f8e6bf;
+  border-radius: 45%;
+}
+.sheet .plot button[aria-pressed='true'] {
+  background: #459972;
+}
+.sequence {
+  width: 100%;
+  min-height: 80px;
+  padding: 14px;
+  background: #d6f4ea;
+  border-radius: 16px;
+  border: 2px dashed #347668;
+}
+.lab {
+  width: min(100%, 460px);
+}
+@media (max-width: 550px) {
+  .page .sheet {
+    padding: 12px;
+  }
+  .sheet .options button {
+    padding: 4px 8px;
+    min-height: 48px;
+  }
+  .options > div {
+    gap: 7px;
+  }
+  .progress {
+    justify-content: center;
+  }
+  .view {
+    border-radius: 16px;
+  }
+  .sheet .plot button {
+    min-height: 44px;
+  }
+  .plot {
+    padding: 6px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab path,
+  .lab rect,
+  .lab circle {
+    transition: all 0.45s ease;
+  }
+  .view > span {
+    animation: arrive 0.4s ease-out;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.slate {
+  width: 100%;
+  text-align: center;
+}
+.slate svg {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  margin: 10px auto 16px;
+  border: 3px solid;
+  border-radius: 20px;
+  background-color: white;
+  background-image: radial-gradient(#a8bacd 1px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+.slate button {
+  margin: 4px;
+}

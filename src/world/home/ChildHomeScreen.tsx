@@ -225,6 +225,10 @@ export default function ChildHomeScreen() {
         </div>
 
         <div className={s.right}>
+          <button type="button" className={s.garden} onClick={()=>navigate('/play/jardin')}>
+            <Character id="frog" pose="happy" size={68} />
+            <span>El jardín de Lumi<small>Mi misión · De 5 a 20 minutos</small></span><b>›</b>
+          </button>
           {detectives && (
             <button type="button" className={offer ? `${s.next} ${s.detective}` : s.banner} data-primary={offer || undefined} onClick={() => navigate('/play/misterio')}>
               {offer ? <>

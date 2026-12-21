@@ -1,4 +1,6 @@
+import { useSpeed } from '../garden/speed'
 import { useEffect, useState } from 'react'
+import { ReadAlong } from '../garden/Reader'
 import { Vignette } from './Vignette'
 import { Character } from '@/art'
 import { speech } from '@/audio'
@@ -27,6 +29,7 @@ export function Story({
   back: () => void
   complete: () => void
 }) {
+  const rate = useSpeed()
   const [story] = useState(() => reading(id, g, term, Date.now(), level))
   const [listenOnly, toggle] = useState(false)
   const [marks, record] = useState<Signal[]>([])
@@ -57,10 +60,11 @@ export function Story({
   }
   function read() {
     speech.stop()
-    void speech.say(story.lines.join(' '), { force: true, voice: story.english ? 'english' : undefined })
+    void speech.say(story.lines.join(' '), { rate, force: true, voice: story.english ? 'english' : undefined })
     if (q) {
-      void speech.say(q.ask, { force: true })
-      if (q.skill !== 'proof' && q.options.length && level === 0) void speech.say(q.options.join('. '), { force: true })
+      void speech.say(q.ask, { rate, force: true })
+      if (q.skill !== 'proof' && q.options.length && level === 0)
+        void speech.say(q.options.join('. '), { rate, force: true })
     }
   }
   return (
@@ -89,6 +93,12 @@ export function Story({
             </p>
           ))}
         </div>
+      )}
+      {!listenOnly && (
+        <details>
+          <summary>Leer con ayuda</summary>
+          <ReadAlong text={story.lines.join(' ')} english={story.english} />
+        </details>
       )}
       {q ? (
         <Step

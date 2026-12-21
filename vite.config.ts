@@ -101,6 +101,31 @@ function versionFile(): Plugin {
   }
 }
 
+// Load the OCR worker and the small Spanish model only when a family scans an index.
+function localReader(): Plugin {
+  const sources = new Map([
+    ['ocr-v1/worker.js', 'tesseract.js/dist/worker.min.js'],
+    ['ocr-v1/core.js', 'tesseract.js-core/tesseract-core-lstm.wasm.js'],
+    ['ocr-v1/spa.traineddata.gz', '@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz'],
+  ])
+  const bytes = (path: string) => readFileSync(new URL('./node_modules/' + path, import.meta.url))
+  return {
+    name: 'local-reader',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.slice(1) ?? ''
+        const file = sources.get(name)
+        if (!file) return next()
+        res.setHeader('Content-Type', name.endsWith('.js') ? 'application/javascript' : 'application/octet-stream')
+        res.end(bytes(file))
+      })
+    },
+    generateBundle() {
+      for (const [fileName, path] of sources) this.emitFile({ type: 'asset', fileName, source: bytes(path) })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   define: {
@@ -113,6 +138,7 @@ export default defineConfig({
   plugins: [
     react(),
     ttsDevApi(),
+    localReader(),
     prerenderWelcome(),
     versionFile(),
     VitePWA({
@@ -137,12 +163,17 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,bin,mp3,ogg}'],
         // The link-preview image is for social networks, not for the app: no need to download it with the app.
-        globIgnores: ['og/**', '404.html', 'version.json'],
+        globIgnores: ['ocr-v1/**', 'og/**', '404.html', 'version.json'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/dev\//, /^\/api\//],
         // Every natural-voice clip heard is kept, so it plays offline later (immutable per text and character).
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/ocr-v1/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'repasitos-ocr-v1', cacheableResponse: { statuses: [200] } },
+          },
           {
             urlPattern: ({ url }) => url.pathname === '/api/tts',
             handler: 'CacheFirst',
