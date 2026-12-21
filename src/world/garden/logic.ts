@@ -30,12 +30,22 @@ export function stats(flags: Flags, g: number, id: SubjectId, date: Date) {
   const current = rows.filter((x) => x.day >= monthStart)
   const earlier = rows.filter((x) => x.day >= previous && x.day < monthStart)
   const counts = (set: typeof rows) => ({ clean: set.filter((x) => x.ok).length, total: set.length })
+  const workshops = Object.keys(flags).filter(
+    (k) =>
+      flags[k] &&
+      k.startsWith('tallerHecho:' + g + ':' + id + ':') &&
+      k.split(':')[5] >= monthStart &&
+      k.split(':')[5] <= today,
+  )
   const recent = rows.slice(-3)
   const hard = recent.length >= 2 && recent.slice(-2).every((x) => !x.ok)
-  const easy = recent.length === 3 && recent.every((x) => x.ok) && new Set(recent.map((x) => x.day)).size > 1
+  const easy = recent.length === 3 && recent.every((x) => x.ok) && new Set(recent.map((x) => x.day)).size === 3
   return {
     current: counts(current),
     earlier: counts(earlier),
+    workshops: { total: workshops.length, help: workshops.filter((k) => k.endsWith(':0')).length },
+    practices: rows.length,
+    repeated: recent.length >= 2 && recent.at(-1)?.i === recent.at(-2)?.i ? recent.at(-1)?.i : undefined,
     hard,
     easy,
     weekly: new Set(rows.filter((x) => x.day >= monday).map((x) => x.day)).size,
@@ -53,34 +63,28 @@ export function itinerary(child: ChildProfile, flags: Flags, date: Date, length:
       const school = child.settings.garden?.[g]?.[id]
       const record = stats(flags, g, id, date)
       const scheduled = school?.weekdays.includes(date.getDay())
-      const exam = nearExam(school, date)
+      const exam = nextExam(child, id, date)
       const selected = (school?.topics ?? []).filter((i) => p.positions[i])
       const topics = [...p.positions].sort((a, b) => {
         const score = (n: number) =>
           p.selected?.index === n
             ? 0
-            : selected.includes(n) && exam
-              ? 1
-              : p.next.index === n && p.review
-                ? 2
-                : selected.includes(n)
-                  ? 3
-                  : p.next.index === n
-                    ? 4
-                    : 5
+            : !exam && record.repeated === n && selected.length !== 1
+              ? 6
+              : selected.includes(n) && exam
+                ? 1
+                : !selected.length && record.practices % 3 === 2 && !p.positions[n].last
+                  ? 1
+                  : p.next.index === n && p.review
+                    ? 2
+                    : selected.includes(n)
+                      ? 3
+                      : p.next.index === n
+                        ? 4
+                        : 5
         return score(a.index) - score(b.index) || (a.last?.at ?? 0) - (b.last?.at ?? 0) || a.index - b.index
       })
-      const priority = exam
-        ? 0
-        : p.selected
-          ? 1
-          : scheduled
-            ? 2
-            : p.review
-              ? 3
-              : record.weekly < (school?.goal ?? 2)
-                ? 4
-                : 5
+      const priority = exam ? 0 : p.selected ? 1 : scheduled ? 2 : record.weekly < (school?.goal ?? 2) ? 3 : 4
       return { id, priority, exam, last: record.last, topics }
     })
     .sort((a, b) => a.priority - b.priority || a.exam.localeCompare(b.exam) || a.last - b.last)
@@ -122,7 +126,74 @@ export const chapters = [
     'Vamos a preparar un rincón para cada visitante de la fiesta.',
     'Al despedirse, una visitante nos deja una carta para el próximo jardín.',
   ],
+  [
+    'El puente de papel',
+    'La carta trae un mapa de islas. Un dibujo se ha mojado. ¿Qué unirá las dos orillas?',
+    'La tinta se seca y aparece el plano de un puente.',
+  ],
+  [
+    'Una huella diminuta',
+    'Junto al puente hay dos huellas en forma de estrella. ¿De quién serán?',
+    'Un erizo asoma la nariz. ¡Lleva botas de estrella!',
+  ],
+  [
+    'Botas para la lluvia',
+    'El erizo reparte cartas. Ha perdido su bolsa al saltar un charco.',
+    'Rescatamos la bolsa del agua con una rama. Queda una carta sin entregar.',
+  ],
+  [
+    'La casa sin número',
+    'La dirección dice «donde canta el viento». Escucha junto a la ventana.',
+    'Una flauta de caña suena en la otra orilla.',
+  ],
+  [
+    'La música del río',
+    'Una nutria toca la flauta. La carta es para su pequeña orquesta.',
+    'La nutria abre el sobre y encuentra una canción sin final.',
+  ],
+  [
+    'Un final a dos voces',
+    'La orquesta busca un ritmo. Prueba a dar dos palmadas y un golpecito.',
+    'El concierto despierta a un ave viajera que trae un puñado de semillas azules.',
+  ],
+  [
+    'El vuelo azul',
+    'La viajera quiere volver a su isla. Necesita ver el camino desde el cielo.',
+    'Las semillas dibujan una flecha azul en el suelo.',
+  ],
+  [
+    'El sendero de pétalos',
+    'Un remolino ha tapado parte de la flecha. ¿Cómo podemos señalar el camino?',
+    'Colgamos cintas de colores y el viento señala la montaña.',
+  ],
+  [
+    'La cueva de los ecos',
+    'Desde la montaña se oye un silbido. ¿Quién se esconde allí?',
+    'Es el eco de la viajera. Al fondo de la cueva brilla un cristal.',
+  ],
+  [
+    'El espejo de piedra',
+    'Un rayo de sol entra por una grieta. El cristal puede llevar la luz hasta la salida.',
+    'La luz nos guía hasta un faro abandonado.',
+  ],
+  [
+    'La linterna del faro',
+    'Desde lo alto se ve la isla. ¿Cómo avisamos a la familia de la viajera?',
+    'La luz parpadea tres veces. Desde la isla nos contestan tres destellos.',
+  ],
+  [
+    'Cartas desde la isla',
+    'La viajera ha vuelto a casa. Nos manda una última carta para esconder en el jardín.',
+    'Enterramos la carta entre las raíces para quien descubra el próximo claro.',
+  ],
 ]
+export function decoration(flags: Flags, g: number) {
+  const key = Object.keys(flags)
+    .filter((k) => flags[k] && k.startsWith('adorno:' + g + ':'))
+    .sort()
+    .at(-1)
+  return Number(key?.split(':')[3] ?? 0)
+}
 export const prefix = (g: number) => 'huerto:' + g + ':'
 export function startKey(g: number, at: number, stops: Stop[], path: number) {
   return prefix(g) + at + ':' + path + ':' + stops.map((s) => [s.id, s.index, s.visits, s.level].join('.')).join(',')
@@ -164,10 +235,26 @@ export function garden(flags: Flags, g: number, enabled: SubjectId[]) {
   const active = valid && !flowers.some((f) => f.startsWith(bloom(g, at))) && !flags['pausa:' + g + ':' + at]
   return { active, at, path, stops, results, flowers, chapter: flowers.length % chapters.length }
 }
+export function teamPath(flags: Flags, date: Date) {
+  const key = Object.keys(flags)
+    .filter(
+      (k) => flags[k] && k.startsWith('flor:') && k.split(':')[3] >= week(date) && k.split(':')[3] <= localDay(date),
+    )
+    .sort((a, b) => Number(b.split(':')[2]) - Number(a.split(':')[2]))[0]
+  return key ? Number(key.endsWith(':1')) : undefined
+}
 export function contributed(flags: Flags, date: Date) {
-  return Object.keys(flags).some(
-    (k) => flags[k] && k.startsWith('flor:') && k.split(':')[3] >= week(date) && k.split(':')[3] <= localDay(date),
-  )
+  return teamPath(flags, date) !== undefined
+}
+export function teamStory(mine: Flags, other: Flags, date: Date) {
+  const a = teamPath(mine, date),
+    b = teamPath(other, date)
+  if (a === undefined || b === undefined) return ''
+  return [
+    'Dos rayos de sol han abierto los girasoles. Inventad juntas el baile de las abejas.',
+    'El sol y la luna se han encontrado en el puente. Una puede hacer de día y otra de noche. ¿Qué animales se despiertan?',
+    'Dos luces de luna han despertado a los búhos. Inventad juntas su canción de buenas noches.',
+  ][a + b]
 }
 export function suggestions(text: string, titles: string[]) {
   const words = (s: string) =>
@@ -219,6 +306,19 @@ export const petals = ['#ff926b', '#ffe178', '#e193eb', '#94dbff', '#fff3dc']
 
 export function nearExam(school: GardenPlan | undefined, date: Date) {
   return school?.exam && school.exam >= localDay(date) && school.exam <= offset(date, 7) ? school.exam : ''
+}
+export function nextExam(child: ChildProfile, id: SubjectId, date: Date) {
+  const plan = child.settings.garden?.[child.grade ?? 3]?.[id]
+  return (
+    [
+      nearExam(plan, date),
+      ...(child.settings.exams ?? [])
+        .filter((e) => e.subject === id && e.date >= localDay(date) && e.date <= offset(date, 7))
+        .map((e) => e.date),
+    ]
+      .filter(Boolean)
+      .sort()[0] ?? ''
+  )
 }
 export function schoolStops(child: ChildProfile, id: SubjectId, flags: Flags, date: Date) {
   const g = child.grade ?? 3

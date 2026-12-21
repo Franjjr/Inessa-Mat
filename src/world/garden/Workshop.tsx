@@ -1,99 +1,200 @@
-import { useSpeed } from '../garden/speed'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Character } from '@/art'
 import { speech } from '@/audio'
-import type { SubjectId } from '@/types'
+import { useSpeed } from './speed'
 import { ReadAlong } from './Reader'
-import { activity, orchard, experiments, controls, answers } from './workshops'
+import { Slate } from './Slate'
+import { workshop, experiments, controls, answers } from './workshops'
+import type { Stop } from './logic'
 import s from './garden.module.css'
 
 export function Workshop({
-  id,
+  stop,
   g,
   seed,
-  number,
   busy,
+  onSupport,
   complete,
 }: {
-  id: SubjectId
+  stop: Stop
   g: number
   seed: number
-  number: number
   busy: boolean
+  onSupport: () => void
   complete: (clean: boolean) => void
 }) {
-  const item = activity(g, id, seed, number)
+  const w = workshop(g, stop, seed)
+  const zone = useRef<HTMLDivElement>(null)
   const [wrong, miss] = useState(false),
     [tip, hint] = useState(false),
     [done, finish] = useState(false)
   const [picked, set] = useState<number[]>([])
   const [step, advance] = useState(0)
+  const [tries, attempt] = useState(0)
+  const [value, type] = useState('')
   const speed = useSpeed()
-  const field = orchard(g, seed)
-  const math = id === 'math',
-    lab = id === 'science'
-  const [title, ask, why, question, answer, other] = experiments[g - 1]
-  const task = math ? field.ask : lab ? ask : item.title
-  const actions = controls[g - 1]
-  const ready = lab ? step === actions.length : step > 0
-  const prompt = lab ? question : item.question,
-    correct = lab ? answer : item.answer
-  const options = lab ? answers(seed, answer, other) : item.options
-  function check(ok: boolean) {
+  const field = w.kind === 'plot' ? w.field : null
+  const lab = w.kind === 'lab' ? w.lab : 0
+  const [title, ask, why, question, answer, other] = experiments[lab - 1] ?? []
+  const actions = controls[lab - 1] ?? []
+  const ready = step === actions.length
+  useEffect(() => {
+    if (done || tip || (lab && ready)) zone.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [done, tip, lab, ready])
+  const task = field
+    ? field.ask
+    : lab
+      ? ask
+      : w.kind === 'number'
+        ? w.q.prompt
+        : w.kind === 'pairs'
+          ? w.tip
+          : w.kind === 'order'
+            ? w.task
+            : ''
+  function help() {
+    attempt(tries + 1)
+    miss(true)
+    hint(true)
+    onSupport()
+  }
+  function check(ok: boolean, more = false) {
     if (!ok) {
-      miss(true)
-      hint(true)
+      help()
       return
     }
     hint(false)
-    finish(true)
+    attempt(0)
+    if (more) advance(step + 1)
+    else finish(true)
   }
-  function toggle(i: number) {
-    set(picked.includes(i) ? picked.filter((n) => n !== i) : [...picked, i])
-  }
-  const explain = lab ? why : math ? 'Hay ' + field.target + ' flores en el jardín.' : item.why
+  const explain =
+    w.kind === 'order'
+      ? w.pieces.join(w.joiner)
+      : lab
+        ? why
+        : field
+          ? 'Has plantado ' + field.target + ' flores. Ahora hay ' + (field.start + field.target) + '.'
+          : w.kind === 'number'
+            ? w.q.why + ' · ' + w.q.answer
+            : '¡Todas las parejas encajan!'
+  const clue =
+    w.kind === 'order'
+      ? 'La siguiente pieza es «' + w.pieces[picked.length] + '».'
+      : field
+        ? field.hint
+        : lab
+          ? why
+          : w.kind === 'number'
+            ? tries > 1
+              ? w.q.why
+              : w.q.tip
+            : w.kind === 'pairs'
+              ? tries > 1
+                ? w.rows[step].join(' → ')
+                : 'Busca qué palabra conecta las dos ideas. ' + w.tip
+              : ''
   return (
     <div className={s.work}>
+      <small>Taller · {w.title}</small>
       <h2>
-        {math
+        {field
           ? 'El vivero'
           : lab
             ? title
-            : id === 'history'
-              ? 'La línea del tiempo'
-              : id === 'english'
-                ? 'El taller de Inglés'
-                : 'El taller de palabras'}
+            : w.kind === 'number'
+              ? 'El taller de números'
+              : {
+                  history: 'El archivo del tiempo',
+                  science: 'El cuaderno de campo',
+                  language: 'El taller de palabras',
+                  english: 'El taller de Inglés',
+                  math: '',
+                }[stop.id]}
       </h2>
-      <ReadAlong text={task} />
-      {lab && (
+      <ReadAlong text={task} english={w.kind === 'order' && w.listenEnglish} />
+      {w.kind === 'order' && !done && (
         <>
-          <Experiment g={g} step={step} />
+          <div className={s.sequence} aria-live="polite">
+            {picked.length ? picked.map((i) => w.tiles[i]).join(w.joiner) : 'Toca las piezas en orden.'}
+          </div>
+          <div className={s.buttons}>
+            {w.tiles.map((t, i) => (
+              <button
+                key={i}
+                disabled={picked.includes(i)}
+                onClick={() => {
+                  if (w.english) void speech.say(t, { force: true, interrupt: true, voice: 'english', rate: speed })
+                  if (t !== w.pieces[picked.length]) {
+                    help()
+                    return
+                  }
+                  hint(false)
+                  if (picked.length + 1 === w.pieces.length) finish(true)
+                  else set([...picked, i])
+                }}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {lab > 0 && (
+        <>
+          <Experiment g={lab} step={step} />
           {!ready && (
             <button className={s.gold} onClick={() => advance(step + 1)}>
               {actions[step]}
             </button>
           )}
-          {step > 0 && !done && <button onClick={() => advance(0)}>Repetir experimento</button>}
+          {step > 0 && !done && (
+            <button
+              onClick={() => {
+                advance(0)
+                hint(false)
+              }}
+            >
+              Repetir experimento
+            </button>
+          )}
+          {ready && !done && (
+            <>
+              <ReadAlong text={question} />
+              <div className={s.buttons}>
+                {answers(seed, answer, other).map((o) => (
+                  <button key={o} onClick={() => check(o === answer)}>
+                    {o}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
-      {math && (
+      {field && (
         <>
           <div className={s.plot} style={{ gridTemplateColumns: 'repeat(' + field.cols + ',1fr)' }}>
-            {Array.from({ length: field.count }, (_, i) => (
-              <button
-                disabled={done}
-                aria-label={'Hueco ' + (i + 1)}
-                aria-pressed={picked.includes(i)}
-                key={i}
-                onClick={() => toggle(i)}
-              >
-                {picked.includes(i) ? '🌼' : '·'}
-              </button>
-            ))}
+            {Array.from({ length: field.count }, (_, i) =>
+              i < field.start ? (
+                <span key={i} aria-label="Flor inicial">
+                  🌷
+                </span>
+              ) : (
+                <button
+                  key={i}
+                  disabled={done}
+                  aria-label={'Hueco ' + (i + 1 - field.start)}
+                  aria-pressed={picked.includes(i)}
+                  onClick={() => set(picked.includes(i) ? picked.filter((n) => n !== i) : [...picked, i])}
+                >
+                  {picked.includes(i) ? '🌼' : '·'}
+                </button>
+              ),
+            )}
           </div>
-          <p>
-            {picked.length} de {field.count} huecos plantados
+          <p aria-live="polite">
+            {picked.length + field.start} de {field.count} huecos plantados
           </p>
           {!done && (
             <button className={s.gold} onClick={() => check(picked.length === field.target)}>
@@ -102,103 +203,100 @@ export function Workshop({
           )}
         </>
       )}
-      {!math && !lab && (
+      {w.kind === 'number' && !done && (
         <>
-          <div className={s.sequence} aria-label="Mi secuencia">
-            {picked.map((n, i) => (
-              <button key={n} disabled={ready} onClick={() => toggle(n)}>
-                {i + 1} · {item.tiles[n]}
-              </button>
-            ))}
-            {!picked.length && (
-              <p>
-                {id === 'history' ? 'Toca las tarjetas en el orden que indica el título' : 'Toca las piezas en orden'}
-              </p>
-            )}
-          </div>
-          {!ready && (
+          <Slate />
+          {w.operation && !step ? (
             <>
+              <p>¿Con qué operación empezarías?</p>
               <div className={s.buttons}>
-                {item.tiles.map((tile, i) => (
-                  <button
-                    key={i}
-                    aria-pressed={picked.includes(i)}
-                    onClick={() => {
-                      toggle(i)
-                      void speech.say(tile, {
-                        force: true,
-                        interrupt: true,
-                        voice: item.spokenEnglish ? 'english' : undefined,
-                        rate: speed,
-                      })
-                    }}
-                  >
-                    {tile}
+                {w.operators.map((o) => (
+                  <button key={o} onClick={() => check(o === w.operation, true)}>
+                    {o}
                   </button>
                 ))}
               </div>
-              <button onClick={() => set([])}>Vaciar</button>
-              <button
-                className={s.gold}
-                disabled={picked.length !== item.tiles.length}
-                onClick={() => {
-                  if (picked.every((x, j) => item.tiles[x] === item.pieces[j])) {
-                    advance(1)
-                    hint(false)
-                  } else {
-                    miss(true)
-                    hint(true)
-                    const start = picked.findIndex((x, j) => item.tiles[x] !== item.pieces[j])
-                    set(picked.slice(0, start))
-                  }
-                }}
-              >
-                Comprobar orden
-              </button>
             </>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                check(value === w.q.answer)
+              }}
+            >
+              <input
+                aria-label="Resultado del taller"
+                value={value}
+                inputMode="numeric"
+                maxLength={9}
+                onChange={(e) => type(e.target.value.replace(/\D/g, ''))}
+              />
+              <button disabled={!value} className={s.gold}>
+                Comprobar
+              </button>
+            </form>
           )}
         </>
       )}
-      {!math && ready && !done && (
+      {w.kind === 'pairs' && (
         <>
-          <ReadAlong text={prompt} />
-          <div className={s.buttons}>
-            {options.map((o) => (
-              <button key={o} onClick={() => check(o === correct)}>
-                {o}
-              </button>
+          <div className={s.sequence}>
+            {w.rows.slice(0, done ? w.rows.length : step).map(([a, b]) => (
+              <p key={a}>
+                ✓ {a} → {b}
+              </p>
             ))}
+            {!done && (
+              <>
+                <small>
+                  Busca la pareja · {step + 1} de {w.rows.length}
+                </small>
+                <ReadAlong text={w.rows[step][0]} english={stop.id === 'english' && w.reverse} />
+              </>
+            )}
           </div>
+          {!done && (
+            <div className={s.buttons}>
+              {w.choices.map((o) => (
+                <button
+                  key={o}
+                  lang={stop.id === 'english' && !w.reverse ? 'en' : 'es'}
+                  onClick={() => {
+                    if (stop.id === 'english' && !w.reverse)
+                      void speech.say(o, { force: true, interrupt: true, voice: 'english', rate: speed })
+                    check(o === w.rows[step][1], step < w.rows.length - 1)
+                  }}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          )}
         </>
       )}
-      {!done && (!lab || ready) && (
-        <button
-          onClick={() => {
-            miss(true)
-            hint(true)
-          }}
-        >
-          Una pista
-        </button>
-      )}
-      {tip && !done && (
-        <p role="status">
-          {math ? field.hint : lab ? why : ready ? item.why : 'Conserva lo que ya está bien. ' + item.hint}
-        </p>
-      )}
-      {done && (
-        <>
-          <Character id="frog" size={80} pose="cheer" />
-          <p role="status">{explain}</p>
-          <button disabled={busy} className={s.gold} onClick={() => complete(!wrong && !tip)}>
-            Recoger semilla ›
-          </button>
-        </>
-      )}
+      <div ref={zone} className={s.responses}>
+        {!done && (!lab || ready) && <button onClick={help}>Una pista</button>}
+        {tip && !done && <p role="status">{clue}</p>}
+        {done && (
+          <>
+            <Character id="frog" size={80} pose="cheer" />
+            <p role="status">{explain}</p>
+            <p>
+              {g <= 2
+                ? '¿Puedes enseñarle a Lumi cómo lo hiciste?'
+                : g <= 4
+                  ? '¿Qué pista te ha ayudado a decidir?'
+                  : '¿Qué cambiarías para obtener otra respuesta? Explica por qué.'}
+            </p>
+            <button disabled={busy} className={s.gold} onClick={() => complete(!wrong)}>
+              Recoger semilla ›
+            </button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
-
 function Experiment({ g, step }: { g: number; step: number }) {
   const description = [
     ['Una pantalla tapa la luz', 'La luz alcanza las hojas'],
@@ -207,6 +305,9 @@ function Experiment({ g, step }: { g: number; step: number }) {
     ['Clip y madera lejos del imán', 'El clip se acerca al imán'],
     ['Arena mezclada con agua', 'Arena en el filtro y agua en el vaso'],
     ['Pila sin conectar', 'Pila conectada, circuito abierto', 'Circuito cerrado y luz encendida'],
+    ['Dos plantas reciben luz y agua', 'Solo una de las plantas está a la sombra'],
+    ['Una abeja sobre la primera flor', 'La abeja ha llevado polen hasta la otra flor'],
+    ['Hierba, conejo y zorro', 'Quedan el conejo y el zorro, sin hierba'],
   ][g - 1][step]
   return (
     <svg
@@ -226,7 +327,52 @@ function Experiment({ g, step }: { g: number; step: number }) {
           <path d="M92 60L161 98M97 45L225 77M70 82L140 120" stroke="#fff4a8" strokeWidth="6" />
         </>
       )}
-      {g === 1 ? (
+      {g === 9 ? (
+        <g>
+          <path d="M5 130Q180 91 355 135V151Q355 176 326 176H31Q5 176 5 151Z" fill="#a5da89" />
+          <path d="M94 91h28l-8-9m8 9-8 9M229 91h28l-8-9m8 9-8 9" fill="none" />
+          {!step && <path d="M40 143Q39 105 18 86Q43 89 53 119Q52 75 78 52L69 113L87 97L70 143Z" fill="#46a679" />}
+          <path
+            d="M151 99Q125 19 152 24Q165 26 170 77Q177 8 197 24Q213 40 193 87Q225 92 213 126Q202 154 161 142Q127 133 151 99Z"
+            fill="white"
+          />
+          <path d="M279 98L268 49L310 76L343 49L340 110L307 144Z" fill="#ff985e" />
+          <path d="M279 104L306 115L340 105L307 144Z" fill="#fff5da" />
+          {[162, 193, 294, 322].map((x) => (
+            <circle key={x} cx={x} cy={x < 210 ? 110 : 96} r="3" />
+          ))}
+          <path d="M174 119h8l-4 4ZM302 125h9l-5 5Z" fill="#352352" />
+        </g>
+      ) : g === 7 || g === 8 ? (
+        <g>
+          {[90, 270].map((x) => (
+            <g key={x} transform={'translate(' + x + ' 0)'}>
+              <path d="M-34 124H34L25 162H-25Z" fill="#e68a5f" />
+              <path d="M0 125V77M0 115Q-31 114 -31 89Q0 90 0 115Q0 91 30 88Q31 114 0 115" fill="#70c77a" />
+              {g === 8 ? (
+                <>
+                  {[0, 60, 120, 180, 240, 300].map((a) => (
+                    <ellipse key={a} transform={'rotate(' + a + ' 0 62)'} cy={44} rx={10} ry={14} fill="#ff9bb5" />
+                  ))}
+                  <circle cy={62} r={13} fill="#ffd264" />
+                </>
+              ) : (
+                <circle cy={34} r={20} fill="#ffda67" />
+              )}
+            </g>
+          ))}
+          {g === 7 && step > 0 && <path d="M215 61H326L314 75H227Z" fill="#685799" />}
+          {g === 8 && (
+            <g transform={'translate(' + (step ? 224 : 44) + ' 38)'}>
+              <ellipse cy="-11" rx="9" ry="12" fill="white" />
+              <ellipse rx={21} ry={13} fill="#ffda67" />
+              <path d="M-8 -11V11M1 -11V11" strokeWidth="5" />
+              <circle cx="12" r="2" />
+              <circle cy="17" r="5" fill="#ffd264" />
+            </g>
+          )}
+        </g>
+      ) : g === 1 ? (
         <>
           <path d="M170 112H234L220 159H183Z" fill="#ef8662" />
           <path d="M202 116V65M202 98Q151 92 159 56Q198 53 202 98Q207 40 256 49Q265 98 202 98" fill="#69c075" />

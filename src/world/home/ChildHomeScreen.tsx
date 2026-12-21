@@ -25,6 +25,8 @@ import { visitInfo } from '../misterio/logic'
 import { Tile } from './Tile'
 import { homeSubject, homeSubjects, placementBannerOf, todayEntry } from './todayEntry'
 import { currentMission, missionKicker } from '@/world/mision/logic'
+import {useGardenDay} from '../garden/useGardenDay'
+import {localDay} from '@/content/progression'
 import { examNotice, upcomingExams } from '@/world/examen/logic'
 import s from './ChildHomeScreen.module.css'
 
@@ -94,6 +96,7 @@ export default function ChildHomeScreen() {
       Ciencias shelf passes `{ view: 'science' }`) opens that subject again, not the one of the day. */
   const location = useLocation()
   const [picked, setPicked] = useState<SubjectId | null>(() => (location.state as { view?: SubjectId } | null)?.view ?? null)
+  const todayGarden=useGardenDay()
   const mission = useCurrentMission(child?.id)
 
   // The adventure follows the course: a 2.º child plays the 2.º season. switchSeason keeps a season half won.
@@ -132,11 +135,15 @@ export default function ChildHomeScreen() {
   const inglesPlacementPending = !progress.flags?.placementIngles || !!progress.flags?.placementInglesRequested
   // The school exams from today on (the adult notes them), the nearest first: a bar each on top, before anything else, leading
   // to its preparation. Not only the nearest: a minitest on Tuesday and an exam on Wednesday are both prepared on Monday.
-  const exams = upcomingExams(child.settings, new Date()).slice(0, HOME_EXAMS)
+  const gardenExam = allowed(child, progress.flags ?? {})
+    .map(({ id, name }) => ({ name, date: child.settings.garden?.[child.grade ?? 3]?.[id]?.exam ?? '' }))
+    .filter(e => e.date >= localDay(todayGarden))
+    .sort((a, b) => a.date.localeCompare(b.date))[0]
+  const exams = upcomingExams(child.settings, todayGarden).slice(0, HOME_EXAMS)
   const banner = courseToday ? null : placementBannerOf(view, { math: mathPlacementPending, language: lenguaPlacementPending, english: inglesPlacementPending }, subjectIds)
 
   const detectives = view === 'math' && (child.grade === 3 || child.grade === 4)
-  const played = detectives && visitInfo(progress.flags, child.grade!, new Date()).done
+  const played = detectives && visitInfo(progress.flags, child.grade!, todayGarden).done
   const focus = detectives && schoolFocus(progress.flags, syllabusForGrade(child.grade!))
   const offer = detectives && !focus && !played && !progress.flags.placementRequested
   const firstDay = offer || (banner !== null && (banner !== 'math' || !detectives || !!progress.flags.placementRequested))
@@ -183,7 +190,7 @@ export default function ChildHomeScreen() {
         <div className={s.examBars}>
           {exams.map((exam) => (
             <button key={exam.id} type="button" className={s.examBar} onClick={() => navigate(`/play/examen/${exam.id}`)}>
-              <span className={s.examText}>{examNotice(exam, new Date())}</span>
+              <span className={s.examText}>{examNotice(exam, todayGarden)}</span>
               <span className={s.examCta}>Preparar ›</span>
             </button>
           ))}
@@ -227,7 +234,7 @@ export default function ChildHomeScreen() {
         <div className={s.right}>
           <button type="button" className={s.garden} onClick={()=>navigate('/play/jardin')}>
             <Character id="frog" pose="happy" size={68} />
-            <span>El jardín de Lumi<small>Mi misión · De 5 a 20 minutos</small></span><b>›</b>
+            <span>El jardín de Lumi<small>{gardenExam?'Examen de '+gardenExam.name+' · '+gardenExam.date.split('-').reverse().join('/'):'Mi misión · De 5 a 20 minutos'}</small></span><b>›</b>
           </button>
           {detectives && (
             <button type="button" className={offer ? `${s.next} ${s.detective}` : s.banner} data-primary={offer || undefined} onClick={() => navigate('/play/misterio')}>

@@ -2,7 +2,15 @@ import { useState } from 'react'
 import { guide, type Signal, type challenge } from './coaching'
 import s from './course.module.css'
 
-export function Gate({ task, complete }: { task: ReturnType<typeof challenge>; complete: (signal: Signal) => void }) {
+export function Gate({
+  task,
+  complete,
+  onMiss,
+}: {
+  onMiss?: () => void
+  task: ReturnType<typeof challenge>
+  complete: (signal: Signal) => void
+}) {
   const [wrong, set] = useState(false)
   const gate = task.check!
   return (
@@ -14,7 +22,10 @@ export function Gate({ task, complete }: { task: ReturnType<typeof challenge>; c
             key={o}
             onClick={() => {
               if (o === gate.answer) complete(wrong ? 'check' : 'ok')
-              else set(true)
+              else {
+                onMiss?.()
+                set(true)
+              }
             }}
           >
             {o}
@@ -28,9 +39,11 @@ export function Gate({ task, complete }: { task: ReturnType<typeof challenge>; c
 }
 export function Compose({
   task,
+  onMiss,
   answer,
   complete,
 }: {
+  onMiss?: () => void
   task: ReturnType<typeof challenge>
   answer: string
   complete: (value: string, signal: Signal) => void
@@ -45,6 +58,7 @@ export function Compose({
   function check() {
     if (norm(value) === norm(answer)) complete(answer, wrong ? 'recall' : 'ok')
     else {
+      onMiss?.()
       miss(true)
       select([])
     }

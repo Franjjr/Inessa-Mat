@@ -302,6 +302,7 @@ function Project({ task, busy, save }: { task: string; busy: boolean; save: () =
 }
 export function Practice({
   garden = false,
+  onSupport,
   visits,
   seed,
   previous,
@@ -314,6 +315,7 @@ export function Practice({
   mixed,
 }: {
   garden?: boolean
+  onSupport?: () => void
   visits: number
   seed: number
   previous?: Skill
@@ -357,6 +359,7 @@ export function Practice({
     if (!v || done) return
     if (v === q.answer || (numeric && Number(v) === Number(q.answer))) pass(true)
     else {
+      onSupport?.()
       wrong(v)
       type('')
       if (miss) help(true)
@@ -420,17 +423,21 @@ export function Practice({
         <>
           {gated ? (
             <Gate
+              onMiss={onSupport}
               task={task}
               complete={(outcome) => {
+                if (outcome !== 'ok') onSupport?.()
                 clear(outcome)
                 if (outcome === 'support') help(true)
               }}
             />
           ) : reconstruct ? (
             <Compose
+              onMiss={onSupport}
               task={{ ...task, mode: written ? 'write' : 'build' }}
               answer={q.answer}
               complete={(answer, signal) => {
+                if (signal !== 'ok') onSupport?.()
                 record(signal)
                 if (answer) pass(true)
                 else help(true)
@@ -469,7 +476,16 @@ export function Practice({
             {numeric && (miss || hint) && <p>{q.why}</p>}
             {excluded && <p>Podemos descartar «{excluded}».</p>}
           </div>
-          {!gated && !reconstruct && !hint && <button onClick={() => help(true)}>Una pista</button>}
+          {!gated && !reconstruct && !hint && (
+            <button
+              onClick={() => {
+                onSupport?.()
+                help(true)
+              }}
+            >
+              Una pista
+            </button>
+          )}
           {!gated && !reconstruct && hint && numeric && (
             <button
               onClick={() => {

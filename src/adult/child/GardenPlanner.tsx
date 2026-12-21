@@ -4,6 +4,7 @@ import type { ChildProfile, SubjectId } from '@/types'
 import { catalog } from '@/content/course'
 import { localDay } from '@/content/progression'
 import type { Flags } from '@/world/mail/logic'
+import { useGardenDay } from '@/world/garden/useGardenDay'
 import { timeline, blank, days, stats, suggestions, workbook } from '@/world/garden/logic'
 import s from './GardenPlanner.module.css'
 
@@ -50,7 +51,7 @@ function Editor({ child, flags, id, name }: Props & { id: SubjectId; name: strin
   const [shared, share] = useState(!!child.settings.sharedGarden)
   const [busy, lock] = useState(false)
   const [msg, say] = useState('')
-  const [now] = useState(() => new Date())
+  const now = useGardenDay()
   const [text, write] = useState('')
   const [photo, load] = useState<File>()
   const [image, preview] = useState('')
@@ -122,9 +123,20 @@ function Editor({ child, flags, id, name }: Props & { id: SubjectId; name: strin
       </h3>
       <p>
         Esta semana ha practicado {st.weekly} de {initial.goal} días propuestos. En los últimos 30 días completó sin
-        ayuda {st.current.clean} de {st.current.total} temas o repasos. En los 30 anteriores, {st.earlier.clean} de{' '}
-        {st.earlier.total}.
+        ayuda {st.current.clean} de {st.current.total} {st.current.total === 1 ? 'práctica' : 'prácticas'} de dos retos.
+        En los 30 anteriores, {st.earlier.clean} de {st.earlier.total}.
       </p>
+      {st.workshops.total > 0 && (
+        <p>
+          En los últimos 30 días completó {st.workshops.total} {st.workshops.total === 1 ? 'taller' : 'talleres'} del
+          jardín. En {st.workshops.help} usó una pista o rectificó una respuesta.
+        </p>
+      )}
+      {child.settings.exams
+        ?.filter((e) => e.subject === id && e.date >= localDay(now))
+        .map((e) => (
+          <p key={e.id}>Examen del cole · {e.date.split('-').reverse().join('/')} · Ya aparece en el jardín.</p>
+        ))}
       {!!trend.length && (
         <details>
           <summary>Evolución por tema · 60 días</summary>

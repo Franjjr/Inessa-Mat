@@ -14,6 +14,14 @@ test('2.º · guarda una parada al salir y hace crecer el jardín', async ({ pag
   await click(/Ahora yo/)
   for (const next of [/Siguiente reto/, /Ir al taller/]) {
     await expect(page.getByText(next.source.startsWith('Siguiente') ? 'Reto 1 de 2' : 'Reto 2 de 2')).toBeVisible()
+    if (next.source.startsWith('Siguiente')) {
+      await click('Una pista')
+      await click('Ver la solución')
+      await click(/Guardar y salir/)
+      await page.reload()
+      await click(/Continuar en la parada/)
+      await expect(page.getByText('Reto 1 de 2')).toBeVisible()
+    }
     const numbers = (await page.locator('strong').innerText()).match(/\d+/g)!.map(Number)
     await page.getByLabel('Tu respuesta').fill(String(numbers[0] + numbers[1]))
     await click('Comprobar')
@@ -23,21 +31,32 @@ test('2.º · guarda una parada al salir y hace crecer el jardín', async ({ pag
   await click(/Guardar y salir/)
   await page.reload()
   await click(/Continuar en la parada/)
-  const number = Number(
-    (
-      await page
-        .locator('p')
-        .filter({ hasText: /Prepara.*ramos/ })
-        .innerText()
-    ).match(/\d+/)![0],
+  await click('Una pista')
+  const [start, target] = (
+    await page
+      .locator('p')
+      .filter({ hasText: /Ya hay .* flores/ })
+      .innerText()
   )
-  for (let i = 1; i <= number * 3; i++) await click('Hueco ' + i)
+    .match(/\d+/g)!
+    .map(Number)
+  for (let i = 1; i <= target - start; i++) await click('Hueco ' + i)
   await click('Comprobar jardín')
   await click(/Recoger semilla/)
   await expect(page.getByText('¡Ha florecido el jardín!')).toBeVisible()
   await page.reload()
   await expect(page.getByText('La puerta redonda', { exact: true })).toBeVisible()
   await expect(page.getByText(/Mi casita · 1 flor/)).toBeVisible()
+  await page.goto('/adult')
+  for (const action of ['Seguir', 'Confirmar']) {
+    for (const d of '4812') await click(d)
+    await click(action)
+  }
+  await click('Ver informe')
+  const r = page.getByRole('region', { name: 'Correo del bosque' })
+  await r.getByText(/Semana, libros/).click()
+  await expect(r.getByText(/sin ayuda 0 de 1 práctica/)).toBeVisible()
+  await expect(r.getByText(/En 1 usó una pista/)).toBeVisible()
 })
 
 test('4.º · del plan de Ciencias al laboratorio y lectura accesible', async ({ page }) => {
@@ -89,4 +108,27 @@ test('4.º · del plan de Ciencias al laboratorio y lectura accesible', async ({
   await click('El clip de hierro')
   await click(/Recoger semilla/)
   await expect(page.getByText('¡Ha florecido el jardín!')).toBeVisible()
+})
+
+test('3.º · los controles caben en móvil y cerrar resiste una recarga inmediata', async ({ page }) => {
+  await createChildThroughOnboarding(page, 'Ana', 3)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/play/jardin')
+  const click = (name: RegExp) => page.getByRole('button', { name }).first().click()
+  await page.getByText('Lectura y sonido').click()
+  await page.getByLabel('Letra grande').check()
+  await page.getByText('Lectura y sonido').click()
+  const start = page.getByRole('button', { name: /Empezar misión/ })
+  await expect(start).toBeInViewport({ ratio: 1 })
+  await click(/Ver lo de abajo/)
+  await expect(page.getByRole('button', { name: /Subir/ }).first()).toBeInViewport()
+  await click(/Subir/)
+  await start.click()
+  await click(/Ahora yo/)
+  await click(/Guardar y salir/)
+  await click(/Cambiar misión/)
+  await click(/Cerrar misión/)
+  await page.reload()
+  await expect(start).toBeVisible()
+  await expect(page.getByText(/Continuar en la parada/)).toHaveCount(0)
 })

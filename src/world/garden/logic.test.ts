@@ -13,12 +13,16 @@ import {
   bloom,
   blank,
   contributed,
+  teamStory,
+  nextExam,
+  decoration,
+  chapters,
   stats,
   week,
   workbook,
   suggestions,
 } from './logic'
-import { activity, orchard, experiments, controls } from './workshops'
+import { workshop, orchard, experiments, controls } from './workshops'
 const date = new Date(2026, 11, 21, 11)
 const ids = SUBJECTS.map((s) => s.id)
 describe('El jardín de Lumi', () => {
@@ -49,7 +53,18 @@ describe('El jardín de Lumi', () => {
           expect(garden(f, grade + 1, ids).active).toBe(false)
           expect(garden({ ...f, [bloom(grade, +date) + '2026-12-21:1']: true }, grade, ids).active).toBe(false)
         }
-        for (let index = 0; index < 3; index++) expect(activity(grade, id, 42, index).pieces.length).toBeGreaterThan(1)
+        for (const [index, title] of catalog(id, grade).entries())
+          for (const visits of [0, 1, 2, 3]) {
+            const w = workshop(grade, { id, index, level: visits, visits }, 42 + visits)
+            expect(w.title).toBe(title)
+            if (w.kind === 'order') expect([...w.tiles].sort()).toEqual([...w.pieces].sort())
+            if (w.kind === 'pairs') {
+              expect(new Set(w.choices).size).toBe(w.rows.length)
+              expect(w.rows.every((row) => w.choices.includes(row[1]))).toBe(true)
+            }
+            if (w.kind === 'plot') expect(w.field.start + w.field.target).toBeLessThanOrEqual(w.field.count)
+            if (w.kind === 'lab') expect(controls[w.lab - 1].length).toBeGreaterThan(0)
+          }
       }
       for (let seed = 0; seed < 100; seed++) {
         const field = orchard(grade, seed)
@@ -88,4 +103,52 @@ describe('El jardín de Lumi', () => {
     expect(workbook(6)).toEqual([])
     expect(workbook(46)).toContain(9)
   })
+})
+
+it('al pedir ayuda a diario hay variedad, repaso y un tema nuevo en cada curso', () => {
+  for (let grade = 1; grade <= 6; grade++) {
+    const child = makeChild({ grade, settings: { ...DEFAULT_CHILD_SETTINGS, subjects: ids } })
+    const flags = Object.fromEntries(ids.map((id) => [setting(grade, id, true, 1234567890123), true]))
+    const seen = new Map(ids.map((id) => [id, [] as number[]]))
+    for (let i = 0; i < 15; i++) {
+      const today = new Date(2026, 11, 21 + i, 11)
+      const [stop] = itinerary(child, flags, today, 1)
+      seen.get(stop.id)!.push(stop.index)
+      flags[entry(grade, stop.id, today, stop.index, false)] = true
+    }
+    for (const list of seen.values()) {
+      expect(list.length).toBeGreaterThanOrEqual(3)
+      expect(list[0]).toBe(list[1])
+      expect(list[2]).not.toBe(list[1])
+    }
+  }
+})
+it('exige tres fechas para sugerir más dificultad', () => {
+  const flags = Object.fromEntries(
+    [0, 1, 2].map((n) => [entry(4, 'science', new Date(2026, 11, n === 0 ? 20 : 21, 8 + n), n, true), true]),
+  )
+  expect(stats(flags, 4, 'science', date).easy).toBe(false)
+})
+it('conserva los adornos por curso y combina las dos elecciones de la semana', () => {
+  const sol = { 'flor:3:1630000000000:2026-12-21:0': true }
+  const luna = { 'flor:4:1630000000001:2026-12-21:1': true }
+  expect(teamStory(sol, luna, date)).toContain('sol y la luna')
+  expect(teamStory(luna, sol, date)).toBe(teamStory(sol, luna, date))
+  expect(teamStory(sol, {}, date)).toBe('')
+  expect(teamStory(sol, luna, new Date(2026, 11, 28))).toBe('')
+  expect(decoration({ 'adorno:3:1630000000000:1': true, 'adorno:4:1630000000001:2': true }, 3)).toBe(1)
+  expect(new Set(chapters.map((c) => c[0])).size).toBe(18)
+})
+it('prioriza el examen del cole sin duplicar la fecha en el plan', () => {
+  const child = makeChild({
+    grade: 3,
+    settings: {
+      ...DEFAULT_CHILD_SETTINGS,
+      subjects: ids,
+      exams: [{ id: 'uno', subject: 'language', date: '2026-12-22', topicIds: [] }],
+    },
+  })
+  expect(nextExam(child, 'language', date)).toBe('2026-12-22')
+  expect(itinerary(child, {}, date, 1)[0].id).toBe('language')
+  expect(nextExam(child, 'language', new Date(2026, 11, 23))).toBe('')
 })

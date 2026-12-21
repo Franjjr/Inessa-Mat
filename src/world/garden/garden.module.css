@@ -277,3 +277,112 @@
 .slate button {
   margin: 4px;
 }
+.plot span {
+  font-size: 26px;
+  line-height: 1.6;
+}
+.work form {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.work form input {
+  max-width: 100%;
+  min-width: 0;
+}
+.sheet .buttons button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 48px;
+}
+.sequence p {
+  margin: 6px 0;
+}
+@media (max-width: 550px) {
+  .page .sheet {
+    gap: 10px;
+  }
+  .sheet button.gold {
+    padding: 9px 10px;
+  }
+  .page header h1 {
+    font-size: 20px;
+  }
+  .reader[data-large='true'] .sheet button.gold {
+    font-size: 21px;
+  }
+}
+
+.responses {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  scroll-margin-block: 80px;
+}
+.responses:empty {
+  display: none;
+}
+.responses p {
+  margin-block: 4px;
+}
+
+.team {
+  margin: 0;
+  padding: 12px 18px;
+  background: #eee8fa;
+  border-radius: 20px;
+  text-align: center;
+  border-bottom: 4px solid #b095ed;
+}
+
+.jump,
+.jumpBack {
+  display: none;
+}
+@media (max-width: 550px) {
+  /* Keep the child's work clear of floating controls on narrow phones. */
+  body:has(.page) [data-scroll-assist] {
+    display: none;
+  }
+  body:has(.page) [data-scroll-spacer] {
+    height: 0 !important;
+  }
+  .reader:has(.page) .tools:not([open]) {
+    align-self: flex-start;
+    margin-left: 10px;
+    max-width: calc(100% - 112px);
+  }
+  .reader:has(.page) .tools:not([open]) summary {
+    font-size: 17px;
+    padding-inline: 10px;
+  }
+  body:has([data-scroll-spacer]) .jump,
+  body:has([data-scroll-spacer]) .jumpBack {
+    display: block;
+    min-height: 46px;
+    padding: 5px 12px;
+    border: 2px solid #352352;
+    border-radius: 20px;
+    background: #fff9e9;
+    font: 700 17px/1.3 var(--font-read);
+    color: #352352;
+    align-self: center;
+  }
+  .reader .page .jump {
+    position: absolute;
+    right: 10px;
+    top: -50px;
+    font-size: 17px;
+  }
+  .reader:has(.tools[open]) .jump {
+    display: none;
+  }
+}
+.reader:has(.page) {
+  min-height: 100dvh;
+}
+.reader .page {
+  min-height: auto;
+  flex: 1 0 auto;
+}

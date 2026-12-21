@@ -10,6 +10,7 @@ export function Landscape({
   path,
   rainbow,
   quiet,
+  choice,
 }: {
   pet: ChildProfile['companion']
   count: number
@@ -17,6 +18,7 @@ export function Landscape({
   path: number
   rainbow: boolean
   quiet: boolean
+  choice: number
 }) {
   return (
     <div className={s.view}>
@@ -71,6 +73,59 @@ export function Landscape({
           <circle cx="395" cy="102" r="17" fill="#fff6ca" />
           <path d="M395 91V102L405 106" fill="none" />
           {count >= 3 && <path d="M475 45q-20-18-6-27q12-8 17 7q16-10 21 3q3 10-32 17Z" fill="#ff8e97" />}
+          {count >= 6 && (
+            <g transform="translate(259 204)" strokeWidth={3}>
+              <path d="M0 10V-60" strokeWidth="6" />
+              {choice === 0 ? (
+                <>
+                  <path d="M-21 -48L0 -66L21 -48L16 -17H-16Z" fill="#ffd264" />
+                  <circle cy="-38" r={8} fill="#684c78" />
+                </>
+              ) : choice === 1 ? (
+                <>
+                  <path d="M-22 -51L0 -68L22 -51Z" fill="#ed795b" />
+                  <rect x="-14" y="-50" width="28" height="32" rx="8" fill="#fff6ad" />
+                  <path d="M-19 -18H19M0 -50V-18" />
+                </>
+              ) : (
+                <>
+                  {[0, 90, 180, 270].map((a) => (
+                    <path
+                      key={a}
+                      transform={'rotate(' + a + ' 0 -43)'}
+                      d="M0 -43L-14 -73H4Z"
+                      fill={a % 180 ? '#ed795b' : '#55c7bf'}
+                    />
+                  ))}
+                  <circle cy="-43" r="5" fill="#ffd264" />
+                </>
+              )}
+            </g>
+          )}
+          {count >= 12 && (
+            <g strokeWidth={2}>
+              <path d="M287 111Q400 163 512 111" fill="none" />
+              {Array.from({ length: Math.min(count - 11, 9) }, (_, i) => (
+                <path
+                  key={i}
+                  transform={'translate(' + (300 + 25 * i) + ' ' + (137 - 1.3 * (i - 4) ** 2) + ')'}
+                  d="M-10 0H10L0 19Z"
+                  fill={petals[i % 5]}
+                />
+              ))}
+            </g>
+          )}
+          {count >= 21 && (
+            <g fill="#fff6ad" strokeWidth={2}>
+              {Array.from({ length: Math.min(count - 20, 12) }, (_, i) => (
+                <path
+                  key={i}
+                  transform={'translate(' + (166 + i * 32) + ' ' + (18 + 12 * (i % 3)) + ')'}
+                  d="M0 -8L3 -2L8 0L3 3L0 8L-3 3L-8 0L-3 -2Z"
+                />
+              ))}
+            </g>
+          )}
           {Array.from({ length: Math.min(count, 12) }, (_, i) => (
             <g
               key={i}

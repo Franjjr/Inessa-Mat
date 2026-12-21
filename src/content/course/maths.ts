@@ -62,7 +62,7 @@ export function maths(g: number, seed: number, level = 0) {
   const denominator = n(3, 10)
   const missing = n(1, denominator - 1)
   const pack = pick(rng, ['cromos', 'globos', 'rotuladores', 'pines', 'cuadernos'])
-  const mode = n(0, small ? 1 : g === 3 ? 2 : 3)
+  const mode = n(0, small ? 1 : g === 3 || (g===4 && level===0) ? 2 : 3)
   const scenes = [
     [person + ' trae ' + a + ' ' + pack + ' y su amiga trae ' + b + '. ¿Cuántos juntan?', a + b, a + ' + ' + b],
     ['De ' + (a + b) + ' ' + pack + ', ' + person + ' se lleva ' + b + '. ¿Cuántos quedan?', a, a + b + ' − ' + b],
