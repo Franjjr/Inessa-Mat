@@ -62,7 +62,7 @@ export function maths(g: number, seed: number, level = 0) {
   const denominator = n(3, 10)
   const missing = n(1, denominator - 1)
   const pack = pick(rng, ['cromos', 'globos', 'rotuladores', 'pines', 'cuadernos'])
-  const mode = n(0, small ? 1 : g === 3 || (g===4 && level===0) ? 2 : 3)
+  const mode = n(0, small ? 1 : g === 3 || (g === 4 && level === 0) ? 2 : 3)
   const scenes = [
     [person + ' trae ' + a + ' ' + pack + ' y su amiga trae ' + b + '. ¿Cuántos juntan?', a + b, a + ' + ' + b],
     ['De ' + (a + b) + ' ' + pack + ', ' + person + ' se lleva ' + b + '. ¿Cuántos quedan?', a, a + b + ' − ' + b],
@@ -102,8 +102,27 @@ export function maths(g: number, seed: number, level = 0) {
     ),
     row(
       'El valor de las cifras',
-      'Cuenta los grupos completos de ' + scale + '.',
-      '¿Cuántas ' + places + ' completas hay en ' + x + '?',
+      'Un grupo de ' +
+        scale +
+        ' unidades forma ' +
+        (g === 1
+          ? 'una decena'
+          : g === 2
+            ? 'una centena'
+            : g === 3
+              ? 'un millar'
+              : g === 4
+                ? 'una decena de millar'
+                : g === 5
+                  ? 'una centena de millar'
+                  : 'un millón') +
+        '.',
+      ([1, 2, 4, 5].includes(g) ? '¿Cuántas ' : '¿Cuántos ') +
+        places +
+        ([1, 2, 4, 5].includes(g) ? ' completas' : ' completos') +
+        ' hay en ' +
+        x +
+        '?',
       Math.floor(x / scale),
       Math.floor(x / scale) + ' grupos de ' + scale + ' y ' + (x % scale) + ' unidades',
     ),

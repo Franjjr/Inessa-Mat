@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test'
+import { createChildThroughOnboarding } from './helpers'
+test('Islas · retoma una pista y lleva dos recuerdos al informe', async ({ page }) => {
+  await createChildThroughOnboarding(page, 'Ana', 2)
+  const click = (name: RegExp | string) =>
+    page
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click({ timeout: 12000 })
+  await click(/Las islas de Lumi/)
+  await click(/Seguir las huellas/)
+  await click(/Matemáticas/)
+  await click(/En el puesto hay/)
+  await expect(page.getByRole('button', { name: 'Otra pista' })).toBeEnabled()
+  await page.reload()
+  await click(/Matemáticas/)
+  await expect(page.getByRole('button', { name: 'Otra pista' })).toBeVisible()
+  const numbers = await page
+    .locator('button')
+    .filter({ hasText: /^(En el puesto hay|Llegan otros)/ })
+    .allInnerTexts()
+  const total = numbers.reduce((n, x) => n + Number(x.match(/\d+/)![0]), 0)
+  await click(/Llegan otros/)
+  await click(/Seguir ›/)
+  await click('Sumar')
+  await click(/Seguir ›/)
+  for (let i = 1; i <= total; i++) await click('Pila ' + i)
+  await click('Comprobar el puesto')
+  await click(/Seguir ›/)
+  await click('Los que llegan se unen a los primeros.')
+  await click(/Seguir ›/)
+  await click('3 mapas')
+  await click('2 monedas')
+  await click(/Guardar recuerdo/)
+  await click(/Volver al mapa/)
+  await click(/Ciencias/)
+  for (const name of [/Queremos retener/, 'Filtrar', 'Comprobar mi elección', 'La arena queda en el filtro.']) {
+    if (name === 'Comprobar mi elección') await click('Filtro de papel')
+    await click(name)
+    await click(/Seguir ›/)
+  }
+  await click(/Guardar recuerdo/)
+  await click(/Descubrir el final/)
+  await page.getByText(/Mi cuaderno de viajes/).click()
+  await expect(page.getByText(/En total pago 6 monedas/)).toBeVisible()
+  await page.goto('/adult')
+  for (const action of ['Seguir', 'Confirmar']) {
+    for (const d of '4812') await click(d)
+    await click(action)
+  }
+  await click('Ver informe')
+  await page.getByText(/Mi semana en familia/).click()
+  await page.getByText(/Matemáticas · .* para repasar/).click()
+  await expect(page.getByText(/localizar la evidencia/)).toBeVisible()
+})

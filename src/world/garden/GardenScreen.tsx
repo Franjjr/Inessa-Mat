@@ -275,6 +275,7 @@ function Mission({ child, flags: stored, g }: { child: ChildProfile; flags: Flag
                       'Cada una puede elegir Sol o Luna en Mi casita. Juntad dos caminos esta semana para descubrir vuestra historia.'}
                   </p>
                 )}
+                <button onClick={()=>nav('/play/islas')}>Explorar las islas de Lumi ›</button>
                 <div className={s.story}>
                   <small>
                     Capítulo {chapter + 1} · {routeName}

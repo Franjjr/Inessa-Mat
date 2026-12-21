@@ -32,6 +32,7 @@ export function Story({
   const rate = useSpeed()
   const [story] = useState(() => reading(id, g, term, Date.now(), level))
   const [listenOnly, toggle] = useState(false)
+  const [marked, mark] = useState<number[]>([])
   const [marks, record] = useState<Signal[]>([])
   const [error, warn] = useState(false),
     [busy, lock] = useState(false)
@@ -87,7 +88,10 @@ export function Story({
       {(!listenOnly || q?.skill === 'proof') && (
         <div className={s.text} lang={story.english ? 'en' : 'es'}>
           {story.lines.map((l, i) => (
-            <p key={l}>
+            <p
+              key={l}
+              style={marked.includes(i) ? { background: '#ffe198', color: '#38294d', borderRadius: 8 } : undefined}
+            >
               <b>{i + 1}</b>
               {l}
             </p>
@@ -97,6 +101,18 @@ export function Story({
       {!listenOnly && (
         <details>
           <summary>Leer con ayuda</summary>
+          <p>Señala las frases que te ayudan. Puedes quitar las marcas al volver a tocarlas.</p>
+          <div className={s.line} style={{ flexWrap: 'wrap' }}>
+            {story.lines.map((l, i) => (
+              <button
+                key={l}
+                aria-pressed={marked.includes(i)}
+                onClick={() => mark(marked.includes(i) ? marked.filter((n) => n !== i) : [...marked, i])}
+              >
+                {marked.includes(i) ? '✓ ' : ''}Frase {i + 1}
+              </button>
+            ))}
+          </div>
           <ReadAlong text={story.lines.join(' ')} english={story.english} />
         </details>
       )}

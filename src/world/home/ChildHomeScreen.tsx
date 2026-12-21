@@ -236,6 +236,10 @@ export default function ChildHomeScreen() {
             <Character id="frog" pose="happy" size={68} />
             <span>El jardín de Lumi<small>{gardenExam?'Examen de '+gardenExam.name+' · '+gardenExam.date.split('-').reverse().join('/'):'Mi misión · De 5 a 20 minutos'}</small></span><b>›</b>
           </button>
+          <button type="button" className={s.garden} style={{background:'#ffe0a6'}} onClick={()=>navigate('/play/islas')}>
+            <Character id="owl" pose="cheer" size={62} />
+            <span>Las islas de Lumi<small>Explorar, crear y enseñar</small></span><b>›</b>
+          </button>
           {detectives && (
             <button type="button" className={offer ? `${s.next} ${s.detective}` : s.banner} data-primary={offer || undefined} onClick={() => navigate('/play/misterio')}>
               {offer ? <>

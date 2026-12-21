@@ -8,7 +8,7 @@ import { transfer } from './transfer'
 import { maths } from './maths'
 export { projects } from './projects'
 const banks = { language, english, science, history: historyCourse }
-export type Card = ReturnType<typeof maths>[number]
+export type Card = ReturnType<typeof maths>[number] & { contrasts?: Record<string, string> }
 export function catalog(id: SubjectId, g: number) {
   if (id === 'math') return maths(g, 0).map((x) => x.title)
   return banks[id][g - 1]
@@ -52,6 +52,7 @@ export function lesson(id: SubjectId, g: number, i: number, seed: number, visit:
         .slice(0, 2)
         .map((p) => p[+!reverse]),
     ])
-    return { title, tip, prompt, answer, options, why: pair.join(' → ') }
+    const contrasts = Object.fromEntries(pool.filter((x) => x !== pair).map((x) => [x[+!reverse], x[+reverse]]))
+    return { title, tip, prompt, answer, options, contrasts, why: pair.join(' → ') }
   })
 }

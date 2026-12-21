@@ -1,3 +1,4 @@
+import { diagnose } from './tutor'
 import { Slate } from '../garden/Slate'
 import { useSpeed } from '../garden/speed'
 import { useEffect, useState } from 'react'
@@ -347,9 +348,7 @@ export function Practice({
       : compose && compose !== 'ok'
         ? compose
         : miss
-          ? numeric
-            ? 'calculate'
-            : 'link'
+          ? diagnose(q, miss, english).signal
           : hint
             ? 'support'
             : 'ok'
@@ -470,10 +469,8 @@ export function Practice({
             ))
           )}
           <div role="status">
-            {miss && (
-              <p>Prueba otra vez. {numeric ? 'Fíjate en la pista.' : 'Vuelve a leer y compara las opciones.'}</p>
-            )}
-            {numeric && (miss || hint) && <p>{q.why}</p>}
+            {miss && <p>Prueba otra vez. {diagnose(q, miss, english).text}</p>}
+            {numeric && hint && <p>{q.why}</p>}
             {excluded && <p>Podemos descartar «{excluded}».</p>}
           </div>
           {!gated && !reconstruct && !hint && (

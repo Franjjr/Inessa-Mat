@@ -77,7 +77,7 @@ function problem(g: number, t: number, seed: number, level: number): Reading {
   // Introduce a change of operation only after an independent visit.
   const mode =
     level === 0
-      ? base
+      ? (g === 4 && base === 4 ? 3 : base)
       : pick(
           rng,
           [

@@ -1,0 +1,241 @@
+.page {
+  --ink: #38294d;
+  background: #aee5ed;
+  color: var(--ink);
+  font: 700 clamp(17px, 2vw, 21px)/1.4 var(--font-read);
+  padding: clamp(10px, 2vw, 20px);
+  gap: 14px;
+  min-height: auto;
+  flex: 1 0 auto;
+}
+.page header,
+.paper {
+  width: min(100%, 980px);
+  margin-inline: auto;
+}
+.page header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.page h1,
+.page h2 {
+  font: 800 clamp(23px, 3vw, 34px)/1.14 var(--font-display);
+  margin: 0;
+  text-align: center;
+}
+.paper {
+  border: 3px solid;
+  border-radius: 30px;
+  background: #fff9e9;
+  box-shadow: 0 6px var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  margin-bottom: 32px;
+  padding: 18px;
+}
+.paper p {
+  margin: 4px 0;
+}
+.title {
+  text-align: center;
+}
+.title small,
+.play > small {
+  color: #5d4880;
+}
+.atlas {
+  position: relative;
+  border-radius: 22px;
+  border: 3px solid;
+  overflow: hidden;
+}
+.atlas > svg {
+  display: block;
+  width: 100%;
+}
+.paper button,
+.paper summary {
+  border-radius: 20px;
+  background: white;
+  border: 2px solid;
+  box-shadow: 0 4px var(--ink);
+  font: 800 1em/1.25 var(--font-read);
+  color: inherit;
+  cursor: pointer;
+  padding: 11px 16px;
+  min-height: 50px;
+  max-width: 100%;
+  margin: 3px;
+  overflow-wrap: anywhere;
+}
+.paper button:active {
+  box-shadow: 0 1px var(--ink);
+  transform: translateY(2px);
+}
+.paper button:disabled {
+  opacity: 0.55;
+}
+.paper .atlas button {
+  position: absolute;
+  transform: translate(-50%, -20%);
+  font-size: clamp(14px, 1.65vw, 18px);
+  padding: 6px 12px;
+  min-height: 44px;
+  white-space: nowrap;
+  margin: 0;
+}
+.paper .sun,
+.paper button[aria-pressed='true'] {
+  background: #ffd264;
+  font-family: var(--font-display);
+}
+.play {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  width: min(100%, 740px);
+  margin: auto;
+}
+.play > div {
+  max-width: 100%;
+}
+.play textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 130px;
+  padding: 16px;
+  border: 2px solid;
+  border-radius: 16px;
+  font: inherit;
+  color: inherit;
+}
+.play progress {
+  width: min(100%, 380px);
+  accent-color: #27846f;
+}
+.flex,
+.routes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.routes button {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 175px;
+  background: #dcf7ed;
+}
+.routes span {
+  font-size: 0.89em;
+}
+.paper aside,
+.note,
+.tip,
+.sequence {
+  padding: 14px 18px;
+  background: #e8e1ff;
+  border-radius: 18px;
+  width: 100%;
+  text-align: left;
+}
+.note {
+  background: #ffefbe;
+  border-left: 7px solid #ecad47;
+}
+.tip {
+  background: #d6f4ea;
+}
+.sequence {
+  padding-left: 36px;
+}
+.sequence:empty {
+  display: none;
+}
+.sequence button {
+  font-size: 0.9em;
+}
+.model {
+  width: min(100%, 420px);
+}
+.tray {
+  display: grid;
+  grid-gap: 5px;
+  width: min(100%, 360px);
+  padding: 9px;
+  border-radius: 20px;
+  background: #a4d6a5;
+}
+.tray button {
+  padding: 0;
+  min-height: 44px;
+  margin: 1px;
+  display: grid;
+  place-items: center;
+}
+.tray svg {
+  width: 42px;
+}
+.paper summary {
+  background: #efebff;
+}
+@media (max-width: 820px) {
+  .paper .atlas button {
+    display: none;
+  }
+  .paper {
+    padding: 12px;
+    gap: 12px;
+  }
+  .page h1 {
+    font-size: 22px;
+  }
+  .paper button {
+    padding: 9px 12px;
+  }
+  .routes button {
+    flex-basis: 135px;
+  }
+  .tray button {
+    padding: 0;
+    min-width: 0;
+  }
+  .tray svg {
+    width: min(100%, 40px);
+  }
+}
+@media (max-width: 380px) {
+  .tray {
+    padding: 4px;
+    gap: 2px;
+  }
+  .tray button {
+    margin: 0;
+  }
+  .routes button {
+    flex-basis: 100%;
+  }
+}
+/* Keep the scroll shortcut in the margin of the phone's reading area. */
+@media (max-width: 600px) {
+  body:has(.page) [data-scroll-assist] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    left: 2px;
+    right: auto;
+  }
+  body:has(.page) [data-scroll-assist] span:not([aria-hidden]) {
+    display: none;
+  }
+  .play > .flex button {
+    padding-inline: 20px;
+  }
+}
