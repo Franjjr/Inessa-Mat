@@ -8,6 +8,9 @@ import { updateProgress, useActiveChild, useProgress } from '@/data'
 import { catalog, lesson, projects, type Card } from '@/content/course'
 import { allowed, extra, type Flags } from '../mail/logic'
 import type { SubjectId } from '@/types'
+import { Story } from './Reading'
+import { Gate, Compose } from './Challenge'
+import { coaching, guide, trace, challenge, type Signal, type Skill } from './coaching'
 import { entry, plan } from './progress'
 import s from './course.module.css'
 
@@ -25,7 +28,7 @@ export default function CourseScreen() {
     <Course key={[child.id, sub.id, g].join(':')} childId={child.id} id={sub.id} name={sub.name} g={g} flags={flags} />
   )
 }
-type Run = { index: number; cards: Card[]; step: number; clean: boolean; mix?: number[]; results?: boolean[] }
+type Run = { index: number; cards: Card[]; step: number; clean: boolean; mix?: number[]; results?: Signal[] }
 function Course({
   childId,
   id,
@@ -45,6 +48,8 @@ function Course({
   const count = titles.length / 3
   const [today] = useState(() => new Date())
   const state = plan(flags, g, id, titles.length, today)
+  const coach = coaching(flags, g, id, today)
+  const [book, read] = useState<number>()
   const next = state.next.index
   const start = (index: number): Run => ({
     index,
@@ -81,6 +86,7 @@ function Course({
   const [error, warn] = useState(false)
   const [end, finish] = useState(false)
   function open(index?: number) {
+    read(undefined)
     if (busy) return
     warn(false)
     finish(false)
@@ -91,10 +97,10 @@ function Course({
     window.scrollTo(0, 0)
     return () => speech.stop()
   }, [run?.index, run?.step, end])
-  async function advance(clean: boolean) {
+  async function advance(signal: Signal) {
     if (!run || busy) return
-    const independent = run.clean && clean
-    const results = [...(run.results ?? []), clean]
+    const independent = run.clean && signal === 'ok'
+    const results = [...(run.results ?? []), signal]
     if (run.step + 1 < run.cards.length) {
       set({ ...run, step: run.step + 1, clean: independent, results })
       return
@@ -103,8 +109,15 @@ function Course({
     warn(false)
     const date = new Date()
     const marks = Object.fromEntries(
-      (run.mix ?? [run.index]).map((i, j) => [entry(g, id, date, i, run.mix ? results[j] : independent), true]),
+      (run.mix ?? [run.index]).map((i, j) => [
+        entry(g, id, date, i, run.mix ? results[j] === 'ok' : independent),
+        true,
+      ]),
     )
+    if (!project) {
+      for (const [j, i] of (run.mix ?? [run.index]).entries())
+        marks[trace(g, id, date, i, run.mix ? [results[j]] : results.slice(1))] = true
+    }
     try {
       await updateProgress(childId, (p) => ({ ...p, flags: { ...p.flags, ...marks } }))
       finish(true)
@@ -116,7 +129,7 @@ function Course({
   }
   const project = run && run.index < 0 ? projects[id][g - 1][-1 - run.index] : undefined
   const back = () => {
-    if (run) open()
+    if (run || book !== undefined) open()
     else if (origin.state?.mail || extra(id, g))
       nav('/play/correo', { replace: true, state: { view: id, backView: origin.state?.backView } })
     else nav('/play', { replace: true, state: { view: id } })
@@ -125,13 +138,29 @@ function Course({
     <Screen className={s.page}>
       <WorldBackground id="forest" vividness={0.55} />
       <header>
-        <BackButton label={run ? 'Temario' : 'Volver'} onClick={back} />
+        <BackButton label={run || book !== undefined ? 'Temario' : 'Volver'} onClick={back} />
         <h1>
           {name} · {g}.º
         </h1>
       </header>
       <section className={s.sheet}>
-        {!run ? (
+        {book !== undefined ? (
+          <Story
+            key={book}
+            id={id}
+            childId={childId}
+            g={g}
+            term={book}
+            level={coach.schedule.positions[book].box}
+            previous={coach.latest(-1 - book)}
+            back={() => open()}
+            complete={() => {
+              const target = coach.schedule.next.index === book ? (book + 1) % 3 : coach.schedule.next.index
+              show(target)
+              read(target)
+            }}
+          />
+        ) : !run ? (
           <>
             <div className={s.hero}>
               <Character id="owl" size={105} pose="talk" />
@@ -158,6 +187,25 @@ function Course({
                 </button>
               ))}
             </nav>
+            <button className={s.story} onClick={() => read(term)}>
+              <Character id="frog" pose="talk" size={54} />
+              <span>
+                Leer y descubrir · {term + 1}.º
+                <small>
+                  {coach.schedule.positions[term].last ? 'Volver a investigar' : 'Buscar pistas en un relato'} ›
+                </small>
+              </span>
+            </button>
+            {coach.schedule.review && coach.schedule.next.index !== term && (
+              <button
+                onClick={() => {
+                  show(coach.schedule.next.index)
+                  read(coach.schedule.next.index)
+                }}
+              >
+                Recordar la lectura del {coach.schedule.next.index + 1}.º trimestre ›
+              </button>
+            )}
             <div className={s.units}>
               {titles.slice(term * count, (term + 1) * count).map((title, j) => {
                 const index = term * count + j,
@@ -204,10 +252,14 @@ function Course({
             <button onClick={() => nav('/play', { replace: true, state: { view: id } })}>Volver al inicio</button>
           </div>
         ) : project ? (
-          <Project task={project} busy={busy} save={() => advance(false)} />
+          <Project task={project} busy={busy} save={() => advance('support')} />
         ) : (
           <Practice
             key={run.step}
+            seed={today.getTime() + run.step}
+            previous={coach.latest(run.mix?.[run.step] ?? run.index)}
+            visits={state.positions[run.mix?.[run.step] ?? run.index].visits}
+            grade={g}
             mixed={!!run.mix}
             step={run.step + (run.mix ? 1 : 0)}
             q={run.cards[run.step]}
@@ -243,6 +295,10 @@ function Project({ task, busy, save }: { task: string; busy: boolean; save: () =
   )
 }
 function Practice({
+  visits,
+  seed,
+  previous,
+  grade,
   step,
   q,
   english,
@@ -250,12 +306,16 @@ function Practice({
   advance,
   mixed,
 }: {
+  visits: number
+  seed: number
+  previous?: Skill
+  grade: number
   mixed: boolean
   step: number
   q: Card
   english: boolean
   busy: boolean
-  advance: (ok: boolean) => void
+  advance: (outcome: Signal) => void
 }) {
   const [revealed, reveal] = useState(false)
   const [value, type] = useState(''),
@@ -264,7 +324,25 @@ function Practice({
     [hint, help] = useState(false)
   const reverse = q.why.startsWith(q.answer + ' → ')
   const numeric = !q.options.length
-  const context = !numeric || !step || hint
+  const task = challenge(q, visits, step, seed, previous)
+  const [gate, clear] = useState<Signal>()
+  const [compose, record] = useState<Signal>()
+  const gated = task.check && !gate
+  const reconstruct = (task.mode === 'build' || task.mode === 'write') && !compose
+  const written = task.mode === 'write' && grade >= 3 && q.answer.length <= 24 && !reverse
+  const signal: Signal =
+    gate && gate !== 'ok'
+      ? gate
+      : compose && compose !== 'ok'
+        ? compose
+        : miss
+          ? numeric
+            ? 'calculate'
+            : 'link'
+          : hint
+            ? 'support'
+            : 'ok'
+  const context = !numeric || !step || hint || (previous === 'calculate' && !mixed)
   const excluded = hint ? q.options.find((o) => o !== q.answer && o !== miss) : undefined
   function check(v: string) {
     if (!v || done) return
@@ -279,6 +357,17 @@ function Practice({
     speech.stop()
     if (context) void speech.say(q.tip, { force: true })
     void speech.say(q.prompt, { force: true, voice: english && reverse ? 'english' : undefined })
+    if (gated) {
+      void speech.say(task.check!.ask, { force: true })
+      return
+    }
+    if (reconstruct && !done) {
+      void speech.say(written ? 'Escribe tu respuesta' : task.tiles.join('. '), {
+        force: true,
+        voice: english && !reverse ? 'english' : undefined,
+      })
+      return
+    }
     void speech.say(!step || done ? q.answer : q.options.filter((o) => o !== excluded && o !== miss).join('. '), {
       force: true,
       voice: english && !reverse ? 'english' : undefined,
@@ -291,6 +380,7 @@ function Practice({
         <button onClick={listen}>Escuchar</button>
       </div>
       <h2>{q.title}</h2>
+      {previous && !step && <p className={s.coach}>{guide[previous][1]}</p>}
       {context && <p>{q.tip}</p>}
       {reverse && <small>Busca la pista que corresponde a esta respuesta.</small>}
       <strong>{q.prompt}</strong>
@@ -301,7 +391,7 @@ function Practice({
             {q.answer}
           </div>
           {numeric && <p>{q.why}</p>}
-          <button disabled={busy} className={s.go} onClick={() => advance(!hint && !miss)}>
+          <button disabled={busy} className={s.go} onClick={() => advance(signal)}>
             {!step
               ? 'Ahora yo'
               : step < (mixed ? 3 : 2)
@@ -314,7 +404,25 @@ function Practice({
         </>
       ) : (
         <>
-          {numeric ? (
+          {gated ? (
+            <Gate
+              task={task}
+              complete={(outcome) => {
+                clear(outcome)
+                if (outcome === 'support') help(true)
+              }}
+            />
+          ) : reconstruct ? (
+            <Compose
+              task={{ ...task, mode: written ? 'write' : 'build' }}
+              answer={q.answer}
+              complete={(answer, signal) => {
+                record(signal)
+                if (answer) pass(true)
+                else help(true)
+              }}
+            />
+          ) : numeric ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -347,8 +455,8 @@ function Practice({
             {numeric && (miss || hint) && <p>{q.why}</p>}
             {excluded && <p>Podemos descartar «{excluded}».</p>}
           </div>
-          {!hint && <button onClick={() => help(true)}>Una pista</button>}
-          {hint && numeric && (
+          {!gated && !reconstruct && !hint && <button onClick={() => help(true)}>Una pista</button>}
+          {!gated && !reconstruct && hint && numeric && (
             <button
               onClick={() => {
                 reveal(true)

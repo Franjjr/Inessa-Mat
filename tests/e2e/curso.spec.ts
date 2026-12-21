@@ -50,6 +50,15 @@ test('1.º · reconoce pistas de tres temas y las mezcla en el repaso', async ({
   ]
   async function solve() {
     const clue = await page.locator('strong').innerText()
+    const newClues: Record<string, string> = {
+      vista: 'Forma de una nube',
+      mano: 'Sujetar un lápiz',
+      bebé: 'Acaba de nacer',
+    }
+    if (newClues[clue]) {
+      await page.getByRole('button', { name: newClues[clue], exact: true }).click()
+      return
+    }
     const pair = pairs.find((x) => x.includes(clue))!
     await page.getByRole('button', { name: pair.find((x) => x !== clue)!, exact: true }).click()
   }
@@ -68,4 +77,76 @@ test('1.º · reconoce pistas de tres temas y las mezcla en el repaso', async ({
     await page.getByRole('button', { name: i === 3 ? /Terminar repaso/ : /Siguiente reto/ }).click()
   }
   await expect(page.getByText('¡Repaso terminado!')).toBeVisible()
+})
+
+test('4.º · diferencia entre estrategia y cálculo y vuelve al paso que necesitó ayuda', async ({ page }) => {
+  await createChildThroughOnboarding(page, 'Ana', 4)
+  const click = (name: RegExp | string) =>
+    page
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click()
+  await click(/Mi temario/)
+  await click(/Leer y descubrir/)
+  const clue = await page
+    .locator('p')
+    .filter({ hasText: /Recibe \d+ / })
+    .first()
+    .innerText()
+  const amounts = clue.match(/\d+/g)!.map(Number).slice(-2)
+  await click(String(amounts[0]))
+  await click(/Seguir/)
+  await click('Sumar otra vez lo recibido')
+  await expect(page.getByText(/Deshaz lo que llegó/)).toBeVisible()
+  await click('Quitar del total lo que llega')
+  await click(/Seguir/)
+  await click(/^Recibe /)
+  await click(/Seguir/)
+  await page.getByLabel('Tu resultado').fill(String(amounts[1] - amounts[0]))
+  await click('Comprobar')
+  await click(/Terminar lectura/)
+  await expect(page.getByText('¡Lectura completada!')).toBeVisible()
+  await page.reload()
+  await click(/Leer y descubrir/)
+  const retry = await page
+    .locator('p')
+    .filter({ hasText: /Recibe \d+ / })
+    .first()
+    .innerText()
+  await click(retry.match(/\d+/g)!.slice(-2)[0])
+  await click(/Seguir/)
+  await expect(page.getByText(/Dibuja lo que ocurre/)).toBeVisible()
+})
+
+test('2.º · cambia la tarea al repetir y permite volver a la ayuda', async ({ page }) => {
+  await createChildThroughOnboarding(page, 'Ana', 2)
+  const click = (name: RegExp | string) =>
+    page
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click()
+  await click(/Mi temario/)
+  for (let round = 0; round <= 3; round++) {
+    await click(/Contar y avanzar/)
+    await click(/Ahora yo/)
+    for (const next of [/Siguiente reto/, /Terminar tema/]) {
+      const nums = (await page.locator('strong').innerText()).match(/\d+/g)!.map(Number)
+      const answer = nums[0] + nums[1]
+      if (round === 1) {
+        const cut = await page.getByText(/¿El resultado es mayor/).innerText()
+        await click(answer > Number(cut.match(/\d+/)![0]) ? 'Mayor' : 'Menor')
+      } else if (round === 2) {
+        const cut = await page.getByText(/¿Encaja esta respuesta/).innerText()
+        await click(answer === Number(cut.match(/\d+/)![0]) ? 'Sí' : 'No')
+      } else if (round === 3) {
+        await expect(page.getByText(/Forma la respuesta/)).toBeVisible()
+        await click('Usar una pista')
+      }
+      await page.getByLabel('Tu respuesta').fill(String(answer))
+      await click('Comprobar')
+      await click(next)
+    }
+    await click(/Ver mi temario/)
+  }
+  await expect(page.getByRole('button', { name: /Contar y avanzar/ })).toContainText('Volver con calma')
 })

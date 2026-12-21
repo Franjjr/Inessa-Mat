@@ -29,3 +29,28 @@ Se han consultado también la [historia constitucional del Congreso](https://con
 ## Mantenimiento
 
 Las unidades están en `src/content/course`. Las claves guardadas incluyen curso, asignatura e índice. Mantener el orden de las unidades o migrar sus índices si cambia la secuencia. Los proyectos usan índices negativos. El perfil guarda el resultado y la fecha, sin respuestas escritas ni grabaciones. El visor HTML es una instantánea local para revisión.
+
+## Revisión de las fases 1 a 3
+
+[Visor de lecturas, variantes y ejemplos de seguimiento](../repasitos-razonamiento.html)
+
+Las tres fases se integran en «Mi temario» para las cinco materias de 1.º a 6.º. El visor anterior recoge la primera versión. Para contrastar la nueva, utiliza el enlace de esta sección. Las sesiones antiguas, la aventura y las pruebas de nivel mantienen su funcionamiento.
+
+### Acompañamiento
+
+La app distingue el paso concreto que requirió otro intento o ayuda. Una equivocación en la elección del plan puede sugerir un dibujo en el próximo problema incluso si el cálculo posterior fue correcto. Una dificultad de reconstrucción devuelve una tarea más sencilla antes de pedir otra respuesta libre. La señal de una actividad describe lo que se observó en ella. Por ejemplo, contestar deprisa no permite saber si alguien leyó el enunciado.
+
+En «Familia → Ver informe → Correo del bosque → Temario → Cómo acompañar» aparecen sugerencias basadas en las últimas ocho actividades terminadas de cada materia y curso. Los resultados se guardan por perfil en claves de progreso con prefijo `guia`, curso, materia, instante, día, índice y códigos de los pasos. Los índices negativos identifican cada una de las tres lecturas de forma independiente de las claves `curso` de los proyectos. El seguimiento nuevo no almacena las palabras escritas ni grabaciones.
+
+### Variedad en los repasos
+
+- Los 432 temas de Lengua, Ciencias, Historia e Inglés tienen una pista o situación alternativa para el primer repaso. En ocasiones se cambia la pregunta conservando el concepto de la respuesta. Conviene mantener el orden de las unidades al editar `src/content/course/transfer.ts`.
+- En los 192 temas de Matemáticas se combinan el cálculo habitual, la comparación con una cantidad, la comprobación de una propuesta, la construcción con cifras y la elección de un intervalo.
+- Las otras materias combinan asociación directa e inversa, comprobación, reconstrucción con fichas, escritura cuando procede y descarte. En 1.º y 2.º, al invertir el sentido de una pregunta o ante respuestas extensas, se ofrecen fichas en lugar de exigir escritura exacta.
+- Los formatos rotan en sucesivas visitas. Si un paso costó trabajo, la siguiente práctica puede simplificarse. El banco de ejemplos es finito. En la escritura se compara con una forma esperada. Si la niña propone una formulación equivalente, puede usar la pista y comprobar la versión del tema.
+
+### Leer y descubrir
+
+Cada trimestre tiene una propuesta de lectura. Hay 72 textos y 18 itinerarios de problemas variables, con escenarios compartidos. El texto se puede escuchar. En Inglés se puede ocultar para practicar comprensión oral y recuperarlo cuando se desee. En Matemáticas se pide identificar cantidades, elegir el plan, localizar la frase que lo justifica y calcular. Las preguntas finales de conversación quedan abiertas para la familia.
+
+Prueba sugerida en 4.º de Matemáticas, primer trimestre. Resuelve la primera pregunta, elige sumar de nuevo lo recibido y observa el esquema. Corrige el plan y termina el cálculo. Al volver a entrar en esa lectura debe aparecer la sugerencia de dibujar el problema en el paso de elegir el plan. Después prueba una lectura de Ciencias de otro perfil y comprueba que la ayuda es independiente.
