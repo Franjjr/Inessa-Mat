@@ -1,6 +1,7 @@
 /* «Hoy» (the big button on the child's home), pure: the class of the topic taught today when the child has not done it yet,
-   otherwise the session of the subject. Maths classes cover 3.º and 4.º (see classForTopic). With both subjects on, the home opens on
+   otherwise the session of the subject. Maths classes cover 2.º, 3.º and 4.º (see classForTopic). With both subjects on, the home opens on
    maths until today's maths session is done, then on Lengua (homeSubject). */
+import { localDay } from '@/content/progression'
 import { classForTopic, isClassDone } from '@/content/classes'
 import { syllabusFor, topicTitle, type Syllabus } from '@/content/syllabus'
 import { topicOfToday, masteryOf, subjectOffered, teachableCourse, teachableEnglishCourse, type LessonSubject } from '@/engine'
@@ -71,8 +72,11 @@ export function homeSubjects(enabled: SubjectId[], grade?: number): { subjects: 
 
 /** The subject the home opens on: the first subject on (in HOME_ORDER) whose session has no answers yet today; when all are
     done, the last one on. */
-export function homeSubject(enabled: SubjectId[], progress: ProgressState, now: Date = new Date()): SubjectId {
+export function homeSubject(enabled: SubjectId[], progress: ProgressState, now: Date = new Date(), grade?:number): SubjectId {
   const on = HOME_ORDER.filter((id) => enabled.includes(id))
   if (on.length === 0) return enabled[0] ?? 'math'
-  return on.find((id) => !progress.flags?.[sessionDoneKey(now, id)]) ?? on[on.length - 1]!
+  const today = localDay(now)
+  const flags=progress.flags??{}
+  return on.find((id) => !flags[sessionDoneKey(now, id)] && !Object.keys(flags).some(k=>
+    flags[k] && k.startsWith('curso:'+(grade??3)+':'+id+':') && k.split(':')[4]===today)) ?? on[on.length - 1]!
 }

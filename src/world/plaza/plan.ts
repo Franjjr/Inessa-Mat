@@ -97,10 +97,10 @@ export function plan(flags: Flags, grade: number, mastery: MasteryMap, now: Date
   function status(game: Game) {
     const attempts = plays.filter((p) => p.game === game)
     let level = 0,
-      streak = 0,
       help = 0,
       box = 0,
       due = 0
+    const variants = new Set<string>()
     for (const p of attempts) {
       const day = ordinal(p.day)
       if (p.relaxed) {
@@ -109,16 +109,17 @@ export function plan(flags: Flags, grade: number, mastery: MasteryMap, now: Date
       }
       if (p.build && p.explain) {
         help = 0
-        if (++streak === 3) {
+        variants.add(p.variant)
+        if (variants.size === 3) {
           level = Math.min(3, level + 1)
-          streak = 0
+          variants.clear()
         }
         if (day >= due) {
           box = Math.min(5, box + 1)
           due = day + LEITNER_INTERVAL_DAYS[box]
         }
       } else {
-        streak = 0
+        variants.clear()
         if (++help === 2) {
           level = Math.max(0, level - 1)
           help = 0

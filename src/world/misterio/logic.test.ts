@@ -26,11 +26,12 @@ describe('Detectives', () => {
     const task = challenge(4, [], 80)
     const good = evidence(task, '2026-12-20', [true, true, true], false)
     const withHelp = { ...good, calc: false, choose: false }
-    const past = [good, good, good, good, good, good]
+    const past = Array.from({length:6},(_,scene)=>({...good,scene,a:scene+7}))
+    expect(levels(Array(9).fill(good), task.op)).toEqual({choose:0,why:0,calc:0})
     expect(levels(past, task.op)).toEqual({ choose: 2, why: 2, calc: 2 })
     expect(levels([...past, withHelp, withHelp], task.op)).toEqual({ choose: 1, why: 2, calc: 1 })
     expect(levels(past, operations.find(op => op !== task.op)!)).toEqual({ choose: 0, why: 0, calc: 0 })
-    expect(levels(Array(9).fill(withHelp), task.op)).toEqual({ choose: 0, why: 3, calc: 0 })
+    expect(levels(Array.from({length:9},(_,scene)=>({...withHelp,scene})), task.op)).toEqual({ choose: 0, why: 3, calc: 0 })
   })
 
   it('mixes operations, rotates settings and varies the unknown and distractors in both grades', () => {

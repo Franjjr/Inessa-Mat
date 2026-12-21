@@ -73,7 +73,11 @@ describe('free play', () => {
     const mastered = topicIds(reachedClasses({ grade: 3, mastery: masteredTopic('suma-2d'), progress: fresh }))
     expect(mastered).toContain('suma-2d')
 
-    expect(reachedClasses({ grade: 2, mastery: masteredTopic('suma-2d'), progress: done })).toEqual([])
+    const second = reachedClasses({ grade: 2, mastery: masteredTopic('suma-2d'), progress: done })
+    expect(topicIds(second)).toContain('contar-saltos')
+    expect(topicIds(second)).toContain('suma-2d-sin-llevar')
+    expect(topicIds(second)).not.toContain('resta-3d-prestando')
+    expect(second.every(c => c.cls.lesson.id.startsWith('c2-class-'))).toBe(true)
   })
 
   it('today\'s class is the topic of «Hoy» (the stage of the world the map is on), not only the temario order', () => {

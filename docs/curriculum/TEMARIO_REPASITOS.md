@@ -1,0 +1,31 @@
+# Mi temario de 1.º a 6.º
+
+[Visor de temas, ejemplos y proyectos](../repasitos-temario.html)
+
+## Cómo revisarlo en familia
+
+En «Familia → Ver informe → Correo del bosque» se activan los talleres de Historia, Lengua e Inglés cuando la materia no tiene un selector propio. En 3.º, Lengua e Inglés se eligen en «Asignaturas». En «Temario → Avances y próximo tema» puedes proponer un tema por materia. Se mantiene como sugerencia hasta que la niña lo termine. El selector anterior de clases guiadas de Matemáticas sigue siendo independiente.
+
+En el inicio infantil entra en «Mi temario» desde la asignatura o abre su taller y pulsa «Mi temario». «Hoy» lleva directamente al siguiente tema en Ciencias y en Matemáticas de 1.º, 5.º y 6.º. Para las demás materias se conservan también los recorridos anteriores. La aventura, las clases guiadas, la prueba inicial y los exámenes antiguos tienen sus propios contenidos y métricas. Practicar estos temas no cambia la nota de un examen.
+
+| Materia | Temas por curso | Total | Qué observar |
+| --- | --- | ---: | --- |
+| Matemáticas | 30 hasta 4.º y 36 en 5.º y 6.º | 192 | ¿Explica por qué elige esa operación y comprueba el resultado? |
+| Lengua | 18 | 108 | ¿Localiza la pista en el texto y escribe o cuenta algo propio? |
+| Inglés | 18 | 108 | ¿Entiende el mensaje y puede usarlo en otra conversación? |
+| Ciencias | 18 | 108 | ¿Distingue lo que esperaba de lo que ha observado? |
+| Historia, geografía y convivencia | 18 | 108 | ¿Puede situar hechos y lugares y explicar de dónde sale un dato? |
+
+Hay 90 proyectos, uno en cada trimestre de cada materia y curso. La niña marca si ha hecho el trabajo y si lo ha explicado. Es una declaración de realización. La calidad del trabajo oral, escrito o experimental requiere observarlo en casa.
+
+Cada tema incluye un ejemplo y dos retos. Las cantidades de Matemáticas se generan al jugar. Las otras cuatro materias rotan ejemplos, alternativas y sentido de la pregunta dentro de un banco finito. Después de practicar tres temas de un trimestre, «Mezclar tres temas» permite repasarlos sin ver primero el ejemplo. Un error o pedir ayuda devuelve el tema al repaso del día siguiente. El intervalo tras prácticas independientes aumenta a 1, 3, 7 y 14 días. «Recordado» requiere al menos dos aciertos completos sin ayuda separados en el tiempo. Repetir el mismo día no aumenta ese nivel. Es un indicador de práctica, no una calificación escolar.
+
+## Alcance curricular
+
+El [Real Decreto 157/2022, artículo 10 y anexo II](https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296) organiza los saberes básicos y criterios por ciclo. La secuencia de Repasitos por curso y trimestre es orientativa. Ciencias e Historia se reparten contenidos de Conocimiento del Medio. En Inglés se trabaja la primera lengua extranjera. Esta edición cubre las cinco materias de la aplicación. Quedan fuera las demás áreas escolares y la verificación con una programación autonómica, un centro o una editorial concretos.
+
+Se han consultado también la [historia constitucional del Congreso](https://constitucion.congreso.es/otras-constituciones/constituciones-espanolas) y la [incorporación de España a las Comunidades Europeas](https://barcelona.spain.representation.ec.europa.eu/qui-som/espanya-la-ue_es).
+
+## Mantenimiento
+
+Las unidades están en `src/content/course`. Las claves guardadas incluyen curso, asignatura e índice. Mantener el orden de las unidades o migrar sus índices si cambia la secuencia. Los proyectos usan índices negativos. El perfil guarda el resultado y la fecha, sin respuestas escritas ni grabaciones. El visor HTML es una instantánea local para revisión.

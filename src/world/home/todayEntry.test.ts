@@ -62,8 +62,8 @@ describe('todayEntry', () => {
     })
   })
 
-  it('a 2.º child gives the session', () => {
-    expect(todayEntry({ grade: 2, mastery: {}, progress: progress() }).kind).toBe('sesion')
+  it('a 2.º child starts with a guided class', () => {
+    expect(todayEntry({ grade: 2, mastery: {}, progress: progress() }).kind).toBe('clase')
   })
 
   it('the title is the topic name without the example in brackets', () => {

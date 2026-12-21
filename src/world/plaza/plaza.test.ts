@@ -33,7 +33,7 @@ describe('La plaza', () => {
     const flags: Record<string, boolean> = {}
     const date = (day: number, i = 0) => new Date(2026, 1, day, 10, 0, i)
     function add(day: number, i: number, explain = true) {
-      flags[playKey(4, date(day, i), { game: 'huerto', build: true, explain, variant: 'demo' })] = true
+      flags[playKey(4, date(day, i), { game: 'huerto', build: true, explain, variant: 'demo'+i })] = true
     }
     const view = (day: number) => plan(flags, 4, {}, date(day))
     const status = (day: number) => view(day).order.find((o) => o.game === 'huerto')!

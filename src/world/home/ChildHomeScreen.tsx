@@ -4,6 +4,7 @@
    and the tiles Repasar (only with something due), Jugar and Mis premios. The subject picker opens either subject's view.
    The world bar is at the bottom. Shows the sync state quietly and lets a family switch child. A child in a class sees
    the teacher's current mission as a small bar under the tiles of the maths view (MissionBar): no date, no pressure. */
+import { allowed, extra } from '../mail/logic'
 import { schoolFocus } from '@/content/schoolFocus'
 import { syllabusForGrade } from '@/content/syllabus'
 import { useEffect, useState } from 'react'
@@ -121,16 +122,18 @@ export default function ChildHomeScreen() {
   const unlockedWorlds = season.worlds.filter((w) => isWorldUnlocked(progress, w.id))
   const { subjects: subjectIds, chips: chipIds } = homeSubjects(enabledSubjects(child.settings), child.grade)
   const subjects = SUBJECTS.filter((sub) => subjectIds.includes(sub.id))
-  const chips = SUBJECTS.filter((sub) => chipIds.includes(sub.id))
-  const view = picked && subjectIds.includes(picked) ? picked : homeSubject(subjectIds, progress)
-  const today = todayEntry({ grade: child.grade, mastery, progress, subject: view, sound: child.settings.sound && speech.available() })
+  const workshops = allowed(child, progress.flags ?? {}).filter(sub => extra(sub.id,child.grade ?? 3))
+  const chips = SUBJECTS.filter(sub => chipIds.includes(sub.id) && !workshops.some(w=>w.id===sub.id))
+  const view = picked && subjectIds.includes(picked) ? picked : homeSubject(subjectIds, progress, undefined,child.grade)
+  const courseToday = view==='science' || (view==='math' && [1,5,6].includes(child.grade??3))
+  const today = courseToday ? {kind:'course' as const,title:subjects.find(s=>s.id===view)?.name+' · '+(child.grade??3)+'.º',to:'/play/curso/'+view} : todayEntry({ grade: child.grade, mastery, progress, subject: view, sound: child.settings.sound && speech.available() })
   const mathPlacementPending = !progress.flags?.placement || !!progress.flags?.placementRequested
   const lenguaPlacementPending = !progress.flags?.placementLengua || !!progress.flags?.placementLenguaRequested
   const inglesPlacementPending = !progress.flags?.placementIngles || !!progress.flags?.placementInglesRequested
   // The school exams from today on (the adult notes them), the nearest first: a bar each on top, before anything else, leading
   // to its preparation. Not only the nearest: a minitest on Tuesday and an exam on Wednesday are both prepared on Monday.
   const exams = upcomingExams(child.settings, new Date()).slice(0, HOME_EXAMS)
-  const banner = placementBannerOf(view, { math: mathPlacementPending, language: lenguaPlacementPending, english: inglesPlacementPending }, subjectIds)
+  const banner = courseToday ? null : placementBannerOf(view, { math: mathPlacementPending, language: lenguaPlacementPending, english: inglesPlacementPending }, subjectIds)
 
   const detectives = view === 'math' && (child.grade === 3 || child.grade === 4)
   const played = detectives && visitInfo(progress.flags, child.grade!, new Date()).done
@@ -187,7 +190,8 @@ export default function ChildHomeScreen() {
         </div>
       )}
 
-      {chips.length > 1 && <SubjectPicker chips={child.grade === 4 ? subjects : chips} enabled={subjects} view={view} onPick={setPicked} />}
+      {(chips.length > 1 || workshops.length > 0) && <SubjectPicker chips={child.grade === 4 ? subjects : chips} enabled={subjects} view={view} onPick={setPicked}
+        workshops={workshops} openWorkshop={id=>navigate('/play/correo',{state:{view:id,backView:view}})} />}
 
       <main className={s.main}>
         <div className={s.left}>
@@ -249,8 +253,8 @@ export default function ChildHomeScreen() {
               Haz la prueba de Lengua antes de empezar ›
             </button>
           )}
-          {today.kind === 'clase' ? (
-            <button type="button" className={offer ? s.shortcut : `${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to)}>
+          {today.kind !== 'sesion' ? (
+            <button type="button" className={offer ? s.shortcut : `${s.next} ${s.today}${quiet}`} data-primary={firstDay ? undefined : 'true'} onClick={() => navigate(today.to,{state:today.kind==='course'?{today:true}:undefined})}>
               <span className={s.nextKicker}>Hoy aprendemos</span>
               <span className={s.nextTitle}>{today.title}</span>
               <span className={s.nextCta}>¡Empezar la clase!</span>
@@ -281,7 +285,9 @@ export default function ChildHomeScreen() {
             {view === 'science' && <Tile label="Mis temas" tone="green" onClick={() => navigate('/play/ciencias')} />}
             {view === 'science' && scienceDue > 0 && <Tile label={`Repasar · ${scienceDue}`} tone="violet" onClick={() => navigate('/play/ciencias/repaso')} />}
             {view === 'english' && <Tile label="Isla de Inglés" tone="green" onClick={() => navigate(`/play/w/${ISLAND_ID}`)} />}
-            <Tile label="Jugar" tone="blue" onClick={() => navigate('/play/free')} />
+            <Tile label="Mi temario" hint={'Tres trimestres · '+(child.grade??3)+'.º'} tone="violet" onClick={()=>navigate('/play/curso/'+view)} />
+            <Tile label="Correo del bosque" hint={child.grade===2?'Mis talleres de 2.º':'Inventar y descubrir'} tone="green" onClick={()=>navigate('/play/correo',{state:{view}})} />
+            <Tile label="Jugar"  tone="blue" onClick={() => navigate('/play/free')} />
             <Tile label="Mis premios" tone="yellow" onClick={() => navigate('/play/premios')} />
           </div>
 
@@ -307,7 +313,8 @@ export default function ChildHomeScreen() {
 
 /** The subjects of the picker. Each enabled one opens its own view («Ahora» marks the one on view, «Ir» the other); a
     subject not enabled or not offered to this course says «Pronto» and is disabled. */
-function SubjectPicker({ chips, enabled, view, onPick }: {
+function SubjectPicker({ chips, enabled, view, onPick,workshops,openWorkshop }: {
+  workshops: {id:SubjectId;name:string}[]; openWorkshop:(id:SubjectId)=>void
   chips: { id: SubjectId; name: string; available: boolean }[]; enabled: { id: SubjectId }[]; view: SubjectId
   onPick: (id: SubjectId) => void
 }) {
@@ -325,10 +332,11 @@ function SubjectPicker({ chips, enabled, view, onPick }: {
             onClick={() => onPick(sub.id)}
           >
             {sub.name}
-            <small>{!on ? 'Pronto' : sub.id === view ? 'Ahora' : 'Ir'}</small>
+            <small>{!on ? 'Familia' : sub.id === view ? 'Ahora' : 'Ir'}</small>
           </button>
         )
       })}
+      {workshops.map(w=><button type="button" className={s.subj+' '+s.subjOn} key={w.id} onClick={()=>openWorkshop(w.id)}>{w.name}<small>Taller</small></button>)}
     </nav>
   )
 }

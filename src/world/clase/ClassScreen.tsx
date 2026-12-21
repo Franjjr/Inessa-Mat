@@ -80,7 +80,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
   )
   const knowItAvailable = exercises.length >= KNOW_IT_COUNT
   const title = topicTitle(topic)
-  const leave = () => (plazaGame || origin?.fromPlaza===true) ? navigate('/play/plaza',{replace:true,state:{plazaGame}}) : navigate(examBack ?? '/play')
+  const leave = () => origin?.fromMail===true ? navigate('/play/correo',{replace:true,state:{view:'math',catalog:true}}) : (plazaGame || origin?.fromPlaza===true) ? navigate('/play/plaza',{replace:true,state:{plazaGame}}) : navigate(examBack ?? '/play')
 
   const finish = async (via: ClassFinish) => {
     try {
@@ -123,7 +123,7 @@ function ClassRunner({ childId, topic, cls, subject }: { childId: string; topic:
                 ) : (
                   <>
                     <Button size="lg" variant="success" onClick={() => navigate(sessionRouteOf(subject))}>Seguir con la sesión</Button>
-                    <Button variant="secondary" onClick={leave}>{plazaGame ? 'Probar otro reto' : origin?.fromPlaza ? 'Volver a la plaza' : 'Volver al inicio'}</Button>
+                    <Button variant="secondary" onClick={leave}>{origin?.fromMail ? 'Volver al correo' : plazaGame ? 'Probar otro reto' : origin?.fromPlaza ? 'Volver a la plaza' : 'Volver al inicio'}</Button>
                   </>
                 )}
               </div>

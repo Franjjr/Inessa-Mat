@@ -57,13 +57,16 @@ export function visitInfo(flags: Flags, grade: number, now: Date) {
 export function levels(past: Evidence[], op: Operation) {
   const attempts = past.filter(e => !e.relaxed && e.op === op)
   function scale(stage: 'choose' | 'why' | 'calc') {
-    let level = 0, right = 0, missed = 0
+    let level = 0, missed = 0
+    const distinct = new Set<string>()
     for (const e of attempts) {
       if (e[stage]) {
         missed = 0
-        if (++right === 3) { level = Math.min(3, level + 1); right = 0 }
+        const operands = op === 'restar' ? [e.a,e.b] : [e.a,e.b].sort((a,b)=>a-b)
+        distinct.add(stage === 'calc' ? operands.join(',') : String(e.scene))
+        if (distinct.size === 3) { level = Math.min(3, level + 1); distinct.clear() }
       } else {
-        right = 0
+        distinct.clear()
         if (++missed === 2) { level = Math.max(0, level - 1); missed = 0 }
       }
     }

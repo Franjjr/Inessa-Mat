@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CompanionArt } from '@/art'
+import { MailReport } from './MailReport'
 import { PlazaReport } from './PlazaReport'
 import { advice } from '@/world/misterio/logic'
 import { fluencyNote } from './fluency'
@@ -196,6 +197,7 @@ export default function ChildReportScreen() {
         </Button>
       </header>
 
+      {child && <MailReport child={child} progress={progress} saved={setProgress} />}
       {tip && child?.grade && <PlazaReport grade={child.grade} progress={progress} mastery={learning.data?.mastery ?? {}} saved={setProgress} />}
 
       {tip && <section className={adult.card}>
@@ -206,7 +208,7 @@ export default function ChildReportScreen() {
 
       <section className={`${adult.card} ${adult.cardYellow} ${s.verdict}`} aria-labelledby="report-title">
         <h2 id="report-title" className={s.name} style={{ fontSize: 'clamp(26px, 3.4vw, 34px)', lineHeight: 1.12 }}>
-          {tip && !reading.hasData ? 'Tablas de multiplicar · Sin practicar' : reading.headline}
+          {!reading.hasData ? 'Tablas de multiplicar · Sin practicar' : reading.headline}
         </h2>
         <p className={adult.lead}>{reading.support}</p>
         {fluency && <p>{fluency}</p>}

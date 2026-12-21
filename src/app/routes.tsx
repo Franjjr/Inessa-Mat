@@ -9,6 +9,8 @@ import { ScienceStepGuard } from '@/world/ciencias/shared'
 // world-core
 const ChildPickerScreen = lazy(() => import('@/world/picker/ChildPickerScreen'))
 const OnboardingScreen = lazy(() => import('@/world/onboarding/OnboardingScreen'))
+const CourseScreen = lazy(() => import('@/world/course/CourseScreen'))
+const MailScreen = lazy(() => import('@/world/mail/MailScreen'))
 const PlazaScreen = lazy(() => import('@/world/plaza/PlazaScreen'))
 const MysteryScreen = lazy(() => import('@/world/misterio/MysteryScreen'))
 const ChildHomeScreen = lazy(() => import('@/world/home/ChildHomeScreen'))
@@ -91,6 +93,8 @@ export function AppRoutes() {
         <Route path="/play" element={<RequireChild><ChildHomeScreen /></RequireChild>} />
         <Route path="/play/w/:worldId" element={<RequireChild><WorldMapScreen /></RequireChild>} />
         <Route path="/play/w/:worldId/:nodeId" element={<RequireChild><NodeScreen /></RequireChild>} />
+        <Route path="/play/curso/:subject" element={<RequireChild><CourseScreen /></RequireChild>} />
+        <Route path="/play/correo" element={<RequireChild><MailScreen /></RequireChild>} />
         <Route path="/play/plaza" element={<RequireChild><PlazaScreen /></RequireChild>} />
         <Route path="/play/misterio" element={<RequireChild><MysteryScreen /></RequireChild>} />
         <Route path="/play/free" element={<RequireChild><FreePlayScreen /></RequireChild>} />

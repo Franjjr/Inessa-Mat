@@ -179,7 +179,16 @@ function Play({
   const [misses, setMisses] = useState(0)
   const building = stage === 'build',
     done = stage === 'done'
-  const headline = teach ? doubt : building ? task.story : task.equation
+  const [symbols, setSymbols] = useState(false)
+  const [shareLevel] = useState(() => adjust(status.level, offset))
+  const share = game === 'reparto'
+  const equation =
+    share && !symbols && shareLevel < 2
+      ? shareLevel === 0
+        ? `${task.target[0]} zanahorias para cada conejo`
+        : task.target.join(' + ') + ' = ' + task.stock
+      : task.equation
+  const headline = teach ? doubt : building ? task.story : equation
   const prompt = teach
     ? teach === 1
       ? 'Explícamelo con tus palabras. Puedes señalar el dibujo.'
@@ -259,6 +268,16 @@ function Play({
           </small>
           <h2>{headline}</h2>
           <p>{prompt}</p>
+          {share && !building && !teach && shareLevel < 2 && (
+            <button aria-pressed={symbols} onClick={() => setSymbols(!symbols)}>
+              {symbols ? 'Volver al reparto' : 'Ver cómo se escribe con ÷'}
+            </button>
+          )}
+          {share && !building && !teach && (symbols || shareLevel >= 2) && (
+            <small>
+              {task.stock} zanahorias entre {task.target.length} conejos. A cada uno le tocan {task.target[0]}.
+            </small>
+          )}
           {building && offset < 0 && !note && <p>{task.hint}</p>}
         </div>
         <button

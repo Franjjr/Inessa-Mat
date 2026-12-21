@@ -76,7 +76,7 @@ export function generate(game: Game, grade: number, level: number, seed: number,
           target: empty(groups).fill(each),
           stock: share ? n : undefined,
           equation: share
-            ? `${n} ÷ ${groups} = ${each}${rest ? ' y sobran ' + rest : ''}`
+            ? `${n} ÷ ${groups} = ${each}${rest ? ' y '+(rest===1?'sobra 1':'sobran '+rest) : ''}`
             : `${groups} × ${each} = ${n}`,
           question: share
             ? rest

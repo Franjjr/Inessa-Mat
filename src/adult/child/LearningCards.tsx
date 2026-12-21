@@ -124,6 +124,7 @@ function useOfferPlacement(childId: string, childName: string, subject: LessonSu
 export function LearningSection({ childId, childName, grade, progress, data, loadError }: {
   childId: string; childName: string; grade?: number; progress: ProgressState | null; data: LearningData | null; loadError: string | null
 }) {
+  const guidedMath = !grade || (grade>=2 && grade<=4)
   const { error, offer } = useOfferPlacement(childId, childName, 'math', !!progress?.flags?.[placementFlags('math').requested])
 
   const reports = useMemo(() => {
@@ -147,18 +148,18 @@ export function LearningSection({ childId, childName, grade, progress, data, loa
 
   return (
     <>
-      <TemarioCard report={reports.syllabus} needs={reports.needs} childName={childName} />
+      {guidedMath && <TemarioCard report={reports.syllabus} needs={reports.needs} childName={childName} />}
       <SpeedCard speed={reports.speed} childName={childName} />
       <WeeklyTrendCard weeks={reports.weeks} childName={childName} />
       <MistakesCard report={reports.errors} childName={childName} />
-      <TestsCard
+      {guidedMath && <TestsCard
         runs={reports.runs}
         count={PLACEMENT_COUNT}
         recall={reports.recall}
         childName={childName}
         error={error}
         offer={offer}
-      />
+      />}
     </>
   )
 }

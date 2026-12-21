@@ -55,7 +55,9 @@ describe('children', () => {
     signIn('u1', [org('fam-a'), org('fam-b')])
     const a = await createChild({ nickname: 'De A', gender: 'm', companion: LUNA })
     expect(a.orgId).toBe('fam-a')
-    expect((await listChildren()).map((c) => c.nickname)).toEqual(['Local', 'De A'])
+    // Child creation can share a millisecond. Equal timestamps sort by nickname.
+    const expected = local.createdAt === a.createdAt ? ['De A', 'Local'] : ['Local', 'De A']
+    expect((await listChildren()).map((c) => c.nickname)).toEqual(expected)
     signIn('u1', [org('fam-b'), org('fam-a')]) // active = fam-b
     expect((await listChildren()).map((c) => c.id)).toEqual([local.id])
   })

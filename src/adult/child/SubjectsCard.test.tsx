@@ -31,11 +31,11 @@ describe('SubjectsCard: English', () => {
     expect(within(rowOf('Inglés')).getByRole('switch').hasAttribute('disabled')).toBe(false)
   })
 
-  it('a 4.º child sees English disabled, with «Pronto»', () => {
+  it('a 4.º profile keeps the English course disabled and can opt into a workshop', () => {
     render(<SubjectsCard child={child(4, ['math'])} />)
     const row = within(rowOf('Inglés'))
     expect(row.getByRole('switch').hasAttribute('disabled')).toBe(true)
-    expect(row.getByText(/Pronto/)).toBeTruthy()
+    expect(row.getByText(/Activa el taller desde el informe familiar/)).toBeTruthy()
   })
 })
 

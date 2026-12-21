@@ -1,3 +1,4 @@
+import { GRADE2_CLASSES } from './grade2'
 /* Classes registry and the pure helpers over them: which class a topic has, whether a child has done it, and how
    finishing it counts on the map (its flag, and its map lesson when that one is open). Pure: never mutates. */
 import { applyNodeResult, COMPLETION_STARS, isNodeUnlocked } from '../progression'
@@ -36,6 +37,7 @@ const CLASSES_BY_SUBJECT: Partial<Record<SubjectId, ClassDef[]>> = { math: CLASS
 
 /** Topic ids can repeat across grades. A child without a grade follows the 3.º syllabus. */
 export function classForTopic(topicId: string, grade?: number, subject: SubjectId = 'math'): ClassDef | undefined {
+  if (grade === 2 && subject === 'math') return GRADE2_CLASSES.find(c => c.topicId === topicId)
   if (grade === 4 && subject === 'math') return GRADE4_CLASSES.find(c => c.topicId === topicId)
   if ((grade ?? 3) !== 3) return undefined
   return CLASSES_BY_SUBJECT[subject]?.find((c) => c.topicId === topicId)
@@ -50,7 +52,7 @@ export function findLessonNode(seasonId: string, lessonId: string): { worldId: s
   return undefined
 }
 
-const flagOf = (cls: ClassDef) => cls.lesson.id.startsWith('c4-') ? `clase:4:${cls.topicId}` : `clase:${cls.topicId}`
+const flagOf = (cls: ClassDef) => cls.lesson.id.startsWith('c2-class-') ? `clase:2:${cls.topicId}` : cls.lesson.id.startsWith('c4-') ? `clase:4:${cls.topicId}` : `clase:${cls.topicId}`
 
 function mapNodeOf(progress: ProgressState, cls: ClassDef) {
   return cls.mapLessonId ? findLessonNode(progress.seasonId, cls.mapLessonId) : undefined

@@ -20,8 +20,8 @@ const DESCRIPTION: Partial<Record<SubjectId, string>> = {
 
 /** Why a child outside 3.º cannot switch a subject on: Lengua and English are for 3.º (for now). */
 const NOT_OFFERED_HINT: Partial<Record<SubjectId, string>> = {
-  language: 'Lengua de 3.º: disponible para los niños de 3.º.',
-  english: 'Pronto: de momento, para niños de 3.º.',
+  language: 'Activa el taller desde el informe familiar para abrir el temario de su curso.',
+  english: 'Activa el taller desde el informe familiar para abrir el temario de su curso.',
 }
 
 export function SubjectsCard({ child }: { child: ChildProfile }) {
@@ -55,7 +55,7 @@ export function SubjectsCard({ child }: { child: ChildProfile }) {
           return (
             <div key={subject.id} className={s.subjectRow} aria-disabled="true">
               <span className={adult.label}>{subject.name}</span>
-              <span className={s.soon}>Próximamente</span>
+              <span className={s.soon}>Taller en el informe familiar</span>
             </div>
           )
         }
