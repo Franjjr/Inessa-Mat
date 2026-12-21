@@ -3,6 +3,8 @@
    ocultan solos a partir del día siguiente. Por examen, los exámenes de prueba que ha hecho y sus notas (sesiones con
    `summary.exam = cole:<id>`, que viajan con la sincronización) y si ya está preparado.
    Se guarda en los ajustes del niño (settings.exams): viajan entre dispositivos con el resto de ajustes, sin migración. */
+import { SUBJECTS } from '@/types'
+import { useGardenDay } from '@/world/garden/useGardenDay'
 import { useEffect, useMemo, useState } from 'react'
 import { topicTitle } from '@/content/syllabus'
 import { listSessions, updateChild } from '@/data'
@@ -24,8 +26,12 @@ function newId(): string {
 }
 
 export function SchoolExamsCard({ child, progress }: { child: ChildProfile; progress?: ProgressState | null }) {
-  const now = new Date()
+  const now = useGardenDay()
   const exams = upcomingExams(child.settings, now)
+  const garden = SUBJECTS.flatMap(({ id, name }) => {
+    const plan = child.settings.garden?.[child.grade ?? 3]?.[id]
+    return plan?.exam && plan.exam >= dayKey(now) ? [{ id, name, plan }] : []
+  }).sort((a, b) => a.plan.exam.localeCompare(b.plan.exam))
   const [sessions, setSessions] = useState<SessionRecord[]>([])
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<SchoolExam | null>(null)
@@ -68,8 +74,14 @@ export function SchoolExamsCard({ child, progress }: { child: ChildProfile; prog
 
       {adding && <AddExamForm child={child} onDone={() => setAdding(false)} />}
 
+      {garden.map(({ id, name, plan }) => (
+        <p key={id} className={adult.strong}>
+          {name} · {longDate(plan.exam)} · {plan.topics.length === 1 ? '1 tema' : (plan.topics.length || 'Todos los') + ' temas'} del jardín.
+          Puedes cambiar la fecha en «Semana, libros y exámenes».
+        </p>
+      ))}
       {exams.length === 0 ? (
-        !adding && <p className={adult.hint}>No hay ningún examen apuntado.</p>
+        !adding && !garden.length && <p className={adult.hint}>No hay ningún examen apuntado.</p>
       ) : (
         <ul className={adult.list} aria-label="Exámenes apuntados">
           {exams.map((exam) => {
@@ -129,7 +141,7 @@ function AddExamForm({ child, onDone }: { child: ChildProfile; onDone: () => voi
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const blocks = useMemo(() => topicChoices(subject, child.grade), [subject, child.grade])
-  const today = dayKey(new Date())
+  const today = dayKey(useGardenDay())
 
   const choose = (id: ExamSubject) => {
     setSubject(id)

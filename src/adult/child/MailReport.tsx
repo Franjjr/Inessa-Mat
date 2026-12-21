@@ -8,6 +8,7 @@ import { SwitchRow } from './SwitchRow'
 import s from '../shared/adult.module.css'
 import { syllabusForGrade, topicTitle, availableTopics } from '@/content/syllabus'
 import { focusKey, schoolFocus } from '@/content/schoolFocus'
+const GardenPlanner=lazy(()=>import('./GardenPlanner'))
 const CourseReport = lazy(() => import('./CourseReport'))
 export function MailReport({
   child,
@@ -74,6 +75,7 @@ export function MailReport({
         </label>
       )}
       <Suspense fallback={<p>Cargando temario…</p>}>
+        <GardenPlanner child={child} enabled={enabled} flags={flags}/>
         <CourseReport flags={flags} enabled={enabled} save={save} busy={busy} g={grade} />
       </Suspense>
       {msg && <p role="status">{msg}</p>}

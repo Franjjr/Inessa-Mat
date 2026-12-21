@@ -9,6 +9,7 @@ import { ScienceStepGuard } from '@/world/ciencias/shared'
 // world-core
 const ChildPickerScreen = lazy(() => import('@/world/picker/ChildPickerScreen'))
 const OnboardingScreen = lazy(() => import('@/world/onboarding/OnboardingScreen'))
+const GardenScreen=lazy(()=>import('@/world/garden/GardenScreen'))
 const CourseScreen = lazy(() => import('@/world/course/CourseScreen'))
 const MailScreen = lazy(() => import('@/world/mail/MailScreen'))
 const PlazaScreen = lazy(() => import('@/world/plaza/PlazaScreen'))
@@ -93,6 +94,7 @@ export function AppRoutes() {
         <Route path="/play" element={<RequireChild><ChildHomeScreen /></RequireChild>} />
         <Route path="/play/w/:worldId" element={<RequireChild><WorldMapScreen /></RequireChild>} />
         <Route path="/play/w/:worldId/:nodeId" element={<RequireChild><NodeScreen /></RequireChild>} />
+        <Route path="/play/jardin" element={<RequireChild><GardenScreen /></RequireChild>} />
         <Route path="/play/curso/:subject" element={<RequireChild><CourseScreen /></RequireChild>} />
         <Route path="/play/correo" element={<RequireChild><MailScreen /></RequireChild>} />
         <Route path="/play/plaza" element={<RequireChild><PlazaScreen /></RequireChild>} />

@@ -4,6 +4,7 @@ import { language } from './language'
 import { english } from './english'
 import { science } from './science'
 import { historyCourse } from './history'
+import { transfer } from './transfer'
 import { maths } from './maths'
 export { projects } from './projects'
 const banks = { language, english, science, history: historyCourse }
@@ -27,8 +28,17 @@ export function lesson(id: SubjectId, g: number, i: number, seed: number, visit:
   const [title, tip, ...data] = banks[id][g - 1].trim().split('\n')[i].split('|')
   const rng = createRng(seed)
   const pairs = data.map((p) => p.split('='))
-  const sample = pairs.splice(visit % pairs.length, 1)[0]
-  const all = [sample, ...shuffle(rng, pairs)]
+  if (visit % 2 === 1) {
+    const [clue, answer] = transfer[id][g - 1].split('|')[i].split('=')
+    pairs[0] = [clue, answer ?? pairs[0][1]]
+  }
+  const sample = pairs.splice(
+    visit % 2 === 1 ? 1 + (Math.floor(visit / 2) % (pairs.length - 1)) : Math.floor(visit / 2) % pairs.length,
+    1,
+  )[0]
+  // Keep the unfamiliar clue in the scored part even in a mixed review.
+  const all = visit % 2 === 1 ? [sample, shuffle(rng, pairs.slice(1))[0], pairs[0]] : [sample, ...shuffle(rng, pairs)]
+  const pool = [sample, ...pairs]
   return all.slice(0, 3).map((pair, j) => {
     const reverse = j === 2 && visit % 2 === 1
     const prompt = pair[+reverse],
@@ -37,7 +47,7 @@ export function lesson(id: SubjectId, g: number, i: number, seed: number, visit:
       answer,
       ...shuffle(
         rng,
-        all.filter((x) => x !== pair),
+        pool.filter((x) => x !== pair),
       )
         .slice(0, 2)
         .map((p) => p[+!reverse]),

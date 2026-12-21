@@ -40,7 +40,16 @@ export const SUBJECTS: { id: SubjectId; name: string; available: boolean }[] = [
   { id: 'history', name: 'Historia', available: false },
 ]
 
+export interface GardenPlan {
+  topics: number[]
+  page: number
+  weekdays: number[]
+  goal: number
+  exam: string
+}
 export interface ChildSettings {
+  garden?: Record<number,Partial<Record<SubjectId,GardenPlan>>>
+  sharedGarden?: boolean
   /** 'auto' = pen/touch writing on tablets, keyboard on computers. */
   inputPreference: AnswerInputPreference
   /** Target daily session length in minutes (default 15). */

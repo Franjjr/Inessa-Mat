@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { coaching } from '@/world/course/coaching'
 import { catalog } from '@/content/course'
 import { plan, priority } from '@/world/course/progress'
 import type { Flags } from '@/world/mail/logic'
@@ -26,6 +27,7 @@ export default function CourseReport({
         prioridad una vez en «Mi temario». Los proyectos los confirma la niña.
       </p>
       {enabled.map(({ id, name }) => {
+        const coach = coaching(flags, g, id, now)
         const titles = catalog(id, g)
         const p = plan(flags, g, id, titles.length, now)
         return (
@@ -40,6 +42,31 @@ export default function CourseReport({
             <p>
               {p.selected ? 'Elegido en casa' : p.review ? 'Para repasar' : 'Sugerencia'} · {titles[p.next.index]}
             </p>
+            <p>Lecturas · {coach.schedule.positions.filter((p) => p.last).length} de 3 exploradas.</p>
+            {!!coach.recent.length && (
+              <details>
+                <summary>
+                  Cómo acompañar ·{' '}
+                  {coach.recent.length === 1 ? 'última actividad' : 'últimas ' + coach.recent.length + ' actividades'}
+                </summary>
+                <p>
+                  Se cuenta una vez por actividad cada paso que necesitó otro intento o ayuda. La lectura se sigue
+                  aparte del dominio de los temas.
+                </p>
+                {coach.counts.length ? (
+                  coach.counts.map(({ skill, count, copy }) => (
+                    <p key={skill}>
+                      <b>
+                        {copy[0]} · {count}
+                      </b>{' '}
+                      {copy[2]}
+                    </p>
+                  ))
+                ) : (
+                  <p>Sin pistas ni correcciones en estas actividades. Probad una situación diferente.</p>
+                )}
+              </details>
+            )}
             <label>
               Próximo tema de {name}
               <select
