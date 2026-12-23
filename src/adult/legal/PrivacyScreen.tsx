@@ -11,7 +11,7 @@ export default function PrivacyScreen() {
     <AdultPage title="Privacidad y datos" back="/">
       <article className={s.doc} aria-labelledby="privacy-doc-title">
         <h2 id="privacy-doc-title" className={adult.heading} style={{ fontSize: 'var(--fs-xl)' }}>Política de privacidad de Repasitos</h2>
-        <p className={s.updated}>Última actualización: 8 de noviembre de 2026</p>
+        <p className={s.updated}>Última actualización: 23 de diciembre de 2026</p>
 
         <p>
           Repasitos es una aplicación para aprender matemáticas en Primaria. Esta política explica qué datos tratamos, para qué,
@@ -49,7 +49,12 @@ export default function PrivacyScreen() {
 
         <h2>4. Qué no hacemos</h2>
         <ul>
-          <li>No incluimos herramientas de analítica ni rastreo de terceros en la aplicación.</li>
+          <li>
+            No hay analítica ni rastreo de terceros, y en la zona de los niños no se cuenta nada. Solo contamos las visitas a las
+            páginas para adultos (la bienvenida, el acceso, el registro y esta), nosotros mismos y sin cookies: la página, de qué web
+            se llega, el país, el navegador y el tipo de dispositivo, en cifras totales. No se guarda la dirección IP ni se envía a
+            ninguna otra empresa.
+          </li>
           <li>Los niños no crean cuentas ni dan sus datos directamente: los gestiona un adulto.</li>
         </ul>
 
@@ -70,8 +75,7 @@ export default function PrivacyScreen() {
           solo puede ver sus propios perfiles.
         </p>
         <p>
-          La web y nuestro servidor de voz están alojados en Vercel, que actúa como proveedor de alojamiento. La voz y la pronunciación en
-          inglés usan además Microsoft Azure (ver los apartados 10 y 11).
+          La web y nuestro servidor de voz están en un servidor propio, en Madrid. La voz y la pronunciación en inglés usan además Microsoft Azure (ver los apartados 10 y 11).
         </p>
         <p>
           Entrar con Google es opcional: también puedes entrar con tu correo y una contraseña o un código. Si eliges Google, Google

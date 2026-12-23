@@ -8,6 +8,7 @@ import { ToastHost } from '@/ui'
 import { AppRoutes } from './routes'
 import { ChunkErrorBoundary } from './ChunkErrorBoundary'
 import { UpdateWatcher } from './UpdateWatcher'
+import { VisitCounter } from './VisitCounter'
 import { ScrollAssist } from './ScrollAssist'
 
 /** Keeps audio settings and the handwriting recogniser in sync with the active child. */
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <UpdateWatcher />
+      <VisitCounter />
       <AuthProvider>
         <ChildScopedProviders>
           <ChunkErrorBoundary>
